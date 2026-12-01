@@ -3,6 +3,7 @@ import { ApiClient } from './ApiClient.js';
 import { AuthApi } from './AuthApi.js';
 import { CartApi } from './CartApi.js';
 import { OrderApi } from './OrderApi.js';
+import { ProductAdminApi } from './ProductAdminApi.js';
 import { ProductApi } from './ProductApi.js';
 import { ResourceApi } from './ResourceApi.js';
 import { RoleApi } from './RoleApi.js';
@@ -22,6 +23,7 @@ export function createApi(request, token = null) {
     role: new RoleApi(client),
     resource: new ResourceApi(client),
     product: new ProductApi(client),
+    productAdmin: new ProductAdminApi(client),
     cart: new CartApi(client),
     order: new OrderApi(client),
     testSupport: new TestSupportApi(client),
@@ -41,6 +43,7 @@ export {
   AuthApi,
   CartApi,
   OrderApi,
+  ProductAdminApi,
   ProductApi,
   ResourceApi,
   RoleApi,

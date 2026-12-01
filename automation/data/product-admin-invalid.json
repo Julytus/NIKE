@@ -1,0 +1,18 @@
+{
+  "$comment": "TC-07 quan-ly-giay: các lỗi nghiệp vụ của POST /product/update, /product/image/update, /product/change-status (plan quan-ly-giay §5.7). `target` mặc định `update`. `set` ghi đè field của body QA hợp lệ (giá gốc 2.500.000); `raw` là body JSON gửi nguyên văn; `editMissing` = sửa sản phẩm id 999999.",
+  "cases": [
+    { "name": "slug trùng sản phẩm seed", "set": { "slug": "nike-air-force-1-07" }, "status": 400, "message": "This slug is already in use." },
+    { "name": "slug trùng khác hoa thường", "set": { "slug": "NIKE-AIR-FORCE-1-07" }, "status": 400, "message": "This slug is already in use." },
+    { "name": "style code trùng", "set": { "styleCode": "CW2288-111" }, "status": 400, "message": "This style code is already in use." },
+    { "name": "style code trùng khác hoa thường", "set": { "styleCode": "cw2288-111" }, "status": 400, "message": "This style code is already in use." },
+    { "name": "categoryId không tồn tại", "set": { "categoryId": 99 }, "status": 400, "message": "Category not found." },
+    { "name": "giá giảm bằng giá gốc", "set": { "salePrice": 2500000 }, "status": 400, "message": "Sale price must be lower than the price." },
+    { "name": "giá giảm lớn hơn giá gốc", "set": { "salePrice": 3000000 }, "status": 400, "message": "Sale price must be lower than the price." },
+    { "name": "hai dòng size trùng", "set": { "sizes": [{ "sizeValue": 42, "stock": 1 }, { "sizeValue": 42, "stock": 5 }] }, "status": 400, "message": "Each size can only appear once." },
+    { "name": "sửa sản phẩm không tồn tại", "editMissing": true, "status": 404, "message": "Not found" },
+    { "name": "update: body không phải JSON object", "raw": "abc", "status": 400, "message": "Malformed request body" },
+    { "name": "image/update: body không phải JSON object", "target": "imageUpdate", "raw": "abc", "status": 400, "message": "Malformed request body" },
+    { "name": "change-status: body không phải JSON object", "target": "changeStatus", "raw": "abc", "status": 400, "message": "Malformed request body" },
+    { "name": "name null (cột NOT NULL)", "set": { "name": null }, "status": 400, "message": "Invalid request" }
+  ]
+}

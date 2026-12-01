@@ -302,3 +302,21 @@ test.describe('A11y quản trị @a11y', () => {
     );
   });
 });
+
+    // Lát quan-ly-giay (plan quan-ly-giay §9 TC-24): ID đổi thành TC-41 vì TC-24 đã dùng cho giỏ hàng ở file này.
+    test(
+      'TC-41 trang quản trị sản phẩm: danh sách + form sửa',
+      { tag: '@regression' },
+      async ({ adminProductListPage: list, adminProductFormPage: form, page }, testInfo) => {
+        test.skip(isMobile(testInfo), 'Giao diện quản trị sản phẩm chỉ kiểm trên desktop (plan quan-ly-giay §1)');
+        await list.open();
+        await expect(list.rows.first()).toBeVisible();
+        await settle(page);
+        await scanA11y(page, testInfo, 'admin-products');
+
+        await form.openProduct(1);
+        await expect(form.sizeRows.first()).toBeVisible();
+        await settle(page);
+        await scanA11y(page, testInfo, 'admin-product-form');
+      }
+    );

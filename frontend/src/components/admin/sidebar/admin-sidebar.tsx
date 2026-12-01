@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Boxes, House, KeyRound, LayoutGrid, ShieldCheck } from "lucide-react";
+import { Boxes, House, KeyRound, LayoutGrid, Package, ShieldCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { NikeSwoosh } from "@/components/brand/nike-swoosh";
@@ -16,9 +16,15 @@ import { useCanView } from "@/hooks/use-can-view";
 
 /**
  * Mục menu theo quyền: `code` khớp cột `resource.code` trong DB, chỉ hiện khi role có quyền VIEW.
- * Chức năng mới (lát sau): thêm nhóm `FEATURE_ITEMS` `{ code, title, url, icon }` như nhóm dưới.
+ * Chức năng mới (lát sau): thêm nhóm `{ code, title, url, icon }` như các nhóm dưới.
  * Backend vẫn chặn ở API nên đây chỉ là ẩn/hiện UI, không phải lớp bảo vệ.
  *
+ * Nhóm "Catalog": quản lý sản phẩm (resource PRODUCT, plan quan-ly-giay §6.1). */
+const CATALOG_ITEMS: (AdminNavItem & { code: string })[] = [
+  { code: "PRODUCT", title: "Products", url: "/admin/products", icon: Package }
+];
+
+/**
  * Nhóm "Hệ thống": các trang phân quyền (resource MODULE / RESOURCE / ROLE / PERMISSION, migration V4). */
 const SYSTEM_ITEMS: (AdminNavItem & { code: string })[] = [
   { code: "ROLE", title: "Roles", url: "/admin/roles", icon: ShieldCheck },
@@ -33,6 +39,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
   const navMain: AdminNavItem[] = [
     { title: "Home", url: "/admin", icon: House }
   ];
+  const navCatalog = CATALOG_ITEMS.filter((i) => canView(i.code));
   const navSystem = SYSTEM_ITEMS.filter((i) => canView(i.code));
 
   return (
@@ -56,6 +63,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
       </SidebarHeader>
       <SidebarContent>
         <AdminMain label="Main" items={navMain} />
+        {navCatalog.length > 0 && <AdminMain label="Catalog" items={navCatalog} />}
         {navSystem.length > 0 && <AdminMain label="System" items={navSystem} />}
       </SidebarContent>
     </Sidebar>

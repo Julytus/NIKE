@@ -33,6 +33,13 @@ public class Product {
     /** Không phải cột: tổng tồn kho mọi size (COALESCE(SUM(product_size.stock), 0)). */
     private Integer totalStock;
 
+    /** Không phải cột: tên danh mục (JOIN product_category) — chỉ có ở API quản trị (plan quan-ly-giay §5). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String categoryName;
+    /** Không phải cột: số ảnh của sản phẩm (COUNT product_image) — chỉ có ở API quản trị. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer imageCount;
+
     /** Không phải cột: 5 ảnh theo sort_order — chỉ có ở {@code /product/public/get} (plan chi-tiet-giay §5.1). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<ProductImage> images;

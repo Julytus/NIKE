@@ -92,6 +92,13 @@ public class ProductSizeRepository extends AbsMysqlRepository<ProductSizeRecord,
         updateFieldByCondition(PRODUCT_SIZE.ID.eq(sizeId), PRODUCT_SIZE.STOCK, stock);
     }
 
+    /** Xoá các size theo id (FK của shop_order_item.size_id là ON DELETE SET NULL). */
+    public void deleteByIds(Collection<Integer> ids) {
+        if (!ids.isEmpty()) {
+            delete(PRODUCT_SIZE.ID.in(ids));
+        }
+    }
+
     public void deleteAll() {
         delete(DSL.trueCondition());
     }
