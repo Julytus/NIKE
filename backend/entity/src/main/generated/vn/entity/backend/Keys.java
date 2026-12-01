@@ -10,6 +10,7 @@ import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
 
+import vn.entity.backend.tables.Favorite;
 import vn.entity.backend.tables.Module;
 import vn.entity.backend.tables.Permission;
 import vn.entity.backend.tables.Product;
@@ -22,6 +23,7 @@ import vn.entity.backend.tables.Role;
 import vn.entity.backend.tables.ShopOrder;
 import vn.entity.backend.tables.ShopOrderItem;
 import vn.entity.backend.tables.UserApp;
+import vn.entity.backend.tables.records.FavoriteRecord;
 import vn.entity.backend.tables.records.ModuleRecord;
 import vn.entity.backend.tables.records.PermissionRecord;
 import vn.entity.backend.tables.records.ProductCategoryRecord;
@@ -47,6 +49,8 @@ public class Keys {
     // UNIQUE and PRIMARY KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final UniqueKey<FavoriteRecord> KEY_FAVORITE_PRIMARY = Internal.createUniqueKey(Favorite.FAVORITE, DSL.name("KEY_favorite_PRIMARY"), new TableField[] { Favorite.FAVORITE.ID }, true);
+    public static final UniqueKey<FavoriteRecord> KEY_FAVORITE_UK_FAVORITE_USER_PRODUCT = Internal.createUniqueKey(Favorite.FAVORITE, DSL.name("KEY_favorite_uk_favorite_user_product"), new TableField[] { Favorite.FAVORITE.USER_ID, Favorite.FAVORITE.PRODUCT_ID }, true);
     public static final UniqueKey<ModuleRecord> KEY_MODULE_MODULE_CODE_UINDEX = Internal.createUniqueKey(Module.MODULE, DSL.name("KEY_module_module_code_uindex"), new TableField[] { Module.MODULE.CODE }, true);
     public static final UniqueKey<ModuleRecord> KEY_MODULE_PRIMARY = Internal.createUniqueKey(Module.MODULE, DSL.name("KEY_module_PRIMARY"), new TableField[] { Module.MODULE.ID }, true);
     public static final UniqueKey<PermissionRecord> KEY_PERMISSION_PERMISSION_ROLE_RESOURCE_UINDEX = Internal.createUniqueKey(Permission.PERMISSION, DSL.name("KEY_permission_permission_role_resource_uindex"), new TableField[] { Permission.PERMISSION.ROLE_ID, Permission.PERMISSION.RESOURCE_ID }, true);
@@ -77,6 +81,8 @@ public class Keys {
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final ForeignKey<FavoriteRecord, ProductRecord> FK_FAVORITE_PRODUCT = Internal.createForeignKey(Favorite.FAVORITE, DSL.name("fk_favorite_product"), new TableField[] { Favorite.FAVORITE.PRODUCT_ID }, Keys.KEY_PRODUCT_PRIMARY, new TableField[] { Product.PRODUCT.ID }, true);
+    public static final ForeignKey<FavoriteRecord, UserAppRecord> FK_FAVORITE_USER = Internal.createForeignKey(Favorite.FAVORITE, DSL.name("fk_favorite_user"), new TableField[] { Favorite.FAVORITE.USER_ID }, Keys.KEY_USER_APP_PRIMARY, new TableField[] { UserApp.USER_APP.ID }, true);
     public static final ForeignKey<PermissionRecord, ResourceRecord> PERMISSION_RESOURCE_FK = Internal.createForeignKey(Permission.PERMISSION, DSL.name("permission_resource_fk"), new TableField[] { Permission.PERMISSION.RESOURCE_ID }, Keys.KEY_RESOURCE_PRIMARY, new TableField[] { Resource.RESOURCE.ID }, true);
     public static final ForeignKey<PermissionRecord, RoleRecord> PERMISSION_ROLE_FK = Internal.createForeignKey(Permission.PERMISSION, DSL.name("permission_role_fk"), new TableField[] { Permission.PERMISSION.ROLE_ID }, Keys.KEY_ROLE_PRIMARY, new TableField[] { Role.ROLE.ID }, true);
     public static final ForeignKey<ProductRecord, ProductCategoryRecord> FK_PRODUCT_CATEGORY = Internal.createForeignKey(Product.PRODUCT, DSL.name("fk_product_category"), new TableField[] { Product.PRODUCT.CATEGORY_ID }, Keys.KEY_PRODUCT_CATEGORY_PRIMARY, new TableField[] { ProductCategory.PRODUCT_CATEGORY.ID }, true);

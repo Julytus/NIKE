@@ -8,7 +8,7 @@ import type { ShopLoginRequest, ShopRegisterRequest, ShopUserDTO } from "@/lib/t
 import type { LoginResponseDTO } from "@/lib/types/auth";
 
 /** Cache phụ thuộc người đăng nhập: xoá khi đổi tài khoản để không lộ quyền của người trước. */
-const USER_SCOPED_KEYS = [["account-me"], ["permission-resource"]];
+const USER_SCOPED_KEYS = [["account-me"], ["permission-resource"], ["favorites"]];
 const clearUserQueries = () => USER_SCOPED_KEYS.forEach((queryKey) => queryClient.removeQueries({ queryKey }));
 
 /** GET /account/me — query lấy thông tin tài khoản hiện tại khi có token. */

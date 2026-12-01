@@ -532,7 +532,7 @@ test.describe('Footer và trang thông tin', () => {
 
   test('TC-25 trang tạm không 404', { tag: '@regression' }, async ({ page, homePage }) => {
     const errors = collectPageErrors(page);
-    for (const path of ['/w', '/w/lifestyle', '/t/nike-dunk-low-retro', '/favorites', '/cart']) {
+    for (const path of ['/w', '/w/lifestyle', '/t/nike-dunk-low-retro', '/cart']) {
       await test.step(path, async () => {
         await homePage.goto(path);
         await expect(homePage.header.root).toBeVisible();

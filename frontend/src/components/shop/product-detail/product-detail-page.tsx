@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { FavoriteButton } from "@/components/shop/favorite/favorite-button";
 import { ShopButton } from "@/components/shop/ui/shop-button";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import { MAX_QUANTITY } from "@/lib/shop/cart-storage";
@@ -111,6 +112,8 @@ export function ProductDetailPage({ product }: { product: ProductDetailDTO }) {
           You&apos;ve reached the maximum quantity for this size.
         </p>
       )}
+      {/* gap-6 của cột + -mt-3 = cách nút "Add to Bag" 12px (plan yeu-thich §6.1) */}
+      <FavoriteButton productId={product.id} className="-mt-3" />
       <div className="mt-4 flex flex-col gap-10">
         <ProductDescription description={product.description} styleCode={product.styleCode} />
         <DeliveryReturns />

@@ -9,6 +9,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.aeoc.authenticate.service.FileStorageService;
 import vn.aeoc.base.service.BaseService;
 import vn.aeoc.base.util.QueryExecutor;
+import vn.aeoc.business.favorite.service.FavoriteService;
 import vn.aeoc.business.product.repository.ProductCategoryRepository;
 import vn.aeoc.business.product.repository.ProductImageRepository;
 import vn.aeoc.business.product.repository.ProductRepository;
@@ -35,7 +36,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * Seed / reset giữ một khoá để hai lần reset song song không đan xen DELETE / INSERT.
  * <p>Các lát sau thêm bảng tham chiếu {@code product} / {@code product_size} (giỏ, đơn, yêu thích) phải mở rộng
  * {@link #reloadDatabase()}: xoá bảng con trước. Lát dat-hang: reset xoá luôn toàn bộ đơn
- * ({@code shop_order_item}, {@code shop_order}) trước bảng sản phẩm.
+ * ({@code shop_order_item}, {@code shop_order}) và yêu thích ({@code favorite}) trước bảng sản phẩm.
  */
 @Slf4j
 @Service
@@ -47,6 +48,7 @@ public class ShoeSeedService extends BaseService<ProductRepository, Product, Int
     private final ProductImageRepository imageRepository;
     private final ProductSizeRepository sizeRepository;
     private final ShopOrderService shopOrderService;
+    private final FavoriteService favoriteService;
     private final FileStorageService fileStorageService;
     private final TransactionTemplate transactionTemplate;
     /** {@code {system.file-url}/{minio.bucket}}: cùng công thức URL với {@link FileStorageService#putPublic}. */
@@ -60,6 +62,7 @@ public class ShoeSeedService extends BaseService<ProductRepository, Product, Int
                            ProductImageRepository imageRepository,
                            ProductSizeRepository sizeRepository,
                            ShopOrderService shopOrderService,
+                           FavoriteService favoriteService,
                            FileStorageService fileStorageService,
                            TransactionTemplate transactionTemplate,
                            @Value("${system.file-url}") String fileUrl,
@@ -69,6 +72,7 @@ public class ShoeSeedService extends BaseService<ProductRepository, Product, Int
         this.imageRepository = imageRepository;
         this.sizeRepository = sizeRepository;
         this.shopOrderService = shopOrderService;
+        this.favoriteService = favoriteService;
         this.fileStorageService = fileStorageService;
         this.transactionTemplate = transactionTemplate;
         this.imageBaseUrl = StringUtils.removeEnd(fileUrl, "/") + "/" + bucket;
@@ -150,8 +154,9 @@ public class ShoeSeedService extends BaseService<ProductRepository, Product, Int
     }
 
     private void reloadDatabase() {
-        // Xoá bảng con trước (FK); lát sau thêm bảng tham chiếu product / product_size thì xoá thêm ở đầu.
+        // Xoá bảng con trước (FK, kể cả đơn và yêu thích); lát sau thêm bảng tham chiếu product / product_size thì xoá thêm ở đầu.
         shopOrderService.deleteAll();
+        favoriteService.deleteAll();
         sizeRepository.deleteAll();
         imageRepository.deleteAll();
         repository.deleteAll();

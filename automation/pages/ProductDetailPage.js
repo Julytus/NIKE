@@ -51,6 +51,9 @@ export class ProductDetailPage extends BasePage {
     // Lát gio-hang §6.2, §6.3: lỗi đã đủ số lượng + popup "Added to Bag"
     this.addError = page.getByTestId('pdp-add-error');
     this.addedToBag = new AddedToBagDialog(page);
+    // Lát yeu-thich §6.1: nút "Favourite" / "Favourited" (`aria-pressed`) + vùng đọc `role="status"` ("Added to Favourites"…)
+    this.favorite = page.getByTestId('pdp-favorite');
+    this.favoriteStatus = this.main.getByRole('status').filter({ hasText: /Favourites$/ });
 
     // Mô tả + accordion (§6.4 mục 10, 11)
     this.description = page.getByTestId('pdp-description');

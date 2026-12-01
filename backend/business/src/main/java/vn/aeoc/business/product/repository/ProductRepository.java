@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static vn.entity.backend.tables.Favorite.FAVORITE;
 import static vn.entity.backend.tables.Product.PRODUCT;
 import static vn.entity.backend.tables.ProductCategory.PRODUCT_CATEGORY;
 import static vn.entity.backend.tables.ProductImage.PRODUCT_IMAGE;
@@ -127,6 +128,25 @@ public class ProductRepository extends AbsMysqlRepository<ProductRecord, Product
 
     public Long countCards(Condition condition) {
         return getCountWithCriteria(condition);
+    }
+
+    /** Sản phẩm {@code productId} có đang bán (PUBLISHED) không. */
+    public boolean existsPublished(Integer productId) {
+        return exists(published().and(PRODUCT.ID.eq(productId)));
+    }
+
+    /**
+     * Thẻ giày yêu thích của {@code userId} (plan yeu-thich §5.1): chỉ giày PUBLISHED, mới thích trước
+     * ({@code favorite.created_time DESC, favorite.id DESC}), kèm {@code favorited_time}. Chỉ chọn cột của thẻ nên
+     * {@code description}, {@code totalStock}… là null trong response.
+     */
+    public List<Product> listFavoriteCards(Integer userId) {
+        List<Field<?>> fields = List.of(PRODUCT.ID, PRODUCT.SLUG, PRODUCT.NAME, PRODUCT.SUBTITLE, PRODUCT.GENDER,
+                PRODUCT.CATEGORY_ID, PRODUCT.PRICE, PRODUCT.SALE_PRICE, PRODUCT.BADGE, PRODUCT.STATUS,
+                firstImageUrl().as("image_url"), FAVORITE.CREATED_TIME.as("favorited_time"));
+        Table<?> joined = FAVORITE.join(PRODUCT).on(PRODUCT.ID.eq(FAVORITE.PRODUCT_ID));
+        return getListByCriteriaWithJoin(fields, joined, FAVORITE.USER_ID.eq(userId).and(published()),
+                List.of(FAVORITE.CREATED_TIME.desc(), FAVORITE.ID.desc()));
     }
 
     /* ---------- Chi tiết + "You Might Also Like" (plan chi-tiet-giay §5.1, §5.2) ---------- */

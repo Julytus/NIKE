@@ -2,6 +2,7 @@ import { AccountApi } from './AccountApi.js';
 import { ApiClient } from './ApiClient.js';
 import { AuthApi } from './AuthApi.js';
 import { CartApi } from './CartApi.js';
+import { FavoriteApi } from './FavoriteApi.js';
 import { OrderApi } from './OrderApi.js';
 import { ProductAdminApi } from './ProductAdminApi.js';
 import { ProductApi } from './ProductApi.js';
@@ -25,6 +26,7 @@ export function createApi(request, token = null) {
     product: new ProductApi(client),
     productAdmin: new ProductAdminApi(client),
     cart: new CartApi(client),
+    favorite: new FavoriteApi(client),
     order: new OrderApi(client),
     testSupport: new TestSupportApi(client),
     /** Đổi token cho mọi API trong nhóm. @param {string | null} t */
@@ -42,6 +44,7 @@ export {
   ApiClient,
   AuthApi,
   CartApi,
+  FavoriteApi,
   OrderApi,
   ProductAdminApi,
   ProductApi,

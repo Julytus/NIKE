@@ -11,6 +11,7 @@ import org.jooq.Catalog;
 import org.jooq.Table;
 import org.jooq.impl.SchemaImpl;
 
+import vn.entity.backend.tables.Favorite;
 import vn.entity.backend.tables.Module;
 import vn.entity.backend.tables.Permission;
 import vn.entity.backend.tables.Product;
@@ -37,6 +38,11 @@ public class DefaultSchema extends SchemaImpl {
      * The reference instance of <code>DEFAULT_SCHEMA</code>
      */
     public static final DefaultSchema DEFAULT_SCHEMA = new DefaultSchema();
+
+    /**
+     * The table <code>favorite</code>.
+     */
+    public final Favorite FAVORITE = Favorite.FAVORITE;
 
     /**
      * The table <code>module</code>.
@@ -114,6 +120,7 @@ public class DefaultSchema extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
+            Favorite.FAVORITE,
             Module.MODULE,
             Permission.PERMISSION,
             Product.PRODUCT,

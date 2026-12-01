@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoonSection } from "@/components/shop/coming-soon-section";
-/** Trang tạm yêu thích `/favorites` (plan giao-dien-nike §6.7); lát `yeu-thich` thay nội dung. */
+import { FavoritesPage } from "@/components/shop/favorite/favorites-page";
+import { requireShopSignIn } from "@/lib/shop/require-sign-in";
+
+/** Trang `/favorites` (plan yeu-thich §6.3): bắt đăng nhập, `<title>` "Favourites | Nike". */
 export const Route = createFileRoute("/_shop/favorites")({
-  component: ComingSoonSection
+  beforeLoad: ({ location }) => requireShopSignIn(location),
+  head: () => ({ meta: [{ title: "Favourites | Nike" }] }),
+  component: FavoritesPage
 });

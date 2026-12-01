@@ -77,6 +77,16 @@ public class ProductCatalogService extends BaseService<ProductRepository, Produc
                 NEW_ARRIVALS_LIMIT);
     }
 
+    /** Sản phẩm có đang bán (PUBLISHED) không; {@code null} / không có → false (lát yeu-thich). */
+    public boolean isPublished(Integer productId) {
+        return productId != null && repository.existsPublished(productId);
+    }
+
+    /** Giày yêu thích của {@code userId}: chỉ giày đang bán, mới thích trước, kèm {@code favoritedTime} (lát yeu-thich §5.1). */
+    public List<Product> favoriteCards(Integer userId) {
+        return repository.listFavoriteCards(userId);
+    }
+
     /** Từ khoá rỗng (sau trim) → trang rỗng, không truy vấn DB. */
     public Page<Product> suggest(String q) {
         String keyword = q == null ? "" : q.trim();

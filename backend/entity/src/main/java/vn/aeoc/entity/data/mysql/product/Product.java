@@ -39,6 +39,9 @@ public class Product {
     /** Không phải cột: số ảnh của sản phẩm (COUNT product_image) — chỉ có ở API quản trị. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer imageCount;
+    /** Không phải cột: thời điểm khách thích (favorite.created_time) — chỉ có ở {@code /favorite/my-list} (plan yeu-thich §5.1). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private LocalDateTime favoritedTime;
 
     /** Không phải cột: 5 ảnh theo sort_order — chỉ có ở {@code /product/public/get} (plan chi-tiet-giay §5.1). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
