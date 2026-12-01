@@ -1,8 +1,10 @@
+import { createApi } from '../../api/index.js';
 import { accounts, storageStateOf } from '../../data/accounts.js';
 import { orderBody } from '../../data/orders.js';
 import { publishedProducts, stockOf } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
 import { SizeGuideDialog } from '../../pages/components/SizeGuideDialog.js';
+import { newCustomer } from '../../utils/accounts.js';
 import { scanA11y } from '../../utils/a11y.js';
 import { setCart } from '../../utils/cart-storage.js';
 import { laneOf } from '../../utils/lane.js';
@@ -10,7 +12,7 @@ import { uniqueEmail } from '../../utils/unique.js';
 import { settle } from '../../utils/visual.js';
 
 /**
- * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40): quét axe WCAG 2.1 AA
+ * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich): quét axe WCAG 2.1 AA
  * ở `chromium` + `mobile-chrome` trên các trang / trạng thái tương tác. Mỗi test quét nhiều trạng thái bằng
  * `expect.soft` (vi phạm ở trạng thái đầu không chặn việc quét các trạng thái sau). Chạy: `pnpm test:a11y`,
  * bảng vi phạm: `pnpm report:a11y`. Danh sách chấp nhận: `data/a11y-known.json`.
@@ -214,6 +216,39 @@ test.describe('A11y cửa hàng @a11y', () => {
   );
 });
 
+test.describe('A11y yêu thích @a11y', () => {
+  // Lát yeu-thich (plan yeu-thich §9 TC-14): khách mới thích giày 1, đăng nhập qua giao diện.
+  test(
+    'TC-14 /favorites (có thẻ + rỗng) và nút "Favourited" ở trang chi tiết',
+    { tag: '@regression' },
+    async (
+      { api, request, signInPage, favoritesPage: favorites, productDetailPage: pdp, page },
+      testInfo
+    ) => {
+      const customer = await newCustomer(api, testInfo, { prefix: 'fav', name: 'QA Favourite' });
+      await createApi(request, customer.token).favorite.add(1);
+
+      await signInPage.goto({ redirect: '/favorites' });
+      await signInPage.signIn(customer);
+      await expect(favorites.cards).toHaveCount(1);
+      await settle(page);
+      await scanA11y(page, testInfo, 'favorites');
+
+      await favorites.card(0).remove.click();
+      await expect(favorites.empty).toBeVisible();
+      await scanA11y(page, testInfo, 'favorites-empty');
+
+      await pdp.goto('nike-air-force-1-07');
+      await expect(pdp.favorite).toBeEnabled();
+      await pdp.favorite.click();
+      await expect(pdp.favorite).toHaveAttribute('aria-pressed', 'true');
+      await expect(pdp.favorite).toHaveText('Favourited');
+      await settle(page);
+      await scanA11y(page, testInfo, 'pdp-favourited');
+    }
+  );
+});
+
 test.describe('A11y khách đã đăng nhập @a11y', () => {
   test.use({ storageState: storageStateOf('khach1') });
 
@@ -298,6 +333,24 @@ test.describe('A11y quản trị @a11y', () => {
           await settle(page);
           await scanA11y(page, testInfo, name);
         }
+      }
+    );
+
+    // Lát quan-ly-giay (plan quan-ly-giay §9 TC-24): ID đổi thành TC-41 vì TC-24 đã dùng cho giỏ hàng ở file này.
+    test(
+      'TC-41 trang quản trị sản phẩm: danh sách + form sửa',
+      { tag: '@regression' },
+      async ({ adminProductListPage: list, adminProductFormPage: form, page }, testInfo) => {
+        test.skip(isMobile(testInfo), 'Giao diện quản trị sản phẩm chỉ kiểm trên desktop (plan quan-ly-giay §1)');
+        await list.open();
+        await expect(list.rows.first()).toBeVisible();
+        await settle(page);
+        await scanA11y(page, testInfo, 'admin-products');
+
+        await form.openProduct(1);
+        await expect(form.sizeRows.first()).toBeVisible();
+        await settle(page);
+        await scanA11y(page, testInfo, 'admin-product-form');
       }
     );
   });

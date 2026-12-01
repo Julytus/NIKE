@@ -29,11 +29,13 @@ export interface TableSearchFilterProps {
   fields: TableSearchFilterField[];
   values: Record<string, string>;
   onChange: (values: Record<string, string>) => void;
+  /** Ẩn nút "Clear Filters" của thanh lọc (trang tự có nút ở trạng thái rỗng). */
+  hideClear?: boolean;
 }
 
 const ALL_OPTION_VALUE = "__all__";
 
-export function TableSearchFilter({ fields, values, onChange }: TableSearchFilterProps) {
+export function TableSearchFilter({ fields, values, onChange, hideClear }: TableSearchFilterProps) {
   const [draftValues, setDraftValues] = React.useState(values);
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastEmittedValuesRef = React.useRef(values);
@@ -122,9 +124,11 @@ export function TableSearchFilter({ fields, values, onChange }: TableSearchFilte
           )}
         </div>
       ))}
-      <Button type="button" variant="outline" onClick={clearFilters}>
-        Clear Filters
-      </Button>
+      {!hideClear && (
+        <Button type="button" variant="outline" onClick={clearFilters}>
+          Clear Filters
+        </Button>
+      )}
     </div>
   );
 }

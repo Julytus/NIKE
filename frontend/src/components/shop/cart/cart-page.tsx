@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { CartFavoritesSection } from "@/components/shop/favorite/cart-favorites-section";
 import { SectionError } from "@/components/shop/home/section-error";
 import { RelatedProducts } from "@/components/shop/product-detail/related-products";
 import { ShopButton } from "@/components/shop/ui/shop-button";
@@ -153,6 +154,10 @@ export function CartPage() {
           <div className="mt-6">{summaryBlock}</div>
         </div>
       )}
+
+      <div className="mt-20">
+        <CartFavoritesSection />
+      </div>
 
       {relatedSlug && (
         <div className="mt-20">

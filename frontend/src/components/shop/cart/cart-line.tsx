@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Info } from "lucide-react";
+import { FavoriteIconButton } from "@/components/shop/favorite/favorite-icon-button";
 import { LowStockNotice } from "@/components/shop/product-detail/low-stock-notice";
 import { MAX_QUANTITY } from "@/lib/shop/cart-storage";
 import { LOW_STOCK_MAX } from "@/lib/shop/product-detail";
@@ -99,13 +100,23 @@ export function CartLine({
               </Link>
             )}
           </div>
-          <CartQuantity
-            quantity={quantity}
-            max={Math.min(MAX_QUANTITY, line.stock)}
-            purchasable={purchasable}
-            onChange={onQuantityChange}
-            onRemove={onRemove}
-          />
+          <div className="flex items-center gap-2">
+            <CartQuantity
+              quantity={quantity}
+              max={Math.min(MAX_QUANTITY, line.stock)}
+              purchasable={purchasable}
+              onChange={onQuantityChange}
+              onRemove={onRemove}
+            />
+            {!unavailable && line.productId !== null && (
+              <FavoriteIconButton
+                productId={line.productId}
+                name={name}
+                variant="toggle"
+                testId="cart-line-favorite"
+              />
+            )}
+          </div>
         </div>
 
         <div className="flex min-w-0 flex-1 gap-4">

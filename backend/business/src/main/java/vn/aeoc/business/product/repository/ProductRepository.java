@@ -5,6 +5,7 @@ import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.SortField;
+import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
@@ -14,12 +15,14 @@ import vn.aeoc.entity.data.mysql.product.Product;
 import vn.entity.backend.tables.records.ProductRecord;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static vn.entity.backend.tables.Favorite.FAVORITE;
 import static vn.entity.backend.tables.Product.PRODUCT;
 import static vn.entity.backend.tables.ProductCategory.PRODUCT_CATEGORY;
 import static vn.entity.backend.tables.ProductImage.PRODUCT_IMAGE;
@@ -97,11 +100,15 @@ public class ProductRepository extends AbsMysqlRepository<ProductRecord, Product
 
     /** Mọi cột + {@code image_url} (ảnh số 1) + {@code total_stock} (tổng tồn kho). */
     private List<Field<?>> cardFields() {
-        Field<String> imageUrl = DSL.field(DSL.select(PRODUCT_IMAGE.URL)
+        return mergeFields(firstImageUrl().as("image_url"), totalStock().as("total_stock"));
+    }
+
+    /** URL ảnh số 1 ({@code sort_order = 1}) của sản phẩm (subquery tương quan); chưa có ảnh → NULL. */
+    private static Field<String> firstImageUrl() {
+        return DSL.field(DSL.select(PRODUCT_IMAGE.URL)
                 .from(PRODUCT_IMAGE)
                 .where(PRODUCT_IMAGE.PRODUCT_ID.eq(PRODUCT.ID).and(PRODUCT_IMAGE.SORT_ORDER.eq((byte) 1)))
                 .limit(1));
-        return mergeFields(imageUrl.as("image_url"), totalStock().as("total_stock"));
     }
 
     /** {@code COALESCE(SUM(product_size.stock), 0)} của sản phẩm (subquery tương quan). */
@@ -121,6 +128,25 @@ public class ProductRepository extends AbsMysqlRepository<ProductRecord, Product
 
     public Long countCards(Condition condition) {
         return getCountWithCriteria(condition);
+    }
+
+    /** Sản phẩm {@code productId} có đang bán (PUBLISHED) không. */
+    public boolean existsPublished(Integer productId) {
+        return exists(published().and(PRODUCT.ID.eq(productId)));
+    }
+
+    /**
+     * Thẻ giày yêu thích của {@code userId} (plan yeu-thich §5.1): chỉ giày PUBLISHED, mới thích trước
+     * ({@code favorite.created_time DESC, favorite.id DESC}), kèm {@code favorited_time}. Chỉ chọn cột của thẻ nên
+     * {@code description}, {@code totalStock}… là null trong response.
+     */
+    public List<Product> listFavoriteCards(Integer userId) {
+        List<Field<?>> fields = List.of(PRODUCT.ID, PRODUCT.SLUG, PRODUCT.NAME, PRODUCT.SUBTITLE, PRODUCT.GENDER,
+                PRODUCT.CATEGORY_ID, PRODUCT.PRICE, PRODUCT.SALE_PRICE, PRODUCT.BADGE, PRODUCT.STATUS,
+                firstImageUrl().as("image_url"), FAVORITE.CREATED_TIME.as("favorited_time"));
+        Table<?> joined = FAVORITE.join(PRODUCT).on(PRODUCT.ID.eq(FAVORITE.PRODUCT_ID));
+        return getListByCriteriaWithJoin(fields, joined, FAVORITE.USER_ID.eq(userId).and(published()),
+                List.of(FAVORITE.CREATED_TIME.desc(), FAVORITE.ID.desc()));
     }
 
     /* ---------- Chi tiết + "You Might Also Like" (plan chi-tiet-giay §5.1, §5.2) ---------- */
@@ -276,6 +302,92 @@ public class ProductRepository extends AbsMysqlRepository<ProductRecord, Product
     /** Số sản phẩm đang bán theo giới tính (chỉ các giới tính có sản phẩm). */
     public Map<String, Integer> countPublishedByGender() {
         return countGroupBy(PRODUCT.GENDER, PRODUCT.ID, PRODUCT, published());
+    }
+
+    /* ---------- Quản trị sản phẩm (plan quan-ly-giay §5, §7.2) ---------- */
+
+    public static final String STATUS_DRAFT = "DRAFT";
+
+    /**
+     * Điều kiện của danh sách quản trị: tên hoặc mã chứa {@code keyword} (đã trim, không phân biệt hoa thường),
+     * đúng danh mục, đúng trạng thái. Chỉ tham chiếu {@code PRODUCT}; mọi trạng thái đều được liệt kê.
+     */
+    public Condition adminCondition(String keyword, Integer categoryId, String status) {
+        Condition condition = DSL.noCondition();
+        if (keyword != null && !keyword.isBlank()) {
+            String k = keyword.trim();
+            condition = condition.and(PRODUCT.NAME.containsIgnoreCase(k).or(PRODUCT.STYLE_CODE.containsIgnoreCase(k)));
+        }
+        if (categoryId != null) {
+            condition = condition.and(PRODUCT.CATEGORY_ID.eq(categoryId));
+        }
+        if (status != null && !status.isBlank()) {
+            condition = condition.and(PRODUCT.STATUS.eq(status.trim()));
+        }
+        return condition;
+    }
+
+    /** Mọi cột + {@code category_name} + {@code image_url} + {@code image_count} + {@code total_stock}. */
+    private List<Field<?>> adminFields() {
+        Field<Integer> imageCount = DSL.field(DSL.select(DSL.count())
+                .from(PRODUCT_IMAGE)
+                .where(PRODUCT_IMAGE.PRODUCT_ID.eq(PRODUCT.ID)));
+        return mergeFields(PRODUCT_CATEGORY.NAME.as("category_name"), firstImageUrl().as("image_url"),
+                imageCount.as("image_count"), totalStock().as("total_stock"));
+    }
+
+    private static Table<?> adminJoined() {
+        return PRODUCT.leftJoin(PRODUCT_CATEGORY).on(PRODUCT_CATEGORY.ID.eq(PRODUCT.CATEGORY_ID));
+    }
+
+    /** Một trang sản phẩm quản trị, cập nhật mới nhất trước ({@code updated_time DESC, id DESC}). */
+    public List<Product> adminList(Condition condition, Pageable pageable) {
+        return getListByCriteriaWithJoin(adminFields(), adminJoined(), condition,
+                List.of(PRODUCT.UPDATED_TIME.desc(), PRODUCT.ID.desc()), pageable);
+    }
+
+    public Long adminCount(Condition condition) {
+        return getCountWithCriteria(condition);
+    }
+
+    /** Một sản phẩm (mọi trạng thái) kèm cột JOIN / tính; không có → {@code null}. */
+    public Product adminGet(Integer id) {
+        return getByIdWithJoin(adminFields(), adminJoined(), id);
+    }
+
+    /** Có sản phẩm khác {@code exceptId} dùng slug này không (collation ai_ci: không phân biệt hoa thường). */
+    public boolean existsSlug(String slug, Integer exceptId) {
+        return exists(PRODUCT.SLUG.eq(slug).and(exceptIdCondition(exceptId)));
+    }
+
+    /** Có sản phẩm khác {@code exceptId} dùng mã này không. */
+    public boolean existsStyleCode(String styleCode, Integer exceptId) {
+        return exists(PRODUCT.STYLE_CODE.eq(styleCode).and(exceptIdCondition(exceptId)));
+    }
+
+    private static Condition exceptIdCondition(Integer exceptId) {
+        return exceptId == null ? DSL.noCondition() : PRODUCT.ID.ne(exceptId);
+    }
+
+    /** Ghi các cột admin được sửa (đúng 10 cột + {@code updated_time}); {@code product.id} chọn dòng. */
+    public void updateAdminFields(Product product) {
+        updateByCondition(PRODUCT.ID.eq(product.getId()), product,
+                PRODUCT.SLUG, PRODUCT.STYLE_CODE, PRODUCT.NAME, PRODUCT.SUBTITLE, PRODUCT.GENDER,
+                PRODUCT.CATEGORY_ID, PRODUCT.DESCRIPTION, PRODUCT.PRICE, PRODUCT.SALE_PRICE, PRODUCT.BADGE,
+                PRODUCT.UPDATED_TIME);
+    }
+
+    /** Đổi trạng thái và {@code updated_time}. */
+    public void updateStatus(Integer id, String status, LocalDateTime now) {
+        Product patch = new Product();
+        patch.setStatus(status);
+        patch.setUpdatedTime(now);
+        updateByCondition(PRODUCT.ID.eq(id), patch, PRODUCT.STATUS, PRODUCT.UPDATED_TIME);
+    }
+
+    /** Chỉ đặt {@code updated_time} (khi sửa ảnh mà không đổi dòng product). */
+    public void touch(Integer id, LocalDateTime now) {
+        updateFieldByCondition(PRODUCT.ID.eq(id), PRODUCT.UPDATED_TIME, now);
     }
 
     /** Sản phẩm có id nhỏ nhất (mẫu cho summary). */

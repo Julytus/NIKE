@@ -9,6 +9,7 @@ import org.jooq.OrderField;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
 
+import vn.entity.backend.tables.Favorite;
 import vn.entity.backend.tables.Product;
 import vn.entity.backend.tables.ProductSize;
 import vn.entity.backend.tables.RefreshToken;
@@ -28,6 +29,7 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
+    public static final Index FAVORITE_IDX_FAVORITE_USER_TIME = Internal.createIndex(DSL.name("idx_favorite_user_time"), Favorite.FAVORITE, new OrderField[] { Favorite.FAVORITE.USER_ID, Favorite.FAVORITE.CREATED_TIME }, false);
     public static final Index PRODUCT_IDX_PRODUCT_CATEGORY = Internal.createIndex(DSL.name("idx_product_category"), Product.PRODUCT, new OrderField[] { Product.PRODUCT.CATEGORY_ID }, false);
     public static final Index PRODUCT_SIZE_IDX_PRODUCT_SIZE_VALUE = Internal.createIndex(DSL.name("idx_product_size_value"), ProductSize.PRODUCT_SIZE, new OrderField[] { ProductSize.PRODUCT_SIZE.PRODUCT_ID, ProductSize.PRODUCT_SIZE.SIZE_VALUE }, false);
     public static final Index PRODUCT_IDX_PRODUCT_STATUS_GENDER = Internal.createIndex(DSL.name("idx_product_status_gender"), Product.PRODUCT, new OrderField[] { Product.PRODUCT.STATUS, Product.PRODUCT.GENDER }, false);

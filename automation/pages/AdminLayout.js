@@ -25,6 +25,16 @@ export class AdminLayout extends BasePage {
     return this.sidebar.getByRole('link', { name, exact: true });
   }
 
+  /** Mục trên thanh bên theo tên (bí danh của `menuItem`), vd "Products". @param {string} name */
+  navItem(name) {
+    return this.menuItem(name);
+  }
+
+  /** Tên nhóm trên thanh bên, vd "Catalog". @param {string} name */
+  navGroup(name) {
+    return this.sidebar.getByText(name, { exact: true });
+  }
+
   /** Mở thanh bên (nếu cần) rồi bấm mục `name`. @param {string} name */
   async navigate(name) {
     await this.openSidebar();

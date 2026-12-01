@@ -22,6 +22,8 @@ export class CartItem {
     this.increase = root.getByRole('button', { name: 'Increase quantity', exact: true });
     this.notice = root.getByTestId('cart-item-notice');
     this.lowStock = root.getByTestId('cart-item-low-stock');
+    /** Nút tròn ♡ của dòng (plan yeu-thich §6.2): `aria-pressed`, aria-label "Add/Remove <tên> to/from Favourites". */
+    this.favorite = root.getByTestId('cart-line-favorite');
     this.image = root.getByRole('img');
     /** Link bọc ảnh (tới `/t/<slug>`); dòng sản phẩm ngừng bán thì không có. */
     this.imageLink = root.getByRole('link').filter({ has: root.page().getByRole('img') });
@@ -70,6 +72,22 @@ export class CartPage extends BasePage {
     // "You Might Also Like" (§6.10)
     this.related = page.getByTestId('related-products');
     this.relatedCards = this.related.getByTestId('product-card');
+
+    // Khối "Favourites" cuối trang (lát yeu-thich §6.2)
+    this.favoritesSection = page.getByTestId('cart-favorites');
+    this.favoritesHeading = this.favoritesSection.getByRole('heading', {
+      name: 'Favourites',
+      exact: true,
+    });
+    this.favoritesJoinUs = this.favoritesSection.getByRole('link', {
+      name: 'Join Us',
+      exact: true,
+    });
+    this.favoritesSignIn = this.favoritesSection.getByRole('link', {
+      name: 'Sign In',
+      exact: true,
+    });
+    this.favoritesCards = this.favoritesSection.getByTestId('product-card');
   }
 
   /**
@@ -88,6 +106,11 @@ export class CartPage extends BasePage {
   /** Dòng thứ `i` (0-based). @param {number} i */
   item(i) {
     return new CartItem(this.items.nth(i));
+  }
+
+  /** Nút ♡ của dòng `i` (0-based). @param {number} i */
+  lineFavorite(i) {
+    return this.items.nth(i).getByTestId('cart-line-favorite');
   }
 
   /** Dòng theo size id. @param {number} sizeId */

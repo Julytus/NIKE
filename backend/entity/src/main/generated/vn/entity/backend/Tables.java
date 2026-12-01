@@ -4,6 +4,7 @@
 package vn.entity.backend;
 
 
+import vn.entity.backend.tables.Favorite;
 import vn.entity.backend.tables.Module;
 import vn.entity.backend.tables.Permission;
 import vn.entity.backend.tables.Product;
@@ -23,6 +24,11 @@ import vn.entity.backend.tables.UserApp;
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes" })
 public class Tables {
+
+    /**
+     * The table <code>favorite</code>.
+     */
+    public static final Favorite FAVORITE = Favorite.FAVORITE;
 
     /**
      * The table <code>module</code>.

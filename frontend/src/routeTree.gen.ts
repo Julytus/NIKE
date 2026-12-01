@@ -23,8 +23,11 @@ import { Route as ShopFavoritesRouteImport } from './routes/_shop/favorites'
 import { Route as ShopCartRouteImport } from './routes/_shop/cart'
 import { Route as AuthLogoutRouteImport } from './routes/_auth/logout'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as AdminProductsIndexRouteImport } from './routes/admin/products.index'
 import { Route as ShopWIndexRouteImport } from './routes/_shop/w.index'
 import { Route as ShopCheckoutIndexRouteImport } from './routes/_shop/checkout.index'
+import { Route as AdminProductsNewRouteImport } from './routes/admin/products.new'
+import { Route as AdminProductsIdRouteImport } from './routes/admin/products.$id'
 import { Route as ShopWCategoryRouteImport } from './routes/_shop/w.$category'
 import { Route as ShopTSlugRouteImport } from './routes/_shop/t.$slug'
 import { Route as ShopInfoPageRouteImport } from './routes/_shop/info.$page'
@@ -98,6 +101,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any)
+const AdminProductsIndexRoute = AdminProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ShopWIndexRoute = ShopWIndexRouteImport.update({
   id: '/w/',
   path: '/w/',
@@ -107,6 +115,16 @@ const ShopCheckoutIndexRoute = ShopCheckoutIndexRouteImport.update({
   id: '/checkout/',
   path: '/checkout/',
   getParentRoute: () => ShopRoute,
+} as any)
+const AdminProductsNewRoute = AdminProductsNewRouteImport.update({
+  id: '/products/new',
+  path: '/products/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsIdRoute = AdminProductsIdRouteImport.update({
+  id: '/products/$id',
+  path: '/products/$id',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ShopWCategoryRoute = ShopWCategoryRouteImport.update({
   id: '/w/$category',
@@ -145,8 +163,11 @@ export interface FileRoutesByFullPath {
   '/info/$page': typeof ShopInfoPageRoute
   '/t/$slug': typeof ShopTSlugRoute
   '/w/$category': typeof ShopWCategoryRoute
+  '/admin/products/$id': typeof AdminProductsIdRoute
+  '/admin/products/new': typeof AdminProductsNewRoute
   '/checkout': typeof ShopCheckoutIndexRoute
   '/w': typeof ShopWIndexRoute
+  '/admin/products': typeof AdminProductsIndexRoute
   '/checkout/result/$code': typeof ShopCheckoutResultCodeRoute
 }
 export interface FileRoutesByTo {
@@ -164,8 +185,11 @@ export interface FileRoutesByTo {
   '/info/$page': typeof ShopInfoPageRoute
   '/t/$slug': typeof ShopTSlugRoute
   '/w/$category': typeof ShopWCategoryRoute
+  '/admin/products/$id': typeof AdminProductsIdRoute
+  '/admin/products/new': typeof AdminProductsNewRoute
   '/checkout': typeof ShopCheckoutIndexRoute
   '/w': typeof ShopWIndexRoute
+  '/admin/products': typeof AdminProductsIndexRoute
   '/checkout/result/$code': typeof ShopCheckoutResultCodeRoute
 }
 export interface FileRoutesById {
@@ -187,8 +211,11 @@ export interface FileRoutesById {
   '/_shop/info/$page': typeof ShopInfoPageRoute
   '/_shop/t/$slug': typeof ShopTSlugRoute
   '/_shop/w/$category': typeof ShopWCategoryRoute
+  '/admin/products/$id': typeof AdminProductsIdRoute
+  '/admin/products/new': typeof AdminProductsNewRoute
   '/_shop/checkout/': typeof ShopCheckoutIndexRoute
   '/_shop/w/': typeof ShopWIndexRoute
+  '/admin/products/': typeof AdminProductsIndexRoute
   '/_shop/checkout/result/$code': typeof ShopCheckoutResultCodeRoute
 }
 export interface FileRouteTypes {
@@ -209,8 +236,11 @@ export interface FileRouteTypes {
     | '/info/$page'
     | '/t/$slug'
     | '/w/$category'
+    | '/admin/products/$id'
+    | '/admin/products/new'
     | '/checkout'
     | '/w'
+    | '/admin/products'
     | '/checkout/result/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -228,8 +258,11 @@ export interface FileRouteTypes {
     | '/info/$page'
     | '/t/$slug'
     | '/w/$category'
+    | '/admin/products/$id'
+    | '/admin/products/new'
     | '/checkout'
     | '/w'
+    | '/admin/products'
     | '/checkout/result/$code'
   id:
     | '__root__'
@@ -250,8 +283,11 @@ export interface FileRouteTypes {
     | '/_shop/info/$page'
     | '/_shop/t/$slug'
     | '/_shop/w/$category'
+    | '/admin/products/$id'
+    | '/admin/products/new'
     | '/_shop/checkout/'
     | '/_shop/w/'
+    | '/admin/products/'
     | '/_shop/checkout/result/$code'
   fileRoutesById: FileRoutesById
 }
@@ -362,6 +398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/admin/products/': {
+      id: '/admin/products/'
+      path: '/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AdminProductsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_shop/w/': {
       id: '/_shop/w/'
       path: '/w'
@@ -375,6 +418,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/checkout'
       preLoaderRoute: typeof ShopCheckoutIndexRouteImport
       parentRoute: typeof ShopRoute
+    }
+    '/admin/products/new': {
+      id: '/admin/products/new'
+      path: '/products/new'
+      fullPath: '/admin/products/new'
+      preLoaderRoute: typeof AdminProductsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products/$id': {
+      id: '/admin/products/$id'
+      path: '/products/$id'
+      fullPath: '/admin/products/$id'
+      preLoaderRoute: typeof AdminProductsIdRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/_shop/w/$category': {
       id: '/_shop/w/$category'
@@ -451,6 +508,9 @@ interface AdminRouteChildren {
   AdminResourcesRoute: typeof AdminResourcesRoute
   AdminRolesRoute: typeof AdminRolesRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminProductsIdRoute: typeof AdminProductsIdRoute
+  AdminProductsNewRoute: typeof AdminProductsNewRoute
+  AdminProductsIndexRoute: typeof AdminProductsIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -459,6 +519,9 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminResourcesRoute: AdminResourcesRoute,
   AdminRolesRoute: AdminRolesRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminProductsIdRoute: AdminProductsIdRoute,
+  AdminProductsNewRoute: AdminProductsNewRoute,
+  AdminProductsIndexRoute: AdminProductsIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
