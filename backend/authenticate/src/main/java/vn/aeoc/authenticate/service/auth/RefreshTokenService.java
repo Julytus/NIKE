@@ -31,8 +31,22 @@ public class RefreshTokenService extends BaseService<RefreshTokenRepository, Ref
         this.ttl = ttl;
     }
 
+    /** Đăng nhập / refresh: dọn token hết hạn của user rồi cấp token mới. */
     public String issue(Integer userId) {
         repository.deleteExpiredByUserId(userId);
+        return create(userId);
+    }
+
+    /**
+     * Đăng ký: chỉ cấp token, không dọn token hết hạn. User vừa tạo chưa có token nào để dọn, và
+     * {@code DELETE ... WHERE user_id = ?} trên index không unique {@code refresh_token_user_index} sẽ gap lock vùng
+     * cuối index trong transaction đăng ký; các đăng ký đồng thời rồi chờ nhau ở câu INSERT kế tiếp (deadlock).
+     */
+    public String issueForNewUser(Integer userId) {
+        return create(userId);
+    }
+
+    private String create(Integer userId) {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

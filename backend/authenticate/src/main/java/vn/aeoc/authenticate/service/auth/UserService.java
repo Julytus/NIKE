@@ -106,9 +106,13 @@ public class UserService extends BaseService<UserRepository, User, Integer> {
 
     /** Cấp cặp access token (JWT ngắn hạn) + refresh token lưu MySQL (dài hạn). */
     public TokenResponse issueTokens(User userDb) {
+        return buildTokens(userDb, refreshTokenService.issue(userDb.getId()));
+    }
+
+    private TokenResponse buildTokens(User userDb, String refreshToken) {
         return new TokenResponse(
                 jwtService.generateJwt(toSimpleSecurityUser(userDb)),
-                refreshTokenService.issue(userDb.getId()),
+                refreshToken,
                 userDb.getId());
     }
 
@@ -183,8 +187,8 @@ public class UserService extends BaseService<UserRepository, User, Integer> {
             savedUser.setRoleId(newUser.getRoleId());
         }
 
-        // Bước 7: Trả issueTokens
-        return issueTokens(savedUser);
+        // Bước 7: Cấp token. User mới chưa có token để dọn nên bỏ bước xoá token hết hạn (tránh deadlock gap lock)
+        return buildTokens(savedUser, refreshTokenService.issueForNewUser(savedUser.getId()));
     }
 
     private boolean isUniqueViolation(org.jooq.exception.DataAccessException e) {
