@@ -12,7 +12,9 @@ import vn.aeoc.authenticate.util.Mapper;
 import vn.aeoc.base.config.model.ApiResponse;
 import vn.aeoc.business.product.seed.ShoeSeedService;
 import vn.aeoc.business.product.service.ProductStockService;
+import vn.aeoc.business.shoporder.service.ShopOrderService;
 import vn.aeoc.entity.data.mysql.product.ProductSize;
+import vn.aeoc.entity.data.mysql.shoporder.ShopOrder;
 
 import java.security.Principal;
 
@@ -27,12 +29,14 @@ public class TestSupportController extends BaseController {
 
     private final ShoeSeedService shoeSeedService;
     private final ProductStockService productStockService;
+    private final ShopOrderService shopOrderService;
 
     public TestSupportController(ShoeSeedService shoeSeedService, ProductStockService productStockService,
-                                 UserService userService) {
+                                 ShopOrderService shopOrderService, UserService userService) {
         super(userService);
         this.shoeSeedService = shoeSeedService;
         this.productStockService = productStockService;
+        this.shopOrderService = shopOrderService;
     }
 
     @GetMapping(URI + "summary")
@@ -52,5 +56,15 @@ public class TestSupportController extends BaseController {
     public ResponseEntity<ApiResponse<ProductSize>> stock(@RequestBody ProductSize request, Principal principal) {
         checkPermission(principal, URI, "UPDATE");
         return Mapper.map(productStockService.setStock(request), ApiResponse::okEntity);
+    }
+
+    /**
+     * Đặt thẳng trạng thái đơn (plan don-cua-toi §5.4) để test các trạng thái chưa có giao diện quản trị; chỉ đọc
+     * {@code code}, {@code status}. Không đổi kho, không ghi {@code cancelled_time}.
+     */
+    @PostMapping(URI + "order-status")
+    public ResponseEntity<ApiResponse<ShopOrder>> orderStatus(@RequestBody ShopOrder request, Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        return Mapper.map(shopOrderService.setStatus(request.getCode(), request.getStatus()), ApiResponse::okEntity);
     }
 }

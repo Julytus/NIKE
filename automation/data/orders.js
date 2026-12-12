@@ -125,3 +125,88 @@ export function yymmddOf(createdTime) {
   const [y, m, d] = createdTime.slice(0, 10).split('-');
   return `${y.slice(2)}${m}${d}`;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Lát `don-cua-toi` (plan/don-cua-toi.md §5, §6.2, §9)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** 5 trạng thái đơn (plan don-cua-toi §4). */
+export const ORDER_STATUSES = Object.freeze([
+  'PLACED',
+  'CONFIRMED',
+  'SHIPPING',
+  'DELIVERED',
+  'CANCELLED',
+]);
+
+/** Chữ hiển thị của trạng thái (plan don-cua-toi §6.2). */
+export const ORDER_STATUS_LABEL = Object.freeze({
+  PLACED: 'Order Placed',
+  CONFIRMED: 'Confirmed',
+  SHIPPING: 'Shipped',
+  DELIVERED: 'Delivered',
+  CANCELLED: 'Cancelled',
+});
+
+/** 4 bước của tiến trình ở `/orders/$code` (plan don-cua-toi §6.3). */
+export const ORDER_PROGRESS_STEPS = Object.freeze([
+  'Order Placed',
+  'Confirmed',
+  'Shipped',
+  'Delivered',
+]);
+
+/** Message lỗi của lát don-cua-toi §5.5 (nguyên văn). */
+export const MY_ORDER_MESSAGES = Object.freeze({
+  alreadyCancelled: 'This order has already been cancelled.',
+  cannotCancel: 'This order can no longer be cancelled.',
+  invalidStatus: 'Invalid status.',
+});
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Ngày kiểu "Dec 1, 2026" từ chuỗi thời gian server "2026-12-01T10:15:00" (lấy nguyên ngày, không đổi múi giờ —
+ * plan don-cua-toi §11.4).
+ * @param {string} iso
+ */
+export function formatOrderDate(iso) {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
+}
+
+/** "1 item" / "<n> items". @param {number} n */
+export const itemsText = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;
+
+/**
+ * Size dành riêng cho lát don-cua-toi: không spec `@stock` nào khác dùng (dat-hang, gio-hang, flows, a11y,
+ * visual, quan-ly-giay đều dùng size khác), nên đếm tồn chính xác không bị test song song chen vào.
+ * Plan §9 ghi 206 / 1906 / 130x / 240x nhưng các size đó đang bị `dat-hang.api.spec.js` đặt tồn và đếm chính xác
+ * cùng pha → đổi sang size riêng (ghi ở §12 plan). Mảng 4 phần tử = một size mỗi làn (`laneOf`).
+ */
+export const MY_ORDER_SIZES = Object.freeze({
+  /** API TC-01: 3 đơn của A (dòng 1, 2, 1) + 1 đơn của B. Không đếm tồn. */
+  list: [301, 302, 303, 304],
+  /** API TC-03: đếm tồn chính xác. */
+  cancel: [1002, 1003],
+  /** API TC-04: [đơn 1 (đếm tồn), các đơn khác]. */
+  rules: [1004, 1005],
+  /** API TC-05: đếm tồn chính xác. */
+  concurrent: 1006,
+  /** API TC-06: tồn 1, đếm chính xác. */
+  lastPair: 1007,
+  /** API TC-07: tồn không đổi khi đổi trạng thái. */
+  status: 1008,
+  /** API TC-08 + UI TC-14: 12 đơn, mỗi đơn 1 đôi (11 size atwo còn hàng, size đầu dùng 2 lần). Không đếm tồn. */
+  many: [2101, 2102, 2103, 2104, 2105, 2106, 2107, 2108, 2109, 2110, 2111, 2101],
+  /** UI TC-09: đơn 2 dòng (1 + 2 đôi). */
+  twoLines: [305, 306],
+  /** UI TC-09: đơn 6 dòng, 6 sản phẩm khác nhau (4 ảnh + "+2"). */
+  sixLines: [307, 1009, 2003, 2507, 2907, 409],
+  /** UI TC-10: đếm tồn chính xác, theo làn. */
+  detailLanes: [2903, 2904, 2905, 2906],
+  /** UI TC-11, TC-13, TC-15, TC-16, TC-18: đơn 1 đôi, không đếm tồn. */
+  misc: 308,
+  /** UI TC-17 (e2e-flows): tồn 1, theo làn (Jordan Spizike Low EU 39 / 40 / 40.5 / 41). */
+  flowLanes: [2502, 2503, 2504, 2505],
+});

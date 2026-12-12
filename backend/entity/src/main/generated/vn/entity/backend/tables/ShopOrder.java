@@ -11,13 +11,13 @@ import java.util.function.Function;
 
 import org.jooq.Field;
 import org.jooq.ForeignKey;
-import org.jooq.Function15;
+import org.jooq.Function16;
 import org.jooq.Identity;
 import org.jooq.Index;
 import org.jooq.Name;
 import org.jooq.Record;
 import org.jooq.Records;
-import org.jooq.Row15;
+import org.jooq.Row16;
 import org.jooq.Schema;
 import org.jooq.SelectField;
 import org.jooq.Table;
@@ -129,6 +129,11 @@ public class ShopOrder extends TableImpl<ShopOrderRecord> {
      * The column <code>shop_order.updated_time</code>.
      */
     public final TableField<ShopOrderRecord, LocalDateTime> UPDATED_TIME = createField(DSL.name("updated_time"), SQLDataType.LOCALDATETIME(0).nullable(false), this, "");
+
+    /**
+     * The column <code>shop_order.cancelled_time</code>.
+     */
+    public final TableField<ShopOrderRecord, LocalDateTime> CANCELLED_TIME = createField(DSL.name("cancelled_time"), SQLDataType.LOCALDATETIME(0), this, "");
 
     private ShopOrder(Name alias, Table<ShopOrderRecord> aliased) {
         this(alias, aliased, null);
@@ -245,18 +250,18 @@ public class ShopOrder extends TableImpl<ShopOrderRecord> {
     }
 
     // -------------------------------------------------------------------------
-    // Row15 type methods
+    // Row16 type methods
     // -------------------------------------------------------------------------
 
     @Override
-    public Row15<Integer, String, Integer, String, String, String, String, Integer, Long, Long, Long, String, String, LocalDateTime, LocalDateTime> fieldsRow() {
-        return (Row15) super.fieldsRow();
+    public Row16<Integer, String, Integer, String, String, String, String, Integer, Long, Long, Long, String, String, LocalDateTime, LocalDateTime, LocalDateTime> fieldsRow() {
+        return (Row16) super.fieldsRow();
     }
 
     /**
      * Convenience mapping calling {@link SelectField#convertFrom(Function)}.
      */
-    public <U> SelectField<U> mapping(Function15<? super Integer, ? super String, ? super Integer, ? super String, ? super String, ? super String, ? super String, ? super Integer, ? super Long, ? super Long, ? super Long, ? super String, ? super String, ? super LocalDateTime, ? super LocalDateTime, ? extends U> from) {
+    public <U> SelectField<U> mapping(Function16<? super Integer, ? super String, ? super Integer, ? super String, ? super String, ? super String, ? super String, ? super Integer, ? super Long, ? super Long, ? super Long, ? super String, ? super String, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? extends U> from) {
         return convertFrom(Records.mapping(from));
     }
 
@@ -264,7 +269,7 @@ public class ShopOrder extends TableImpl<ShopOrderRecord> {
      * Convenience mapping calling {@link SelectField#convertFrom(Class,
      * Function)}.
      */
-    public <U> SelectField<U> mapping(Class<U> toType, Function15<? super Integer, ? super String, ? super Integer, ? super String, ? super String, ? super String, ? super String, ? super Integer, ? super Long, ? super Long, ? super Long, ? super String, ? super String, ? super LocalDateTime, ? super LocalDateTime, ? extends U> from) {
+    public <U> SelectField<U> mapping(Class<U> toType, Function16<? super Integer, ? super String, ? super Integer, ? super String, ? super String, ? super String, ? super String, ? super Integer, ? super Long, ? super Long, ? super Long, ? super String, ? super String, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? extends U> from) {
         return convertFrom(toType, Records.mapping(from));
     }
 }

@@ -1,6 +1,6 @@
 import { createApi } from '../../api/index.js';
 import { accounts, storageStateOf } from '../../data/accounts.js';
-import { orderBody } from '../../data/orders.js';
+import { MY_ORDER_SIZES, orderBody } from '../../data/orders.js';
 import { publishedProducts, stockOf } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
 import { SizeGuideDialog } from '../../pages/components/SizeGuideDialog.js';
@@ -12,7 +12,7 @@ import { uniqueEmail } from '../../utils/unique.js';
 import { settle } from '../../utils/visual.js';
 
 /**
- * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich): quét axe WCAG 2.1 AA
+ * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich, TC-18 của lát don-cua-toi): quét axe WCAG 2.1 AA
  * ở `chromium` + `mobile-chrome` trên các trang / trạng thái tương tác. Mỗi test quét nhiều trạng thái bằng
  * `expect.soft` (vi phạm ở trạng thái đầu không chặn việc quét các trạng thái sau). Chạy: `pnpm test:a11y`,
  * bảng vi phạm: `pnpm report:a11y`. Danh sách chấp nhận: `data/a11y-known.json`.
@@ -288,6 +288,41 @@ test.describe('A11y trang xác nhận đơn @a11y @stock', () => {
   );
 });
 
+test.describe('A11y đơn của tôi @a11y @stock', () => {
+  // Lát don-cua-toi (plan don-cua-toi §9 TC-18): khách mới 1 đơn, đăng nhập qua giao diện.
+  test(
+    'TC-18 /orders, /orders/$code và hộp "Cancel this order?"',
+    { tag: '@regression' },
+    async (
+      { api, apiAs, request, signInPage, ordersPage: orders, orderDetailPage: detail, page },
+      testInfo
+    ) => {
+      const admin = await apiAs('admin');
+      await admin.testSupport.setStockOk(MY_ORDER_SIZES.misc, 20);
+      const customer = await newCustomer(api, testInfo);
+      const customerApi = createApi(request, customer.token);
+      const { code } = await customerApi.client.expectOk(
+        await customerApi.order.create(orderBody([{ sizeId: MY_ORDER_SIZES.misc, quantity: 1 }]))
+      );
+
+      await signInPage.goto({ redirect: '/orders' });
+      await signInPage.signIn(customer);
+      await expect(orders.cards).toHaveCount(1);
+      await settle(page);
+      await scanA11y(page, testInfo, 'orders');
+
+      await orders.cardOf(code).view.click();
+      await expect(detail.heading).toHaveText(`Order ${code}`);
+      await settle(page);
+      await scanA11y(page, testInfo, 'order-detail');
+
+      await detail.openCancel();
+      await settle(page);
+      await scanA11y(page, testInfo, 'order-cancel-dialog');
+    }
+  );
+});
+
 test.describe('A11y quản trị @a11y', () => {
   test(
     'TC-29 đăng nhập quản trị + lỗi form trống',
@@ -341,7 +376,10 @@ test.describe('A11y quản trị @a11y', () => {
       'TC-41 trang quản trị sản phẩm: danh sách + form sửa',
       { tag: '@regression' },
       async ({ adminProductListPage: list, adminProductFormPage: form, page }, testInfo) => {
-        test.skip(isMobile(testInfo), 'Giao diện quản trị sản phẩm chỉ kiểm trên desktop (plan quan-ly-giay §1)');
+        test.skip(
+          isMobile(testInfo),
+          'Giao diện quản trị sản phẩm chỉ kiểm trên desktop (plan quan-ly-giay §1)'
+        );
         await list.open();
         await expect(list.rows.first()).toBeVisible();
         await settle(page);

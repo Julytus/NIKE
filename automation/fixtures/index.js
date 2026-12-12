@@ -13,7 +13,9 @@ import { FavoritesPage } from '../pages/FavoritesPage.js';
 import { HomePage } from '../pages/HomePage.js';
 import { InfoPage } from '../pages/InfoPage.js';
 import { NotFoundPage } from '../pages/NotFoundPage.js';
+import { OrderDetailPage } from '../pages/OrderDetailPage.js';
 import { OrderResultPage } from '../pages/OrderResultPage.js';
+import { OrdersPage } from '../pages/OrdersPage.js';
 import { PermissionPage } from '../pages/PermissionPage.js';
 import { ProductDetailPage } from '../pages/ProductDetailPage.js';
 import { ProductListPage } from '../pages/ProductListPage.js';
@@ -45,6 +47,8 @@ import { labelsForFile, severityForTags } from '../utils/report-labels.js';
  *   favoritesPage: FavoritesPage,
  *   checkoutPage: CheckoutPage,
  *   orderResultPage: OrderResultPage,
+ *   ordersPage: OrdersPage,
+ *   orderDetailPage: OrderDetailPage,
  *   allureLabels: void,
  * }} TestFixtures
  * @typedef {{ tokenCache: { get: (role: Role) => Promise<string> } }} WorkerFixtures
@@ -54,7 +58,7 @@ import { labelsForFile, severityForTags } from '../utils/report-labels.js';
  * `test` dùng chung cho mọi spec:
  * - `api`: API client chưa đăng nhập.
  * - `apiAs(role)`: API client đã gắn token của vai trò (đăng nhập bằng API một lần mỗi worker).
- * - Page object: `loginPage`, `adminLayout`, `adminProductListPage`, `adminProductFormPage`, `rolePage`, `permissionPage`, `resourcePage`, `homePage`, `infoPage`, `notFoundPage`, `signInPage`, `productListPage`, `productDetailPage`, `cartPage`, `favoritesPage`, `checkoutPage`, `orderResultPage`.
+ * - Page object: `loginPage`, `adminLayout`, `adminProductListPage`, `adminProductFormPage`, `rolePage`, `permissionPage`, `resourcePage`, `homePage`, `infoPage`, `notFoundPage`, `signInPage`, `productListPage`, `productDetailPage`, `cartPage`, `favoritesPage`, `checkoutPage`, `orderResultPage`, `ordersPage`, `orderDetailPage`.
  * - `allureLabels` (tự chạy): gắn nhãn Allure epic / feature / severity + link tới plan theo đường dẫn spec
  *   (plan ci-bao-cao §6.3), spec không phải tự gắn.
  * Đăng nhập giao diện dùng `test.use({ storageState: storageStateOf('admin') })` (tạo ở auth.setup.js).
@@ -175,6 +179,14 @@ export const test = base.extend({
 
   orderResultPage: async ({ page }, use) => {
     await use(new OrderResultPage(page));
+  },
+
+  ordersPage: async ({ page }, use) => {
+    await use(new OrdersPage(page));
+  },
+
+  orderDetailPage: async ({ page }, use) => {
+    await use(new OrderDetailPage(page));
   },
 });
 

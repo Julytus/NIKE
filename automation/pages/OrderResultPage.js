@@ -54,8 +54,12 @@ export class OrderResultPage extends BasePage {
     this.total = page.getByTestId('order-total');
     this.payment = page.getByTestId('order-payment');
     this.continueShopping = this.main.getByRole('link', { name: 'Continue Shopping', exact: true });
+    // Lát don-cua-toi §6.1: link chữ "View Order" dưới "Continue Shopping" → `/orders/<code>`
+    this.viewOrder = page.getByTestId('order-view-link');
 
     this.notFound = page.getByTestId('order-not-found');
+    // Lát don-cua-toi §6.3: ở `/orders/$code` link của khối "Order Not Found" là "Back to Orders"
+    this.notFoundBack = this.notFound.getByRole('link', { name: 'Back to Orders', exact: true });
     this.notFoundText = this.main.getByText("We couldn't find this order in your account.", {
       exact: true,
     });

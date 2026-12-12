@@ -143,6 +143,22 @@ export class HeaderComponent {
     await expect(this.root.getByRole('button', { name: /^Hi, / })).toHaveCount(0);
   }
 
+  /**
+   * Tới `/orders` (plan don-cua-toi §6.1). Desktop: nút "Hi, <tên>" → mục "Orders" trong menu tài khoản;
+   * mobile: menu ☰ → link "Orders".
+   * @param {string} name tên hiển thị của tài khoản (desktop)
+   */
+  async openOrders(name) {
+    if (this.isDesktop()) {
+      await this.accountButton(name).click();
+      await this.menuItem('Orders').click();
+    } else {
+      const menu = await this.openMobileMenu();
+      await menu.link('Orders').click();
+    }
+    await expect(this.page).toHaveURL(/\/orders$/);
+  }
+
   /** Cuộn vùng `#app-scroll` tới `y` (px). @param {number} y */
   async scrollTo(y) {
     await this.page.locator('#app-scroll').evaluate((el, top) => {

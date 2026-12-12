@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
+import vn.aeoc.base.config.extention.paging.Page;
+import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.exception.AppException;
 import vn.aeoc.base.util.QueryExecutor;
 import vn.aeoc.business.cart.service.CartService;
@@ -23,22 +25,26 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** Plan dat-hang §9: TC-U1 → TC-U6. */
+/** Plan dat-hang §9: TC-U1 → TC-U6; plan don-cua-toi §9: TC-19, TC-20. */
 class ShopOrderServiceTest {
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
     /** 19/11/2026 14:05:09 giờ Việt Nam. */
@@ -285,5 +291,113 @@ class ShopOrderServiceTest {
         ShopOrder mine = service.get(34, "DH2611190007");
         assertThat(mine.getItems()).hasSize(2);
         verify(itemRepository).listByOrder(eq(7));
+    }
+
+    private static ShopOrder order(int id, int userId, String status) {
+        ShopOrder order = new ShopOrder();
+        order.setId(id);
+        order.setUserId(userId);
+        order.setCode("DH261119" + String.format("%04d", id));
+        order.setStatus(status);
+        return order;
+    }
+
+    private static ShopOrderItem line(Integer sizeId, int quantity, int orderId) {
+        ShopOrderItem item = item(sizeId, quantity);
+        item.setOrderId(orderId);
+        return item;
+    }
+
+    @Test
+    void tc19_cancel_donNguoiKhac_404KhongGhi() {
+        when(repository.getById(7)).thenReturn(order(7, 34, ShopOrder.STATUS_PLACED));
+
+        assertThatThrownBy(() -> service.cancel(35, 7))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Order not found.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(404));
+        assertThatThrownBy(() -> service.cancel(34, 999))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Order not found.");
+        verify(repository, never()).cancelIfStatus(any(), anyCollection(), any());
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void tc19_cancel_khongDoiDuocDong_baoTheoTrangThaiMoi() {
+        when(repository.getById(7)).thenReturn(order(7, 34, ShopOrder.STATUS_PLACED));
+        when(repository.cancelIfStatus(eq(7), anyCollection(), any())).thenReturn(0);
+
+        when(repository.lockStatus(7)).thenReturn(ShopOrder.STATUS_CANCELLED);
+        assertThatThrownBy(() -> service.cancel(34, 7))
+                .isInstanceOf(AppException.class)
+                .hasMessage("This order has already been cancelled.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+
+        when(repository.lockStatus(7)).thenReturn(ShopOrder.STATUS_DELIVERED);
+        assertThatThrownBy(() -> service.cancel(34, 7))
+                .isInstanceOf(AppException.class)
+                .hasMessage("This order can no longer be cancelled.");
+
+        verifyNoInteractions(stockService);
+        verify(itemRepository, never()).listByOrder(any());
+    }
+
+    @Test
+    void tc19_cancel_thanhCong_congKhoTungDongConSize() {
+        ShopOrder placed = order(7, 34, ShopOrder.STATUS_PLACED);
+        ShopOrder cancelled = order(7, 34, ShopOrder.STATUS_CANCELLED);
+        LocalDateTime now = LocalDateTime.of(2026, 11, 19, 14, 5, 9);
+        cancelled.setCancelledTime(now);
+        cancelled.setUpdatedTime(now);
+        when(repository.getById(7)).thenReturn(placed, cancelled);
+        when(repository.cancelIfStatus(eq(7), anyCollection(), any())).thenReturn(1);
+        List<ShopOrderItem> items = List.of(line(1906, 2, 7), line(null, 1, 7), line(206, 1, 7));
+        when(itemRepository.listByOrder(7)).thenReturn(items);
+
+        ShopOrder result = service.cancel(34, 7);
+
+        verify(repository).cancelIfStatus(7, Set.of(ShopOrder.STATUS_PLACED), now);
+        InOrder order = inOrder(stockService);
+        order.verify(stockService).increase(206, 1);
+        order.verify(stockService).increase(1906, 2);
+        verify(stockService, times(2)).increase(anyInt(), anyInt());
+        verify(repository, never()).lockStatus(any());
+        assertThat(result.getStatus()).isEqualTo("CANCELLED");
+        assertThat(result.getCancelledTime()).isEqualTo(now);
+        assertThat(result.getItems()).isEqualTo(items);
+    }
+
+    @Test
+    void tc20_myList_ganDongTheoLo() {
+        List<ShopOrder> orders = List.of(order(3, 34, "PLACED"), order(2, 34, "CANCELLED"), order(1, 34, "PLACED"));
+        Pageable pageable = new Pageable();
+        when(repository.listByUser(34, pageable)).thenReturn(orders);
+        when(repository.countByUser(34)).thenReturn(3L);
+        when(itemRepository.listByOrders(List.of(3, 2, 1))).thenReturn(Map.of(
+                3, List.of(line(206, 1, 3)),
+                1, List.of(line(1906, 1, 1), line(1305, 2, 1))));
+
+        Page<ShopOrder> page = service.myList(34, pageable);
+
+        verify(itemRepository, times(1)).listByOrders(anyList());
+        verify(itemRepository, never()).listByOrder(any());
+        assertThat(page.getTotal()).isEqualTo(3L);
+        assertThat(page.getPage()).isEqualTo(1);
+        assertThat(page.getItems()).extracting(o -> o.getItems().size()).containsExactly(1, 0, 2);
+        assertThat(page.getItems().get(2).getItems()).extracting(ShopOrderItem::getSizeId).containsExactly(1906, 1305);
+    }
+
+    @Test
+    void tc20_myList_trangRong_khongGoiListByOrders() {
+        Pageable pageable = new Pageable().setPage(3);
+        when(repository.listByUser(34, pageable)).thenReturn(new ArrayList<>());
+        when(repository.countByUser(34)).thenReturn(12L);
+
+        Page<ShopOrder> page = service.myList(34, pageable);
+
+        assertThat(page.getItems()).isEmpty();
+        assertThat(page.getTotal()).isEqualTo(12L);
+        verifyNoInteractions(itemRepository);
     }
 }

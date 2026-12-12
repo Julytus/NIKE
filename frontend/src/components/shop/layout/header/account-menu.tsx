@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Package, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -62,6 +62,11 @@ export function AccountMenu({ user, variant }: { user: ShopUserDTO; variant: "te
           <span className="truncate text-xs font-normal text-(--sh-muted)">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/orders" data-testid="account-menu-orders">
+            <Package /> Orders
+          </Link>
+        </DropdownMenuItem>
         {canOpenAdmin && (
           <DropdownMenuItem asChild>
             <Link to="/admin" data-testid="account-menu-admin">

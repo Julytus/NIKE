@@ -4,6 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import vn.aeoc.base.config.extention.paging.Page;
+import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.constant.ErrorCode;
 import vn.aeoc.base.exception.AppException;
 import vn.aeoc.base.service.BaseService;
@@ -25,11 +27,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Đặt hàng COD (plan dat-hang §5): kiểm theo đúng thứ tự §5.3, giá / tổng tính lại từ DB qua {@link CartService},
  * trừ kho có điều kiện qua {@link ProductStockService} trong cùng transaction với việc ghi đơn, sinh mã
- * {@code DH} + yyMMdd + {@code id % 10000}, chụp lại thông tin sản phẩm vào dòng đơn.
+ * {@code DH} + yyMMdd + {@code id % 10000}, chụp lại thông tin sản phẩm vào dòng đơn. Plan don-cua-toi §5: danh sách
+ * đơn của tôi (gắn dòng theo lô), khách huỷ đơn PLACED (hoàn kho trong cùng transaction), đặt trạng thái cho test.
  */
 @Service
 public class ShopOrderService extends BaseService<ShopOrderRepository, ShopOrder, Integer> {
@@ -40,6 +44,9 @@ public class ShopOrderService extends BaseService<ShopOrderRepository, ShopOrder
     public static final String INVALID_PAYMENT = "This payment method is not available.";
     public static final String UNAVAILABLE = "An item in your bag is no longer available. Please update your bag.";
     public static final String NOT_FOUND = "Order not found.";
+    public static final String ALREADY_CANCELLED = "This order has already been cancelled.";
+    public static final String CANNOT_CANCEL = "This order can no longer be cancelled.";
+    public static final String INVALID_STATUS = "Invalid status.";
 
     private static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter CODE_DATE = DateTimeFormatter.ofPattern("yyMMdd");
@@ -153,6 +160,68 @@ public class ShopOrderService extends BaseService<ShopOrderRepository, ShopOrder
         }
         order.setItems(itemRepository.listByOrder(order.getId()));
         return order;
+    }
+
+    /**
+     * Đơn của {@code userId}, mới nhất trước (plan don-cua-toi §5.1). Dòng của cả trang lấy bằng một truy vấn.
+     */
+    public Page<ShopOrder> myList(Integer userId, Pageable pageable) {
+        Page<ShopOrder> page = pageQuery(pageable,
+                () -> repository.listByUser(userId, pageable),
+                () -> repository.countByUser(userId));
+        List<ShopOrder> orders = page.getItems();
+        if (!orders.isEmpty()) {
+            Map<Integer, List<ShopOrderItem>> itemsByOrder =
+                    itemRepository.listByOrders(orders.stream().map(ShopOrder::getId).toList());
+            orders.forEach(order -> order.setItems(itemsByOrder.getOrDefault(order.getId(), List.of())));
+        }
+        return page;
+    }
+
+    /**
+     * Khách huỷ đơn của mình (plan don-cua-toi §5.3). Đơn không có / của người khác → 404. Chuyển trạng thái bằng
+     * UPDATE có điều kiện: request thua (đồng thời hoặc đơn đã đổi trạng thái) đổi 0 dòng → đọc lại trạng thái có khoá
+     * để báo "already" hay "can no longer". Thắng thì cộng trả kho từng dòng còn size (theo sizeId tăng dần như lúc
+     * đặt để không deadlock với đơn đang tạo), tất cả trong một transaction.
+     */
+    @Transactional
+    public ShopOrder cancel(Integer userId, Integer id) {
+        ShopOrder order = id == null ? null : repository.getById(id);
+        if (order == null || !order.getUserId().equals(userId)) {
+            throw new AppException(ErrorCode.DATA_NOT_FOUND, NOT_FOUND);
+        }
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        if (repository.cancelIfStatus(id, ShopOrder.CANCELLABLE, now) == 0) {
+            String current = repository.lockStatus(id);
+            throw badRequest(ShopOrder.STATUS_CANCELLED.equals(current) ? ALREADY_CANCELLED : CANNOT_CANCEL);
+        }
+        List<ShopOrderItem> items = itemRepository.listByOrder(id);
+        items.stream()
+                .filter(item -> item.getSizeId() != null)
+                .sorted(Comparator.comparing(ShopOrderItem::getSizeId))
+                .forEach(item -> stockService.increase(item.getSizeId(), item.getQuantity()));
+        ShopOrder cancelled = repository.getById(id);
+        cancelled.setItems(items);
+        return cancelled;
+    }
+
+    /**
+     * Đặt thẳng trạng thái đơn theo mã (test-support, plan don-cua-toi §5.4): không kiểm chủ đơn, không đổi kho, không
+     * ghi {@code cancelled_time}.
+     */
+    public ShopOrder setStatus(String code, String status) {
+        String trimmed = trim(code);
+        ShopOrder order = trimmed == null ? null : repository.getByCode(trimmed);
+        if (order == null) {
+            throw new AppException(ErrorCode.DATA_NOT_FOUND, NOT_FOUND);
+        }
+        if (status == null || !ShopOrder.STATUSES.contains(status)) {
+            throw badRequest(INVALID_STATUS);
+        }
+        repository.updateStatus(order.getId(), status, LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS));
+        ShopOrder updated = repository.getById(order.getId());
+        updated.setItems(itemRepository.listByOrder(order.getId()));
+        return updated;
     }
 
     /** Xoá mọi dòng đơn rồi mọi đơn — cho {@code test-support/reset} (xoá trước bảng sản phẩm). */

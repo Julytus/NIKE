@@ -28,6 +28,11 @@ public class ProductStockService extends BaseService<ProductSizeRepository, Prod
         return repository.decreaseStock(sizeId, quantity) == 1;
     }
 
+    /** Cộng trả {@code quantity} đôi vào size (huỷ đơn — plan don-cua-toi §4); size đã bị xoá thì bỏ qua. */
+    public void increase(int sizeId, int quantity) {
+        repository.increaseStock(sizeId, quantity);
+    }
+
     /** Đặt tồn kho một size (chuẩn bị dữ liệu test, plan dat-hang §5.4); chỉ đọc {@code id}, {@code stock}. */
     public ProductSize setStock(ProductSize request) {
         Integer id = request == null ? null : request.getId();

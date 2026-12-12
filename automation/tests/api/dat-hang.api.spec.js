@@ -31,13 +31,15 @@ const INVALID_TOKEN = 'abc.def.ghi';
 /** @typedef {import('../../api/index.js').Api} Api */
 
 /**
- * Bỏ các field không so được (`id`, `code`, `userId`, thời gian; `id` / `orderId` của dòng) và cắt `imageUrl`
- * về đuôi `/products/<slug>/1.webp` (sau khi kiểm là URL tuyệt đối), để so với `expectedOrder`.
+ * Bỏ các field không so được (`id`, `code`, `userId`, thời gian; `cancelledTime` của lát don-cua-toi thì kiểm
+ * là null; `id` / `orderId` của dòng) và cắt `imageUrl` về đuôi `/products/<slug>/1.webp` (sau khi kiểm là URL
+ * tuyệt đối), để so với `expectedOrder`.
  * @param {Record<string, any>} order
  */
 function normalizeOrder(order) {
   // eslint-disable-next-line no-unused-vars
-  const { id, code, userId, createdTime, updatedTime, items, ...rest } = order;
+  const { id, code, userId, createdTime, updatedTime, cancelledTime, items, ...rest } = order;
+  expect(cancelledTime, 'đơn mới chưa huỷ (lát don-cua-toi §5.2)').toBeNull();
   return {
     ...rest,
     items: items.map((/** @type {Record<string, any>} */ line) => {

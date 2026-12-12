@@ -2,7 +2,8 @@ import { API_URL } from '../utils/env.js';
 
 /**
  * API đơn hàng của khách đã đăng nhập (plan dat-hang §5): `POST /shop-order/create` (đặt COD),
- * `GET /shop-order/get?code=` (chỉ chủ đơn). Trả response thô để test tự kiểm status.
+ * `GET /shop-order/get?code=` (chỉ chủ đơn); plan don-cua-toi §5: `GET /shop-order/my-list` (đơn của tôi, phân trang),
+ * `POST /shop-order/cancel/{id}` (khách huỷ đơn PLACED, hoàn kho). Trả response thô để test tự kiểm status.
  */
 export class OrderApi {
   /** @param {import('./ApiClient.js').ApiClient} client */
@@ -33,5 +34,30 @@ export class OrderApi {
    */
   get(code) {
     return this.client.get('/shop-order/get', code === undefined ? undefined : { code });
+  }
+
+  /**
+   * Đơn của người gọi, mới nhất trước. Tham số `undefined` → không gửi (server dùng mặc định page 1, limit 10).
+   * @param {{ page?: number, limit?: number }} [query]
+   */
+  myList({ page, limit } = {}) {
+    /** @type {Record<string, number>} */
+    const params = {};
+    if (page !== undefined) params.page = page;
+    if (limit !== undefined) params.limit = limit;
+    return this.client.get('/shop-order/my-list', params);
+  }
+
+  /**
+   * Huỷ đơn. `id` có thể là chuỗi bất kỳ (vd `abc`) để thử lỗi kiểu tham số. Không gửi body.
+   * @param {number | string} id
+   */
+  cancel(id) {
+    return this.client.post(`/shop-order/cancel/${id}`);
+  }
+
+  /** Gọi sai method (GET) vào `cancel`. @param {number | string} id */
+  cancelWithGet(id) {
+    return this.client.get(`/shop-order/cancel/${id}`);
   }
 }
