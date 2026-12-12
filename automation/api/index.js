@@ -2,6 +2,7 @@ import { AccountApi } from './AccountApi.js';
 import { ApiClient } from './ApiClient.js';
 import { AuthApi } from './AuthApi.js';
 import { CartApi } from './CartApi.js';
+import { DashboardApi } from './DashboardApi.js';
 import { FavoriteApi } from './FavoriteApi.js';
 import { OrderAdminApi } from './OrderAdminApi.js';
 import { OrderApi } from './OrderApi.js';
@@ -32,6 +33,7 @@ export function createApi(request, token = null) {
     order: new OrderApi(client),
     orderAdmin: new OrderAdminApi(client),
     permission: new PermissionApi(client),
+    dashboard: new DashboardApi(client),
     testSupport: new TestSupportApi(client),
     /** Đổi token cho mọi API trong nhóm. @param {string | null} t */
     useToken(t) {
@@ -48,6 +50,7 @@ export {
   ApiClient,
   AuthApi,
   CartApi,
+  DashboardApi,
   FavoriteApi,
   OrderAdminApi,
   OrderApi,

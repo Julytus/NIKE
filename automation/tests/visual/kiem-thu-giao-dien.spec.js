@@ -2,11 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { accounts, storageStateOf } from '../../data/accounts.js';
+import { DASHBOARD_7, STAT, okBody } from '../../data/dashboard.js';
 import { orderBody } from '../../data/orders.js';
 import { publishedProducts, stockOf } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
 import { setCart } from '../../utils/cart-storage.js';
 import { laneOf } from '../../utils/lane.js';
+import { apiPath } from '../../utils/network.js';
 import { masks, requireVisualServer, settle, visualConnect } from '../../utils/visual.js';
 
 /**
@@ -253,11 +255,21 @@ test.describe('Visual quản trị @visual', () => {
   test.describe('admin', () => {
     test.use({ storageState: storageStateOf('admin') });
 
-    test('TC-13 bảng điều khiển', { tag: '@regression' }, async ({ adminLayout, page }) => {
-      await page.goto('/admin', { waitUntil: 'load' });
-      await expect(adminLayout.greeting).toHaveText('Hi, Administrator');
-      await shot(page, 'admin-dashboard.png');
-    });
+    // Lát dashboard-giay (plan dashboard-giay §9 TC-19): mock số liệu cố định để ảnh chuẩn không đổi theo dữ liệu thật.
+    test(
+      'TC-13 bảng điều khiển',
+      { tag: '@regression' },
+      async ({ adminDashboardPage: dash, page }) => {
+        await page.route(apiPath('/dashboard/summary'), (route) =>
+          route.fulfill({ json: okBody(DASHBOARD_7) })
+        );
+        await dash.open();
+        await expect(dash.heading).toHaveText('Hi, Administrator');
+        await expect(dash.stat(STAT.revenue).value).toHaveText('11.939.000 ₫');
+        await expect(dash.topRows).toHaveCount(2);
+        await shot(page, 'admin-dashboard.png');
+      }
+    );
 
     test('TC-14 chức vụ + hộp thoại thêm', { tag: '@regression' }, async ({ rolePage, page }) => {
       await rolePage.open();

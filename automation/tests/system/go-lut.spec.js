@@ -109,7 +109,7 @@ test.describe('Quản trị sau khi gỡ LUT (toàn quyền)', () => {
   test.use({ storageState: storageStateOf('admin') });
 
   test(
-    'TC-17 menu chỉ còn Hệ thống, trang chủ không có bảng số liệu',
+    'TC-17 menu chỉ còn Hệ thống, trang chủ vẫn chào',
     { tag: '@smoke' },
     async ({ page, adminLayout }, testInfo) => {
       await adminLayout.goto();
@@ -119,7 +119,7 @@ test.describe('Quản trị sau khi gỡ LUT (toàn quyền)', () => {
       for (const name of SYSTEM_MENU) await expect(adminLayout.menuItem(name)).toBeVisible();
       for (const name of REMOVED_ADMIN_MENU)
         await expect(adminLayout.menuItem(name)).toHaveCount(0);
-      await expect(page.getByText('Revenue')).toHaveCount(0);
+      // Dashboard số liệu được thêm lại ở lát dashboard-giay (plan dashboard-giay §7.1 mục 6).
       await docShot(page, testInfo, '05-admin-trang-chu');
     }
   );
@@ -144,7 +144,7 @@ test.describe('Quản trị sau khi gỡ LUT (toàn quyền)', () => {
       await permissionPage.openForRole(role.id);
       await expect(permissionPage.heading).toBeVisible();
       await expect(permissionPage.resourceRow('Role Management')).toBeVisible();
-      for (const removed of ['LUT Management', 'Recommendation Admin', 'Dashboard']) {
+      for (const removed of ['LUT Management', 'Recommendation Admin']) {
         await expect(permissionPage.resourceRow(removed)).toHaveCount(0);
       }
       await docShot(page, testInfo, '06-phan-quyen');

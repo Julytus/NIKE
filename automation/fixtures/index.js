@@ -3,6 +3,7 @@ import * as allure from 'allure-js-commons';
 
 import { createApi } from '../api/index.js';
 import { accounts } from '../data/accounts.js';
+import { AdminDashboardPage } from '../pages/AdminDashboardPage.js';
 import { AdminLayout } from '../pages/AdminLayout.js';
 import { AdminProductFormPage } from '../pages/AdminProductFormPage.js';
 import { AdminProductListPage } from '../pages/AdminProductListPage.js';
@@ -34,6 +35,7 @@ import { labelsForFile, severityForTags } from '../utils/report-labels.js';
  *   apiAs: (role: Role) => Promise<import('../api/index.js').Api>,
  *   loginPage: AdminLoginPage,
  *   adminLayout: AdminLayout,
+ *   adminDashboardPage: AdminDashboardPage,
  *   adminProductListPage: AdminProductListPage,
  *   adminProductFormPage: AdminProductFormPage,
  *   adminOrderListPage: AdminOrderListPage,
@@ -62,7 +64,7 @@ import { labelsForFile, severityForTags } from '../utils/report-labels.js';
  * `test` dùng chung cho mọi spec:
  * - `api`: API client chưa đăng nhập.
  * - `apiAs(role)`: API client đã gắn token của vai trò (đăng nhập bằng API một lần mỗi worker).
- * - Page object: `loginPage`, `adminLayout`, `adminProductListPage`, `adminProductFormPage`, `adminOrderListPage`, `adminOrderDetailPage`, `rolePage`, `permissionPage`, `resourcePage`, `homePage`, `infoPage`, `notFoundPage`, `signInPage`, `productListPage`, `productDetailPage`, `cartPage`, `favoritesPage`, `checkoutPage`, `orderResultPage`, `ordersPage`, `orderDetailPage`.
+ * - Page object: `loginPage`, `adminLayout`, `adminDashboardPage`, `adminProductListPage`, `adminProductFormPage`, `adminOrderListPage`, `adminOrderDetailPage`, `rolePage`, `permissionPage`, `resourcePage`, `homePage`, `infoPage`, `notFoundPage`, `signInPage`, `productListPage`, `productDetailPage`, `cartPage`, `favoritesPage`, `checkoutPage`, `orderResultPage`, `ordersPage`, `orderDetailPage`.
  * - `allureLabels` (tự chạy): gắn nhãn Allure epic / feature / severity + link tới plan theo đường dẫn spec
  *   (plan ci-bao-cao §6.3), spec không phải tự gắn.
  * Đăng nhập giao diện dùng `test.use({ storageState: storageStateOf('admin') })` (tạo ở auth.setup.js).
@@ -123,6 +125,10 @@ export const test = base.extend({
 
   adminLayout: async ({ page }, use) => {
     await use(new AdminLayout(page));
+  },
+
+  adminDashboardPage: async ({ page }, use) => {
+    await use(new AdminDashboardPage(page));
   },
 
   adminProductListPage: async ({ page }, use) => {

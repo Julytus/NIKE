@@ -2,7 +2,8 @@
  * API hỗ trợ kiểm thử (chỉ có ở profile `local` / `test`, chỉ role operator):
  * `GET /test-support/summary` đếm dữ liệu mẫu, `POST /test-support/reset` nạp lại từ `products.json`,
  * `POST /test-support/stock` đặt tồn kho một size (plan dat-hang §5.4), `POST /test-support/order-status` đặt thẳng
- * trạng thái đơn (plan don-cua-toi §5.4).
+ * trạng thái đơn (plan don-cua-toi §5.4), `POST /test-support/order-time` đặt thẳng ngày đặt / ngày giao của đơn
+ * (plan dashboard-giay §5.2).
  */
 export class TestSupportApi {
   /** @param {import('./ApiClient.js').ApiClient} client */
@@ -55,5 +56,19 @@ export class TestSupportApi {
    */
   async setOrderStatusOk(code, status) {
     return this.client.expectOk(await this.setOrderStatus(code, status));
+  }
+
+  /**
+   * Đặt thẳng `createdTime` / `deliveredTime` (chuỗi `yyyy-MM-ddTHH:mm:ss` giờ VN) của đơn; field không gửi thì
+   * giữ nguyên. Gửi nguyên `body` để thử body sai (`{}`, thời gian sai định dạng).
+   * @param {Record<string, unknown>} body
+   */
+  setOrderTime(body) {
+    return this.client.post('/test-support/order-time', body);
+  }
+
+  /** Như `setOrderTime`, khẳng định thành công, trả đơn sau khi đổi. @param {Record<string, unknown>} body */
+  async setOrderTimeOk(body) {
+    return this.client.expectOk(await this.setOrderTime(body));
   }
 }

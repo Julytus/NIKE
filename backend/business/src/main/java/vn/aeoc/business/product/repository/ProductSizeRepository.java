@@ -2,11 +2,13 @@ package vn.aeoc.business.product.repository;
 
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jooq.Record2;
 import org.jooq.impl.DSL;
 import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
 import vn.aeoc.base.repo.AbsMysqlRepository;
 import vn.aeoc.entity.data.mysql.cart.CartLine;
+import vn.aeoc.entity.data.mysql.dashboard.DashboardSummary;
 import vn.aeoc.entity.data.mysql.product.ProductSize;
 import vn.entity.backend.tables.records.ProductSizeRecord;
 
@@ -98,6 +100,58 @@ public class ProductSizeRepository extends AbsMysqlRepository<ProductSizeRecord,
 
     public void updateStock(Integer sizeId, Integer stock) {
         updateFieldByCondition(PRODUCT_SIZE.ID.eq(sizeId), PRODUCT_SIZE.STOCK, stock);
+    }
+
+    /**
+     * Tồn kho thấp trên mọi sản phẩm {@code PUBLISHED} (plan dashboard-giay §5.1):
+     * (1) đếm tổng số size hết ({@code stock = 0}) và sắp hết ({@code 1 ≤ stock ≤ lowStockMax});
+     * (2) top {@code limit} sản phẩm có ít nhất 1 size hết hoặc sắp hết, xếp theo (hết + sắp hết) DESC,
+     * tổng tồn ASC, {@code product.id} ASC.
+     */
+    public DashboardSummary.LowStock lowStock(int lowStockMax, int limit) {
+        Field<BigDecimal> soldOutExpr = DSL.sum(DSL.when(PRODUCT_SIZE.STOCK.eq(0), 1).otherwise(0));
+        Field<BigDecimal> lowExpr = DSL.sum(DSL.when(PRODUCT_SIZE.STOCK.between(1, lowStockMax), 1).otherwise(0));
+        Field<BigDecimal> affectedExpr = DSL.sum(DSL.when(PRODUCT_SIZE.STOCK.between(0, lowStockMax), 1).otherwise(0));
+        Field<BigDecimal> totalStockExpr = DSL.sum(PRODUCT_SIZE.STOCK);
+
+        Record2<BigDecimal, BigDecimal> totals = dslContext.select(soldOutExpr, lowExpr)
+                .from(PRODUCT_SIZE)
+                .join(PRODUCT).on(PRODUCT.ID.eq(PRODUCT_SIZE.PRODUCT_ID))
+                .where(PRODUCT.STATUS.eq(ProductRepository.STATUS_PUBLISHED))
+                .fetchOne();
+        long totalSoldOut = totals == null || totals.value1() == null ? 0L : totals.value1().longValue();
+        long totalLow = totals == null || totals.value2() == null ? 0L : totals.value2().longValue();
+
+        Field<String> imageUrl = DSL.field(DSL.select(PRODUCT_IMAGE.URL)
+                .from(PRODUCT_IMAGE)
+                .where(PRODUCT_IMAGE.PRODUCT_ID.eq(PRODUCT.ID).and(PRODUCT_IMAGE.SORT_ORDER.eq((byte) 1)))
+                .limit(1)).as("image_url");
+
+        List<DashboardSummary.LowStockProduct> products = dslContext.select(
+                        PRODUCT.ID,
+                        PRODUCT.NAME,
+                        imageUrl,
+                        soldOutExpr.as("sold_out_sizes"),
+                        lowExpr.as("low_sizes"),
+                        totalStockExpr.as("total_stock"))
+                .from(PRODUCT_SIZE)
+                .join(PRODUCT).on(PRODUCT.ID.eq(PRODUCT_SIZE.PRODUCT_ID))
+                .where(PRODUCT.STATUS.eq(ProductRepository.STATUS_PUBLISHED))
+                .groupBy(PRODUCT.ID, PRODUCT.NAME)
+                .having(affectedExpr.gt(BigDecimal.ZERO))
+                .orderBy(affectedExpr.desc(), totalStockExpr.asc(), PRODUCT.ID.asc())
+                .limit(limit)
+                .fetch(r -> new DashboardSummary.LowStockProduct(
+                        r.get(PRODUCT.ID),
+                        r.get(PRODUCT.NAME),
+                        r.get(imageUrl),
+                        r.get("sold_out_sizes", BigDecimal.class) == null
+                                ? 0L : r.get("sold_out_sizes", BigDecimal.class).longValue(),
+                        r.get("low_sizes", BigDecimal.class) == null
+                                ? 0L : r.get("low_sizes", BigDecimal.class).longValue(),
+                        r.get("total_stock", BigDecimal.class) == null
+                                ? 0L : r.get("total_stock", BigDecimal.class).longValue()));
+        return new DashboardSummary.LowStock(totalSoldOut, totalLow, products);
     }
 
     /** Xoá các size theo id (FK của shop_order_item.size_id là ON DELETE SET NULL). */

@@ -17,6 +17,7 @@ import vn.aeoc.business.shoporder.repository.ShopOrderRepository;
 import vn.aeoc.entity.data.mysql.cart.CartCheck;
 import vn.aeoc.entity.data.mysql.cart.CartItem;
 import vn.aeoc.entity.data.mysql.cart.CartLine;
+import vn.aeoc.entity.data.mysql.dashboard.DashboardSummary;
 import vn.aeoc.entity.data.mysql.shoporder.ShopOrder;
 import vn.aeoc.entity.data.mysql.shoporder.ShopOrderItem;
 
@@ -317,6 +318,43 @@ public class ShopOrderService extends BaseService<ShopOrderRepository, ShopOrder
             throw badRequest(INVALID_STATUS);
         }
         repository.updateStatus(order.getId(), status, LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS));
+        ShopOrder updated = repository.getById(order.getId());
+        updated.setItems(itemRepository.listByOrder(order.getId()));
+        return updated;
+    }
+
+    /* ---------- Dashboard & test-support thời gian (plan dashboard-giay §5, §7.2) ---------- */
+
+    public List<DashboardSummary.Day> deliveredByDay(LocalDateTime from, LocalDateTime to) {
+        return repository.deliveredByDay(from, to);
+    }
+
+    public long countPlacedBetween(LocalDateTime from, LocalDateTime to) {
+        return repository.countPlacedBetween(from, to);
+    }
+
+    public long countPlacedBetween(LocalDateTime from, LocalDateTime to, String status) {
+        return repository.countPlacedBetween(from, to, status);
+    }
+
+    public List<DashboardSummary.TopProduct> topDelivered(LocalDateTime from, LocalDateTime to, int limit) {
+        return itemRepository.topDelivered(from, to, limit);
+    }
+
+    /**
+     * Đặt thẳng ngày đặt / ngày giao theo mã (test-support, plan dashboard-giay §5.2).
+     * Thứ tự kiểm: không có đơn → 404; cả hai thời gian null → 400 "Invalid request".
+     */
+    public ShopOrder setTimes(String code, LocalDateTime createdTime, LocalDateTime deliveredTime) {
+        String trimmed = trim(code);
+        ShopOrder order = trimmed == null ? null : repository.getByCode(trimmed);
+        if (order == null) {
+            throw new AppException(ErrorCode.DATA_NOT_FOUND, NOT_FOUND);
+        }
+        if (createdTime == null && deliveredTime == null) {
+            throw new AppException(ErrorCode.BAD_REQUEST);
+        }
+        repository.updateTimes(order.getId(), createdTime, deliveredTime);
         ShopOrder updated = repository.getById(order.getId());
         updated.setItems(itemRepository.listByOrder(order.getId()));
         return updated;

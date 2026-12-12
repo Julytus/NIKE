@@ -4,7 +4,9 @@ import { uniqueEmail } from '../../utils/unique.js';
 
 /**
  * Lát `go-lut` (plan/go-lut.md §5, §9 TC-01 → TC-11): mọi API LUT / gói / tải / bộ sưu tập /
- * gợi ý / dashboard đã bị xoá (404), nền dùng chung vẫn chạy.
+ * gợi ý đã bị xoá (404), nền dùng chung vẫn chạy.
+ * Dashboard được thêm lại có chủ đích ở lát `dashboard-giay` (plan dashboard-giay §7.1 mục 6) nên TC-05 / TC-10
+ * không còn khẳng định `/dashboard/summary` và resource `DASHBOARD` vắng mặt.
  */
 
 /** Message của handler `NoResourceFoundException` (giữ nguyên, plan §5.4). */
@@ -59,19 +61,14 @@ test.describe('API sau khi gỡ LUT', () => {
     ]);
   });
 
-  test(
-    'TC-05 API gợi ý, sở thích, dashboard đã bị xoá',
-    { tag: '@regression' },
-    async ({ apiAs }) => {
-      await expectAllRemoved(await apiAs('admin'), [
-        ['GET', '/recommend/public/for-you'],
-        ['GET', '/recommend/config'],
-        ['GET', '/recommend/eval/list'],
-        ['GET', '/account/preference'],
-        ['GET', '/dashboard/summary'],
-      ]);
-    }
-  );
+  test('TC-05 API gợi ý, sở thích đã bị xoá', { tag: '@regression' }, async ({ apiAs }) => {
+    await expectAllRemoved(await apiAs('admin'), [
+      ['GET', '/recommend/public/for-you'],
+      ['GET', '/recommend/config'],
+      ['GET', '/recommend/eval/list'],
+      ['GET', '/account/preference'],
+    ]);
+  });
 
   test('TC-06 account/me không còn trường gói', { tag: '@smoke' }, async ({ apiAs }) => {
     const customer = await apiAs('customer');
@@ -111,19 +108,15 @@ test.describe('API sau khi gỡ LUT', () => {
     expect(roles.items.map((/** @type {{ name: string }} */ r) => r.name)).toContain('Customer');
   });
 
-  test(
-    'TC-10 resource LUT, RECOMMEND, DASHBOARD đã biến mất',
-    { tag: '@regression' },
-    async ({ apiAs }) => {
-      const admin = await apiAs('admin');
-      const page = await admin.client.expectOk(await admin.resource.list());
-      const codes = page.items.map((/** @type {{ code: string }} */ r) => r.code);
+  test('TC-10 resource LUT, RECOMMEND đã biến mất', { tag: '@regression' }, async ({ apiAs }) => {
+    const admin = await apiAs('admin');
+    const page = await admin.client.expectOk(await admin.resource.list());
+    const codes = page.items.map((/** @type {{ code: string }} */ r) => r.code);
 
-      expect(page.total).toBe(page.items.length);
-      expect(codes).toEqual(expect.arrayContaining(['MODULE', 'RESOURCE', 'ROLE', 'PERMISSION']));
-      for (const removed of ['LUT', 'RECOMMEND', 'DASHBOARD']) expect(codes).not.toContain(removed);
-    }
-  );
+    expect(page.total).toBe(page.items.length);
+    expect(codes).toEqual(expect.arrayContaining(['MODULE', 'RESOURCE', 'ROLE', 'PERMISSION']));
+    for (const removed of ['LUT', 'RECOMMEND']) expect(codes).not.toContain(removed);
+  });
 
   test('TC-11 module LUT đã biến mất', { tag: '@regression' }, async ({ apiAs }) => {
     const admin = await apiAs('admin');
