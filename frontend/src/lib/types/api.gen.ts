@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shop-order/status/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shop-order/create": {
         parameters: {
             query?: never;
@@ -237,7 +253,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["changeStatus"];
+        post: operations["changeStatus_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -452,6 +468,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shop-order/status-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["statusCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shop-order/my-list": {
         parameters: {
             query?: never;
@@ -460,6 +492,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["myList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shop-order/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -484,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shop-order/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/role/list": {
         parameters: {
             query?: never;
@@ -491,7 +555,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -523,7 +587,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -603,7 +667,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -651,7 +715,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -731,7 +795,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -931,6 +995,15 @@ export interface components {
             updatedTime?: string;
             /** Format: date-time */
             cancelledTime?: string;
+            /** Format: date-time */
+            confirmedTime?: string;
+            /** Format: date-time */
+            shippedTime?: string;
+            /** Format: date-time */
+            deliveredTime?: string;
+            cancelledBy?: string;
+            customerName?: string;
+            customerEmail?: string;
             items?: components["schemas"]["ShopOrderItem"][];
         };
         ShopOrderItem: {
@@ -1181,6 +1254,15 @@ export interface components {
         CheckEmailResponse: {
             email?: string;
             exists?: boolean;
+        };
+        ApiResponseMapStringLong: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: {
+                [key: string]: number;
+            };
+            errors?: Record<string, never>;
         };
         ApiResponsePageShopOrder: {
             /** Format: int32 */
@@ -1449,6 +1531,32 @@ export interface operations {
             };
         };
     };
+    changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseShopOrder"];
+                };
+            };
+        };
+    };
     create: {
         parameters: {
             query?: never;
@@ -1664,7 +1772,7 @@ export interface operations {
             };
         };
     };
-    changeStatus: {
+    changeStatus_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1992,9 +2100,58 @@ export interface operations {
             };
         };
     };
+    statusCount: {
+        parameters: {
+            query?: {
+                keyword?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringLong"];
+                };
+            };
+        };
+    };
     myList: {
         parameters: {
             query?: {
+                page?: number;
+                offset?: number;
+                limit?: number;
+                total?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageShopOrder"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                keyword?: string;
+                status?: string;
                 page?: number;
                 offset?: number;
                 limit?: number;
@@ -2039,7 +2196,29 @@ export interface operations {
             };
         };
     };
-    list: {
+    detail: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseShopOrder"];
+                };
+            };
+        };
+    };
+    list_1: {
         parameters: {
             query?: {
                 keyword?: string;
@@ -2087,7 +2266,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 keyword?: string;
@@ -2201,7 +2380,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 category?: string;
@@ -2285,7 +2464,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 keyword?: string;
@@ -2397,7 +2576,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 keyword?: string;

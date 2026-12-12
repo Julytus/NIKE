@@ -1,5 +1,14 @@
 import * as React from "react";
-import { Boxes, House, KeyRound, LayoutGrid, Package, ShieldCheck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Boxes,
+  House,
+  KeyRound,
+  LayoutGrid,
+  Package,
+  ShieldCheck,
+  ShoppingBag
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { NikeSwoosh } from "@/components/brand/nike-swoosh";
@@ -13,6 +22,7 @@ import {
   SidebarMenuItem
 } from "@/components/ui/sidebar";
 import { useCanView } from "@/hooks/use-can-view";
+import { createOrderStatusCountQueryOptions } from "@/lib/tanstack/options/shop-order-admin";
 
 /**
  * Mục menu theo quyền: `code` khớp cột `resource.code` trong DB, chỉ hiện khi role có quyền VIEW.
@@ -35,11 +45,33 @@ const SYSTEM_ITEMS: (AdminNavItem & { code: string })[] = [
 
 export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { canView } = useCanView();
+  const canViewOrders = canView("SHOP_ORDER");
+
+  // Không gọi API đếm đơn khi thiếu quyền VIEW SHOP_ORDER (plan quan-ly-don-hang §6.1).
+  const { data: orderCounts } = useQuery({
+    ...createOrderStatusCountQueryOptions(),
+    enabled: canViewOrders
+  });
+  const pendingOrders = orderCounts?.PLACED ?? 0;
 
   const navMain: AdminNavItem[] = [
     { title: "Home", url: "/admin", icon: House }
   ];
   const navCatalog = CATALOG_ITEMS.filter((i) => canView(i.code));
+  const navSales: AdminNavItem[] = canViewOrders
+    ? [
+        {
+          title: "Orders",
+          url: "/admin/orders",
+          icon: ShoppingBag,
+          badge: {
+            count: pendingOrders,
+            testId: "admin-orders-pending",
+            ariaLabel: `${pendingOrders} orders to confirm`
+          }
+        }
+      ]
+    : [];
   const navSystem = SYSTEM_ITEMS.filter((i) => canView(i.code));
 
   return (
@@ -64,6 +96,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
       <SidebarContent>
         <AdminMain label="Main" items={navMain} />
         {navCatalog.length > 0 && <AdminMain label="Catalog" items={navCatalog} />}
+        {navSales.length > 0 && <AdminMain label="Sales" items={navSales} />}
         {navSystem.length > 0 && <AdminMain label="System" items={navSystem} />}
       </SidebarContent>
     </Sidebar>

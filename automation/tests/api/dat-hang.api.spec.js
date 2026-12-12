@@ -38,8 +38,16 @@ const INVALID_TOKEN = 'abc.def.ghi';
  */
 function normalizeOrder(order) {
   // eslint-disable-next-line no-unused-vars
-  const { id, code, userId, createdTime, updatedTime, cancelledTime, items, ...rest } = order;
+  const { id, code, userId, createdTime, updatedTime, cancelledTime, items, ...withMarks } = order;
+  const { confirmedTime, shippedTime, deliveredTime, cancelledBy, ...rest } = withMarks;
   expect(cancelledTime, 'đơn mới chưa huỷ (lát don-cua-toi §5.2)').toBeNull();
+  // Lát quan-ly-don-hang §5: 4 cột mốc mới có mặt ở mọi response đơn, đơn mới đều null.
+  expect({ confirmedTime, shippedTime, deliveredTime, cancelledBy }).toEqual({
+    confirmedTime: null,
+    shippedTime: null,
+    deliveredTime: null,
+    cancelledBy: null,
+  });
   return {
     ...rest,
     items: items.map((/** @type {Record<string, any>} */ line) => {

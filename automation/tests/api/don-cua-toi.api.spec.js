@@ -151,10 +151,13 @@ test.describe('Đơn của tôi — API @stock', () => {
       expect(cancelled.status).toBe('CANCELLED');
       expect(cancelled.cancelledTime).toBeTruthy();
       expect(cancelled.cancelledTime).toBe(cancelled.updatedTime);
+      // Lát quan-ly-don-hang §5.5: khách tự huỷ ghi `cancelledBy` = "CUSTOMER".
+      expect(cancelled.cancelledBy).toBe('CUSTOMER');
       // eslint-disable-next-line no-unused-vars
-      const { status, updatedTime, cancelledTime, ...rest } = cancelled;
+      const { status, updatedTime, cancelledTime, cancelledBy, ...rest } = cancelled;
       // eslint-disable-next-line no-unused-vars
-      const { status: s0, updatedTime: u0, cancelledTime: c0, ...before } = order;
+      const { status: s0, updatedTime: u0, cancelledTime: c0, cancelledBy: b0, ...before } = order;
+      expect(b0).toBeNull();
       expect(rest).toEqual(before);
 
       expect(await api.client.expectOk(await api.order.get(order.code))).toEqual(cancelled);
@@ -307,6 +310,11 @@ test.describe('Đơn của tôi — API @stock', () => {
           code: order.code,
           status: 'DELIVERED',
           cancelledTime: null,
+          // Lát quan-ly-don-hang §4: test-support không ghi mốc nào.
+          confirmedTime: null,
+          shippedTime: null,
+          deliveredTime: null,
+          cancelledBy: null,
           items: order.items,
         });
         const now = await api.client.expectOk(await api.order.get(order.code));

@@ -31,20 +31,22 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** Plan dat-hang §9: TC-U1 → TC-U6; plan don-cua-toi §9: TC-19, TC-20. */
+/** Plan dat-hang §9: TC-U1 → TC-U6; plan don-cua-toi §9: TC-19, TC-20; plan quan-ly-don-hang §9: TC-20 → TC-22. */
 class ShopOrderServiceTest {
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
     /** 19/11/2026 14:05:09 giờ Việt Nam. */
@@ -319,14 +321,15 @@ class ShopOrderServiceTest {
         assertThatThrownBy(() -> service.cancel(34, 999))
                 .isInstanceOf(AppException.class)
                 .hasMessage("Order not found.");
-        verify(repository, never()).cancelIfStatus(any(), anyCollection(), any());
+        verify(repository, never()).changeStatusIf(any(), anyCollection(), any(), any(), any());
         verifyNoInteractions(stockService);
     }
 
     @Test
     void tc19_cancel_khongDoiDuocDong_baoTheoTrangThaiMoi() {
         when(repository.getById(7)).thenReturn(order(7, 34, ShopOrder.STATUS_PLACED));
-        when(repository.cancelIfStatus(eq(7), anyCollection(), any())).thenReturn(0);
+        when(repository.changeStatusIf(eq(7), anyCollection(), eq(ShopOrder.STATUS_CANCELLED), any(),
+                eq(ShopOrder.CANCELLED_BY_CUSTOMER))).thenReturn(0);
 
         when(repository.lockStatus(7)).thenReturn(ShopOrder.STATUS_CANCELLED);
         assertThatThrownBy(() -> service.cancel(34, 7))
@@ -349,15 +352,18 @@ class ShopOrderServiceTest {
         ShopOrder cancelled = order(7, 34, ShopOrder.STATUS_CANCELLED);
         LocalDateTime now = LocalDateTime.of(2026, 11, 19, 14, 5, 9);
         cancelled.setCancelledTime(now);
+        cancelled.setCancelledBy(ShopOrder.CANCELLED_BY_CUSTOMER);
         cancelled.setUpdatedTime(now);
         when(repository.getById(7)).thenReturn(placed, cancelled);
-        when(repository.cancelIfStatus(eq(7), anyCollection(), any())).thenReturn(1);
+        when(repository.changeStatusIf(eq(7), anyCollection(), eq(ShopOrder.STATUS_CANCELLED), any(),
+                eq(ShopOrder.CANCELLED_BY_CUSTOMER))).thenReturn(1);
         List<ShopOrderItem> items = List.of(line(1906, 2, 7), line(null, 1, 7), line(206, 1, 7));
         when(itemRepository.listByOrder(7)).thenReturn(items);
 
         ShopOrder result = service.cancel(34, 7);
 
-        verify(repository).cancelIfStatus(7, Set.of(ShopOrder.STATUS_PLACED), now);
+        verify(repository).changeStatusIf(7, Set.of(ShopOrder.STATUS_PLACED), ShopOrder.STATUS_CANCELLED,
+                now, ShopOrder.CANCELLED_BY_CUSTOMER);
         InOrder order = inOrder(stockService);
         order.verify(stockService).increase(206, 1);
         order.verify(stockService).increase(1906, 2);
@@ -365,6 +371,7 @@ class ShopOrderServiceTest {
         verify(repository, never()).lockStatus(any());
         assertThat(result.getStatus()).isEqualTo("CANCELLED");
         assertThat(result.getCancelledTime()).isEqualTo(now);
+        assertThat(result.getCancelledBy()).isEqualTo(ShopOrder.CANCELLED_BY_CUSTOMER);
         assertThat(result.getItems()).isEqualTo(items);
     }
 
@@ -398,6 +405,172 @@ class ShopOrderServiceTest {
 
         assertThat(page.getItems()).isEmpty();
         assertThat(page.getTotal()).isEqualTo(12L);
+        verifyNoInteractions(itemRepository);
+    }
+
+    /* ---------- Quản trị đơn hàng (plan quan-ly-don-hang §9: TC-20 → TC-22) ---------- */
+
+    @Test
+    void tc20_changeStatus_404vaTrangThaiSai_dungThuTu() {
+        when(repository.getById(999)).thenReturn(null);
+        assertThatThrownBy(() -> service.changeStatus(999, "LOST"))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Order not found.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(404));
+        assertThatThrownBy(() -> service.changeStatus(null, ShopOrder.STATUS_CONFIRMED))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Order not found.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(404));
+
+        when(repository.getById(7)).thenReturn(order(7, 34, ShopOrder.STATUS_DELIVERED));
+        assertThatThrownBy(() -> service.changeStatus(7, null))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Invalid status.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+        assertThatThrownBy(() -> service.changeStatus(7, "LOST"))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Invalid status.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+
+        verify(repository, never()).changeStatusIf(any(), anyCollection(), any(), any(), any());
+        verifyNoInteractions(stockService, itemRepository);
+    }
+
+    @Test
+    void tc20_changeStatus_25CaBangQuyetDinh() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 19, 14, 5, 9);
+        List<String> allStatuses = List.of(
+                ShopOrder.STATUS_PLACED,
+                ShopOrder.STATUS_CONFIRMED,
+                ShopOrder.STATUS_SHIPPING,
+                ShopOrder.STATUS_DELIVERED,
+                ShopOrder.STATUS_CANCELLED
+        );
+        int checked = 0;
+
+        for (String from : allStatuses) {
+            for (String to : allStatuses) {
+                checked++;
+                reset(repository, itemRepository, stockService);
+
+                ShopOrder current = order(7, 34, from);
+                when(repository.getById(7)).thenReturn(current);
+
+                if (from.equals(to)) {
+                    assertThatThrownBy(() -> service.changeStatus(7, to))
+                            .isInstanceOf(AppException.class)
+                            .hasMessage("This order is already " + ShopOrder.LABELS.get(to) + ".")
+                            .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+                    verify(repository, never()).changeStatusIf(any(), anyCollection(), any(), any(), any());
+                    verifyNoInteractions(stockService);
+                } else if (ShopOrder.TRANSITIONS.get(from).contains(to)) {
+                    boolean cancelling = ShopOrder.STATUS_CANCELLED.equals(to);
+                    String expectedCancelledBy = cancelling ? ShopOrder.CANCELLED_BY_STORE : null;
+                    ShopOrder updated = order(7, 34, to);
+                    updated.setUpdatedTime(now);
+                    if (cancelling) {
+                        updated.setCancelledBy(ShopOrder.CANCELLED_BY_STORE);
+                    }
+                    List<ShopOrderItem> items = List.of(line(1906, 2, 7), line(null, 1, 7), line(206, 1, 7));
+
+                    if (cancelling) {
+                        when(repository.changeStatusIf(eq(7), eq(Set.of(from)), eq(to), eq(now),
+                                eq(ShopOrder.CANCELLED_BY_STORE))).thenReturn(1);
+                    } else {
+                        when(repository.changeStatusIf(eq(7), eq(Set.of(from)), eq(to), eq(now), isNull()))
+                                .thenReturn(1);
+                    }
+                    when(repository.adminGetByCode(current.getCode())).thenReturn(updated);
+                    when(itemRepository.listByOrder(7)).thenReturn(items);
+
+                    ShopOrder result = service.changeStatus(7, to);
+
+                    assertThat(result.getStatus()).isEqualTo(to);
+                    assertThat(result.getItems()).isEqualTo(items);
+                    verify(repository, times(1)).changeStatusIf(7, Set.of(from), to, now, expectedCancelledBy);
+                    verify(repository, never()).lockStatus(any());
+
+                    if (cancelling) {
+                        InOrder io = inOrder(stockService);
+                        io.verify(stockService).increase(206, 1);
+                        io.verify(stockService).increase(1906, 2);
+                        verify(stockService, times(2)).increase(anyInt(), anyInt());
+                    } else {
+                        verifyNoInteractions(stockService);
+                    }
+                } else {
+                    assertThatThrownBy(() -> service.changeStatus(7, to))
+                            .isInstanceOf(AppException.class)
+                            .hasMessage("Can't change this order from " + ShopOrder.LABELS.get(from)
+                                    + " to " + ShopOrder.LABELS.get(to) + ".")
+                            .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+                    verify(repository, never()).changeStatusIf(any(), anyCollection(), any(), any(), any());
+                    verifyNoInteractions(stockService);
+                }
+            }
+        }
+        assertThat(checked).isEqualTo(25);
+    }
+
+    @Test
+    void tc21_changeStatus_thuaKhiDoiDongThoi() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 19, 14, 5, 9);
+        when(repository.getById(7)).thenReturn(order(7, 34, ShopOrder.STATUS_PLACED));
+        when(repository.changeStatusIf(eq(7), eq(Set.of(ShopOrder.STATUS_PLACED)), eq(ShopOrder.STATUS_CONFIRMED),
+                eq(now), isNull())).thenReturn(0);
+
+        when(repository.lockStatus(7)).thenReturn(ShopOrder.STATUS_CANCELLED);
+        assertThatThrownBy(() -> service.changeStatus(7, ShopOrder.STATUS_CONFIRMED))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Can't change this order from Cancelled to Confirmed.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+
+        when(repository.lockStatus(7)).thenReturn(ShopOrder.STATUS_CONFIRMED);
+        assertThatThrownBy(() -> service.changeStatus(7, ShopOrder.STATUS_CONFIRMED))
+                .isInstanceOf(AppException.class)
+                .hasMessage("This order is already Confirmed.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+
+        verifyNoInteractions(stockService, itemRepository);
+    }
+
+    @Test
+    void tc22_statusCountVaAdminList() {
+        when(repository.countByStatus("qa@nike.local")).thenReturn(Map.of(
+                ShopOrder.STATUS_PLACED, 2L,
+                ShopOrder.STATUS_DELIVERED, 1L
+        ));
+
+        Map<String, Long> counts = service.statusCount("qa@nike.local");
+
+        assertThat(counts.keySet()).containsExactly(
+                "ALL",
+                ShopOrder.STATUS_PLACED,
+                ShopOrder.STATUS_CONFIRMED,
+                ShopOrder.STATUS_SHIPPING,
+                ShopOrder.STATUS_DELIVERED,
+                ShopOrder.STATUS_CANCELLED
+        );
+        assertThat(counts)
+                .containsEntry("ALL", 3L)
+                .containsEntry(ShopOrder.STATUS_PLACED, 2L)
+                .containsEntry(ShopOrder.STATUS_CONFIRMED, 0L)
+                .containsEntry(ShopOrder.STATUS_SHIPPING, 0L)
+                .containsEntry(ShopOrder.STATUS_DELIVERED, 1L)
+                .containsEntry(ShopOrder.STATUS_CANCELLED, 0L);
+
+        List<ShopOrder> orders = List.of(order(2, 34, ShopOrder.STATUS_PLACED), order(1, 35, ShopOrder.STATUS_DELIVERED));
+        Pageable pageable = new Pageable();
+        when(repository.adminList("qa", ShopOrder.STATUS_PLACED, pageable)).thenReturn(orders);
+        when(repository.adminCount("qa", ShopOrder.STATUS_PLACED)).thenReturn(2L);
+
+        Page<ShopOrder> page = service.adminList("qa", ShopOrder.STATUS_PLACED, pageable);
+
+        assertThat(page.getTotal()).isEqualTo(2L);
+        assertThat(page.getPage()).isEqualTo(1);
+        assertThat(page.getItems()).hasSize(2);
+        assertThat(page.getItems()).allMatch(o -> o.getItems() == null);
+        verify(itemRepository, never()).listByOrders(anyList());
         verifyNoInteractions(itemRepository);
     }
 }
