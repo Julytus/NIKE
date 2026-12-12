@@ -25,6 +25,7 @@
     "test:headed": "playwright test --project=chromium --headed --workers=1",
     "report": "playwright show-report",
     "report:stock": "playwright show-report playwright-report-stock",
+    "report:reset": "playwright show-report playwright-report-reset",
     "report:all": "node scripts/merge-reports.mjs",
     "report:summary": "node scripts/summarize.mjs",
     "report:shots": "node scripts/report-shots.mjs",

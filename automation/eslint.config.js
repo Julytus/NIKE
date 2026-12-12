@@ -10,6 +10,8 @@ export default [
       'test-results/',
       'test-results-stock/',
       'playwright-report-stock/',
+      'test-results-reset/',
+      'playwright-report-reset/',
       'allure-results/',
       'allure-report/',
       'allure-report-single/',

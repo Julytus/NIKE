@@ -8,6 +8,8 @@ allure-results/
 allure-report/
 test-results-stock/
 playwright-report-stock/
+test-results-reset/
+playwright-report-reset/
 playwright-report-all/
 allure-report-single/
 a11y-results/

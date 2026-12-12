@@ -116,7 +116,8 @@ test.describe('API test-support: summary', () => {
 });
 
 // Reset ghi lại toàn bộ bảng sản phẩm: chạy tuần tự trong một worker.
-test.describe('API test-support: reset', () => {
+// `@reset`: reset xoá yêu thích, đặt lại kho… → chạy ở pha riêng một worker, không song song với test khác (issue #14).
+test.describe('API test-support: reset @reset', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('TC-05 reset trả về đúng dữ liệu ban đầu', { tag: '@regression' }, async ({ apiAs }) => {
