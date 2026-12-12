@@ -1,5 +1,6 @@
 import { createApi } from '../../api/index.js';
 import { accounts, storageStateOf } from '../../data/accounts.js';
+import { DASHBOARD_7, DASHBOARD_EMPTY, STAT, okBody } from '../../data/dashboard.js';
 import { ADMIN_ORDER_SIZES } from '../../data/order-admin.js';
 import { MY_ORDER_SIZES, orderBody } from '../../data/orders.js';
 import { publishedProducts, stockOf } from '../../data/seed-products.js';
@@ -9,11 +10,12 @@ import { newCustomer } from '../../utils/accounts.js';
 import { scanA11y } from '../../utils/a11y.js';
 import { setCart } from '../../utils/cart-storage.js';
 import { laneOf } from '../../utils/lane.js';
+import { apiPath } from '../../utils/network.js';
 import { uniqueEmail } from '../../utils/unique.js';
 import { settle } from '../../utils/visual.js';
 
 /**
- * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich, TC-18 của lát don-cua-toi): quét axe WCAG 2.1 AA
+ * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich, TC-18 của lát don-cua-toi; TC-18 của lát dashboard-giay là TC-42): quét axe WCAG 2.1 AA
  * ở `chromium` + `mobile-chrome` trên các trang / trạng thái tương tác. Mỗi test quét nhiều trạng thái bằng
  * `expect.soft` (vi phạm ở trạng thái đầu không chặn việc quét các trạng thái sau). Chạy: `pnpm test:a11y`,
  * bảng vi phạm: `pnpm report:a11y`. Danh sách chấp nhận: `data/a11y-known.json`.
@@ -416,6 +418,30 @@ test.describe('A11y quản trị @a11y', () => {
           await settle(page);
           await scanA11y(page, testInfo, name);
         }
+      }
+    );
+
+    // Lát dashboard-giay (plan dashboard-giay §9 TC-18): ID đổi thành TC-42. Mock số liệu cố định (có dữ liệu, rồi rỗng)
+    // để quét đủ biểu đồ + bảng ẩn, hai bảng và hai trạng thái rỗng; TC-30 vẫn quét /admin với dữ liệu thật.
+    test(
+      'TC-42 dashboard: có số liệu và rỗng',
+      { tag: '@regression' },
+      async ({ adminDashboardPage: dash, page }, testInfo) => {
+        let summary = /** @type {unknown} */ (DASHBOARD_7);
+        await page.route(apiPath('/dashboard/summary'), (route) =>
+          route.fulfill({ json: okBody(summary) })
+        );
+        await dash.open();
+        await expect(dash.stat(STAT.revenue).value).toHaveText('11.939.000 ₫');
+        await expect(dash.dayRows).toHaveCount(7);
+        await settle(page);
+        await scanA11y(page, testInfo, 'admin-dashboard-data');
+
+        summary = DASHBOARD_EMPTY;
+        await page.reload({ waitUntil: 'load' });
+        await expect(dash.chartEmpty).toBeVisible();
+        await settle(page);
+        await scanA11y(page, testInfo, 'admin-dashboard-empty');
       }
     );
 

@@ -6,6 +6,7 @@ import vn.aeoc.base.exception.AppException;
 import vn.aeoc.base.service.BaseService;
 import vn.aeoc.base.util.QueryExecutor;
 import vn.aeoc.business.product.repository.ProductSizeRepository;
+import vn.aeoc.entity.data.mysql.dashboard.DashboardSummary;
 import vn.aeoc.entity.data.mysql.product.ProductSize;
 
 /**
@@ -15,6 +16,8 @@ import vn.aeoc.entity.data.mysql.product.ProductSize;
 @Service
 public class ProductStockService extends BaseService<ProductSizeRepository, ProductSize, Integer> {
     public static final String INVALID_STOCK = "Stock must be 0 or more.";
+    /** Ngưỡng sắp hết hàng ("Just a few left": 1 ≤ stock ≤ 3, plan dashboard-giay §3). */
+    public static final int LOW_STOCK_MAX = 3;
 
     public ProductStockService(ProductSizeRepository repository, QueryExecutor queryExecutor) {
         super(repository, queryExecutor);
@@ -45,5 +48,10 @@ public class ProductStockService extends BaseService<ProductSizeRepository, Prod
         }
         repository.updateStock(id, stock);
         return getById(id);
+    }
+
+    /** Thống kê size hết / sắp hết và top sản phẩm cần nhập trên mọi sản phẩm PUBLISHED (plan dashboard-giay §5.1). */
+    public DashboardSummary.LowStock lowStock(int limit) {
+        return repository.lowStock(LOW_STOCK_MAX, limit);
     }
 }

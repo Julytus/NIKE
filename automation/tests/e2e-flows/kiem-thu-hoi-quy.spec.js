@@ -1,5 +1,6 @@
 import { createApi } from '../../api/index.js';
 import { accountNames, accounts, storageStateOf } from '../../data/accounts.js';
+import { STAT } from '../../data/dashboard.js';
 import { DELIVERY, FLOW_STOCK, NEW_CUSTOMER_NAME, flowOf } from '../../data/flows.js';
 import {
   ADMIN_ORDER_SIZES,
@@ -16,6 +17,8 @@ import {
   seedSizeOf,
 } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
+import { AdminDashboardPage } from '../../pages/AdminDashboardPage.js';
+import { AdminLayout } from '../../pages/AdminLayout.js';
 import { AdminOrderDetailPage } from '../../pages/AdminOrderDetailPage.js';
 import { AdminOrderListPage } from '../../pages/AdminOrderListPage.js';
 import { readCart, setCart } from '../../utils/cart-storage.js';
@@ -33,7 +36,8 @@ import { uniqueEmail } from '../../utils/unique.js';
  * tồn kho). TC-17 (lát don-cua-toi §9): đặt → xem đơn → huỷ → kho trả lại. Mỗi luồng một sản phẩm + một size
  * riêng theo project (`flowOf`, plan §4; TC-17 dùng `MY_ORDER_SIZES.flowLanes`) nên 4 trình duyệt chạy
  * song song không giẫm tồn kho. TC-18 (lát quan-ly-don-hang §9): đặt → quản trị duyệt → giao → khách thấy
- * "Delivered" (context admin riêng, chỉ desktop). Lát sau nối thêm bước (vd 2.4 "xem đơn") — xem tests/e2e-flows/README.md.
+ * "Delivered" (context admin riêng, chỉ desktop); lát dashboard-giay (TC-17) nối thêm chặng: giao xong bấm "Home" thấy
+ * Revenue tăng. Lát sau nối thêm bước (vd 2.4 "xem đơn") — xem tests/e2e-flows/README.md.
  */
 
 const MOBILE = 'mobile-chrome';
@@ -41,6 +45,7 @@ const PASSWORD = 'Admin@123';
 const NETWORK_ERROR = "Couldn't place your order. Please check your connection and try again.";
 const CREATE_URL = apiPath('/shop-order/create');
 const REFRESH_URL = apiPath('/auth/refresh');
+const DASHBOARD_SUMMARY_URL = apiPath('/dashboard/summary');
 const SESSION_EXPIRED = { code: 401, message: 'Invalid or tampered token' };
 
 /** @typedef {import('@playwright/test').Page} Page */
@@ -580,7 +585,7 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
   // Lát quan-ly-don-hang (plan quan-ly-don-hang §9 TC-18): khách đặt trên giao diện, quản trị (context riêng)
   // duyệt → giao → đã giao, khách F5 thấy "Delivered". Giao diện quản trị chỉ desktop → bỏ mobile-chrome.
   test(
-    'TC-18 đặt → quản trị duyệt → giao → khách thấy Delivered',
+    'TC-18 đặt → quản trị duyệt → giao → khách thấy Delivered, dashboard tăng doanh thu',
     { tag: '@regression' },
     async (
       {
@@ -601,7 +606,8 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
       if (!seed) throw new Error(`size ${sizeId} không có trong products.json`);
       const { slug } = seed.product;
       const { sizeLabel, sizeValue } = seed.size;
-      await (await apiAs('admin')).testSupport.setStockOk(sizeId, 5);
+      const admin = await apiAs('admin');
+      await admin.testSupport.setStockOk(sizeId, 5);
       const customer = await newCustomer(api, testInfo);
 
       const code = await test.step(`khách đặt ${sizeLabel} ở /t/${slug} (giao diện)`, async () => {
@@ -619,6 +625,8 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
 
       await detail.goto(code);
       await expect(detail.status).toHaveText(STATUS_LABEL.PLACED);
+      // Lát dashboard-giay (plan dashboard-giay §9 TC-17): số liệu trước khi giao.
+      const before = await admin.dashboard.summaryOk();
 
       await test.step('quản trị: tìm email → mở đơn → Confirm → Ship → Deliver', async () => {
         const { context, page: adminPage } = await openProjectContext(browser, testInfo, {
@@ -651,6 +659,19 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
             );
           }
           await docShot(adminPage, testInfo, '11-luong-quan-tri-duyet');
+
+          // Lát dashboard-giay (plan dashboard-giay §9 TC-17): "Home" → Revenue = response vừa nhận, đã cộng đơn này.
+          const { total } = await admin.client.expectOk(await admin.orderAdmin.detail(code));
+          const summary = adminPage.waitForResponse(
+            (r) => DASHBOARD_SUMMARY_URL.test(r.url()) && r.request().method() === 'GET'
+          );
+          await new AdminLayout(adminPage).navigate('Home');
+          const now = (await (await summary).json()).result;
+          expect(now.revenue).toBeGreaterThanOrEqual(before.revenue + total);
+          await expect(new AdminDashboardPage(adminPage).stat(STAT.revenue).value).toHaveText(
+            formatVnd(now.revenue)
+          );
+          await docShot(adminPage, testInfo, '09-luong-dashboard');
         } finally {
           await context.close();
         }

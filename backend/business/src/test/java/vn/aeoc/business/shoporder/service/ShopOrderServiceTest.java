@@ -46,7 +46,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** Plan dat-hang §9: TC-U1 → TC-U6; plan don-cua-toi §9: TC-19, TC-20; plan quan-ly-don-hang §9: TC-20 → TC-22. */
+/** Plan dat-hang §9: TC-U1 → TC-U6; plan don-cua-toi §9: TC-19, TC-20; plan quan-ly-don-hang §9: TC-20 → TC-22; plan dashboard-giay §9: TC-23. */
 class ShopOrderServiceTest {
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
     /** 19/11/2026 14:05:09 giờ Việt Nam. */
@@ -572,5 +572,48 @@ class ShopOrderServiceTest {
         assertThat(page.getItems()).allMatch(o -> o.getItems() == null);
         verify(itemRepository, never()).listByOrders(anyList());
         verifyNoInteractions(itemRepository);
+    }
+
+    /* ---------- Dashboard test-support thời gian (plan dashboard-giay §9: TC-23) ---------- */
+
+    @Test
+    void tc23_setTimes_404va400vaChiGhiMotCot() {
+        LocalDateTime created = LocalDateTime.of(2026, 12, 5, 23, 59, 59);
+        when(repository.getByCode("DH0000000000")).thenReturn(null);
+
+        assertThatThrownBy(() -> service.setTimes("DH0000000000", created, null))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Order not found.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(404));
+        assertThatThrownBy(() -> service.setTimes(null, null, null))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Order not found.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(404));
+        assertThatThrownBy(() -> service.setTimes("   ", created, null))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Order not found.")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(404));
+
+        ShopOrder existing = order(7, 34, ShopOrder.STATUS_DELIVERED);
+        when(repository.getByCode(existing.getCode())).thenReturn(existing);
+        assertThatThrownBy(() -> service.setTimes(existing.getCode(), null, null))
+                .isInstanceOf(AppException.class)
+                .hasMessage("Invalid request")
+                .satisfies(e -> assertThat(((AppException) e).getStatusCode()).isEqualTo(400));
+        verify(repository, never()).updateTimes(any(), any(), any());
+
+        ShopOrder updated = order(7, 34, ShopOrder.STATUS_DELIVERED);
+        updated.setCreatedTime(created);
+        List<ShopOrderItem> items = List.of(line(1301, 1, 7));
+        when(repository.getById(7)).thenReturn(updated);
+        when(itemRepository.listByOrder(7)).thenReturn(items);
+
+        ShopOrder result = service.setTimes(existing.getCode(), created, null);
+
+        verify(repository, times(1)).updateTimes(7, created, null);
+        verify(repository, never()).updateStatus(any(), any(), any());
+        verify(repository, never()).changeStatusIf(any(), anyCollection(), any(), any(), any());
+        assertThat(result.getCreatedTime()).isEqualTo(created);
+        assertThat(result.getItems()).isEqualTo(items);
     }
 }

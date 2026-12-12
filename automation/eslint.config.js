@@ -48,6 +48,7 @@ export default [
             'expectStep',
             'shot',
             'scanA11y',
+            'expectInvariants',
           ],
         },
       ],

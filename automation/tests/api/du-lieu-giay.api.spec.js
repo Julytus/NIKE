@@ -219,7 +219,8 @@ test.describe('Dữ liệu đi kèm: phân quyền và tài khoản khách', () 
     );
 
     const resourceCodes = resources.items.map((/** @type {{ code: string }} */ r) => r.code);
-    for (const removed of ['LUT', 'RECOMMEND', 'DASHBOARD']) {
+    // DASHBOARD được thêm lại có chủ đích ở lát dashboard-giay (plan dashboard-giay §7.1 mục 6).
+    for (const removed of ['LUT', 'RECOMMEND']) {
       expect(resourceCodes).not.toContain(removed);
     }
     const moduleCodes = modules.items.map((/** @type {{ code: string }} */ m) => m.code);

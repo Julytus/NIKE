@@ -67,4 +67,19 @@ public class TestSupportController extends BaseController {
         checkPermission(principal, URI, "UPDATE");
         return Mapper.map(shopOrderService.setStatus(request.getCode(), request.getStatus()), ApiResponse::okEntity);
     }
+
+    /**
+     * Đặt thẳng ngày đặt / ngày giao của một đơn (plan dashboard-giay §5.2) để kiểm biên ngày; chỉ đọc
+     * {@code code}, {@code createdTime}, {@code deliveredTime}. Không đổi trạng thái, kho, {@code updated_time}, mã đơn.
+     */
+    @PostMapping(URI + "order-time")
+    public ResponseEntity<ApiResponse<ShopOrder>> orderTime(@RequestBody ShopOrder request, Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        return Mapper.map(
+                shopOrderService.setTimes(
+                        request == null ? null : request.getCode(),
+                        request == null ? null : request.getCreatedTime(),
+                        request == null ? null : request.getDeliveredTime()),
+                ApiResponse::okEntity);
+    }
 }

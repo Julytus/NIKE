@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/test-support/order-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orderTime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/test-support/order-status": {
         parameters: {
             query?: never;
@@ -836,6 +852,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/account/me": {
         parameters: {
             query?: never;
@@ -1407,6 +1439,71 @@ export interface components {
             page?: number;
             items?: components["schemas"]["Module"][];
         };
+        ApiResponseDashboardSummary: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["DashboardSummary"];
+            errors?: Record<string, never>;
+        };
+        DashboardSummary: {
+            /** Format: int32 */
+            days?: number;
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: int64 */
+            revenue?: number;
+            /** Format: int64 */
+            deliveredOrders?: number;
+            /** Format: int64 */
+            placedOrders?: number;
+            /** Format: int64 */
+            cancelledOrders?: number;
+            /** Format: int64 */
+            pendingOrders?: number;
+            daily?: components["schemas"]["Day"][];
+            topProducts?: components["schemas"]["TopProduct"][];
+            lowStock?: components["schemas"]["LowStock"];
+        };
+        Day: {
+            /** Format: date */
+            date?: string;
+            /** Format: int64 */
+            revenue?: number;
+            /** Format: int64 */
+            deliveredOrders?: number;
+        };
+        LowStock: {
+            /** Format: int64 */
+            soldOutSizes?: number;
+            /** Format: int64 */
+            lowSizes?: number;
+            products?: components["schemas"]["LowStockProduct"][];
+        };
+        LowStockProduct: {
+            /** Format: int32 */
+            productId?: number;
+            name?: string;
+            imageUrl?: string;
+            /** Format: int64 */
+            soldOutSizes?: number;
+            /** Format: int64 */
+            lowSizes?: number;
+            /** Format: int64 */
+            totalStock?: number;
+        };
+        TopProduct: {
+            /** Format: int32 */
+            productId?: number;
+            name?: string;
+            imageUrl?: string;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: int64 */
+            revenue?: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1503,6 +1600,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseSeedSummary"];
+                };
+            };
+        };
+    };
+    orderTime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseShopOrder"];
                 };
             };
         };
@@ -2640,6 +2761,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListProduct"];
+                };
+            };
+        };
+    };
+    summary_1: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDashboardSummary"];
                 };
             };
         };
