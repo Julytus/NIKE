@@ -3,7 +3,9 @@ import { ApiClient } from './ApiClient.js';
 import { AuthApi } from './AuthApi.js';
 import { CartApi } from './CartApi.js';
 import { FavoriteApi } from './FavoriteApi.js';
+import { OrderAdminApi } from './OrderAdminApi.js';
 import { OrderApi } from './OrderApi.js';
+import { PermissionApi } from './PermissionApi.js';
 import { ProductAdminApi } from './ProductAdminApi.js';
 import { ProductApi } from './ProductApi.js';
 import { ResourceApi } from './ResourceApi.js';
@@ -28,6 +30,8 @@ export function createApi(request, token = null) {
     cart: new CartApi(client),
     favorite: new FavoriteApi(client),
     order: new OrderApi(client),
+    orderAdmin: new OrderAdminApi(client),
+    permission: new PermissionApi(client),
     testSupport: new TestSupportApi(client),
     /** Đổi token cho mọi API trong nhóm. @param {string | null} t */
     useToken(t) {
@@ -45,7 +49,9 @@ export {
   AuthApi,
   CartApi,
   FavoriteApi,
+  OrderAdminApi,
   OrderApi,
+  PermissionApi,
   ProductAdminApi,
   ProductApi,
   ResourceApi,

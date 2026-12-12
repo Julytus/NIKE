@@ -1,6 +1,12 @@
 import { createApi } from '../../api/index.js';
 import { accountNames, accounts, storageStateOf } from '../../data/accounts.js';
 import { DELIVERY, FLOW_STOCK, NEW_CUSTOMER_NAME, flowOf } from '../../data/flows.js';
+import {
+  ADMIN_ORDER_SIZES,
+  NEXT_ACTION,
+  STATUS_LABEL,
+  TIMELINE_LABEL,
+} from '../../data/order-admin.js';
 import { MY_ORDER_SIZES, ORDER_CODE_RE } from '../../data/orders.js';
 import {
   FREE_SHIPPING_THRESHOLD,
@@ -10,7 +16,10 @@ import {
   seedSizeOf,
 } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
+import { AdminOrderDetailPage } from '../../pages/AdminOrderDetailPage.js';
+import { AdminOrderListPage } from '../../pages/AdminOrderListPage.js';
 import { readCart, setCart } from '../../utils/cart-storage.js';
+import { openProjectContext } from '../../utils/contexts.js';
 import { docShot } from '../../utils/doc-shot.js';
 import { formatVnd } from '../../utils/format.js';
 import { apiPath, collectPageErrors, countRequests, failOnce } from '../../utils/network.js';
@@ -23,7 +32,8 @@ import { uniqueEmail } from '../../utils/unique.js';
  * (tìm → lọc → chi tiết → giỏ → đăng nhập / tạo tài khoản → đặt COD), mỗi luồng kiểm thêm qua API (đơn,
  * tồn kho). TC-17 (lát don-cua-toi §9): đặt → xem đơn → huỷ → kho trả lại. Mỗi luồng một sản phẩm + một size
  * riêng theo project (`flowOf`, plan §4; TC-17 dùng `MY_ORDER_SIZES.flowLanes`) nên 4 trình duyệt chạy
- * song song không giẫm tồn kho. Lát sau nối thêm bước (vd 2.4 "xem đơn") — xem tests/e2e-flows/README.md.
+ * song song không giẫm tồn kho. TC-18 (lát quan-ly-don-hang §9): đặt → quản trị duyệt → giao → khách thấy
+ * "Delivered" (context admin riêng, chỉ desktop). Lát sau nối thêm bước (vd 2.4 "xem đơn") — xem tests/e2e-flows/README.md.
  */
 
 const MOBILE = 'mobile-chrome';
@@ -564,6 +574,94 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
       });
 
       expect(errors).toEqual([]);
+    }
+  );
+
+  // Lát quan-ly-don-hang (plan quan-ly-don-hang §9 TC-18): khách đặt trên giao diện, quản trị (context riêng)
+  // duyệt → giao → đã giao, khách F5 thấy "Delivered". Giao diện quản trị chỉ desktop → bỏ mobile-chrome.
+  test(
+    'TC-18 đặt → quản trị duyệt → giao → khách thấy Delivered',
+    { tag: '@regression' },
+    async (
+      {
+        page,
+        api,
+        apiAs,
+        browser,
+        signInPage,
+        productDetailPage: pdp,
+        checkoutPage: checkout,
+        orderDetailPage: detail,
+      },
+      testInfo
+    ) => {
+      test.skip(testInfo.project.name === MOBILE, 'Giao diện quản trị chỉ kiểm thử trên desktop');
+      const sizeId = ADMIN_ORDER_SIZES.flowLanes[laneOf(testInfo)];
+      const seed = seedSizeOf(sizeId);
+      if (!seed) throw new Error(`size ${sizeId} không có trong products.json`);
+      const { slug } = seed.product;
+      const { sizeLabel, sizeValue } = seed.size;
+      await (await apiAs('admin')).testSupport.setStockOk(sizeId, 5);
+      const customer = await newCustomer(api, testInfo);
+
+      const code = await test.step(`khách đặt ${sizeLabel} ở /t/${slug} (giao diện)`, async () => {
+        await signInPage.goto({ redirect: `/t/${slug}` });
+        await signInPage.signIn(customer);
+        await expect.poll(() => pathOf(page)).toBe(`/t/${slug}`);
+        await expect(pdp.size(sizeValue)).toBeEnabled();
+        await pdp.addSize(sizeLabel);
+        await expect(pdp.addedToBag.root).toBeVisible();
+        await checkout.goto();
+        await checkout.fillDelivery(DELIVERY);
+        await checkout.placeOrder.click();
+        return waitForResult(page);
+      });
+
+      await detail.goto(code);
+      await expect(detail.status).toHaveText(STATUS_LABEL.PLACED);
+
+      await test.step('quản trị: tìm email → mở đơn → Confirm → Ship → Deliver', async () => {
+        const { context, page: adminPage } = await openProjectContext(browser, testInfo, {
+          storageState: storageStateOf('admin'),
+        });
+        try {
+          const list = new AdminOrderListPage(adminPage);
+          const adminDetail = new AdminOrderDetailPage(adminPage);
+          await list.open();
+          await list.searchFor(customer.email);
+          await expect(list.rows).toHaveCount(1);
+          await list.row(code).code.click();
+          await expect(adminDetail.heading).toHaveText(`Order ${code}`);
+          for (const from of /** @type {const} */ (['PLACED', 'CONFIRMED', 'SHIPPING'])) {
+            const action = NEXT_ACTION[from];
+            await adminDetail.next.click();
+            await expect(adminDetail.toast(action.toast)).toBeVisible();
+            await expect(adminDetail.status).toHaveText(
+              STATUS_LABEL[/** @type {keyof typeof STATUS_LABEL} */ (action.to)]
+            );
+          }
+          for (const label of [
+            TIMELINE_LABEL.placed,
+            TIMELINE_LABEL.confirmed,
+            TIMELINE_LABEL.shipped,
+            TIMELINE_LABEL.delivered,
+          ]) {
+            await expect(adminDetail.timelineStep(label)).toContainText(
+              /\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/
+            );
+          }
+          await docShot(adminPage, testInfo, '11-luong-quan-tri-duyet');
+        } finally {
+          await context.close();
+        }
+      });
+
+      await test.step('khách F5 /orders/<mã>: "Delivered", không huỷ được', async () => {
+        await page.reload({ waitUntil: 'load' });
+        await expect(detail.status).toHaveText(STATUS_LABEL.DELIVERED);
+        await expect(detail.cancelButton).toHaveCount(0);
+        expect(await stockNow(api, sizeId)).toBe(4);
+      });
     }
   );
 });

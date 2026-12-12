@@ -8,6 +8,7 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -15,11 +16,18 @@ import {
   SidebarMenuSubItem
 } from "@/components/ui/sidebar";
 
+export type AdminNavBadge = {
+  count: number;
+  testId?: string;
+  ariaLabel?: string;
+};
+
 export type AdminNavItem = {
   title: string;
   /** Bỏ trống với mục cha chỉ dùng để gập/mở nhóm con. */
   url?: string;
   icon: LucideIcon;
+  badge?: AdminNavBadge;
   items?: { title: string; url: string }[];
 };
 
@@ -33,12 +41,16 @@ export function AdminMain({ label, items }: { label: string; items: AdminNavItem
       <SidebarMenu>
         {items.map((item) => {
           if (!item.items?.length) {
+            const isActive =
+              pathname === item.url ||
+              (Boolean(item.url) && item.url !== "/admin" && pathname.startsWith(`${item.url}/`));
+
             return (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
                   asChild
                   tooltip={item.title}
-                  isActive={pathname === item.url}
+                  isActive={isActive}
                   className="font-medium"
                 >
                   <Link to={item.url ?? "/"}>
@@ -46,6 +58,16 @@ export function AdminMain({ label, items }: { label: string; items: AdminNavItem
                     <span>{item.title}</span>
                   </Link>
                 </SidebarMenuButton>
+                {item.badge && item.badge.count > 0 && (
+                  <SidebarMenuBadge
+                    role="status"
+                    data-testid={item.badge.testId}
+                    aria-label={item.badge.ariaLabel}
+                    className="bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-[active=true]/menu-button:text-primary-foreground rounded-full px-1.5"
+                  >
+                    {item.badge.count}
+                  </SidebarMenuBadge>
+                )}
               </SidebarMenuItem>
             );
           }

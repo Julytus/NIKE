@@ -40,3 +40,44 @@ export function formatOrderDate(iso: string): string {
 
 /** "1 item" / "<n> items" (plan don-cua-toi §6.2). */
 export const itemsLabel = (n: number): string => `${n} ${n === 1 ? "item" : "items"}`;
+
+/** Bước kế tiếp trong vòng đời đơn quản trị (plan quan-ly-don-hang §3); trạng thái cuối trả `null`. */
+export function nextStatus(status: ShopOrderStatus): ShopOrderStatus | null {
+  switch (status) {
+    case "PLACED":
+      return "CONFIRMED";
+    case "CONFIRMED":
+      return "SHIPPING";
+    case "SHIPPING":
+      return "DELIVERED";
+    default:
+      return null;
+  }
+}
+
+/** Nhãn nút bước tiếp theo ở quản trị (plan quan-ly-don-hang §6.3). */
+export function nextActionLabel(status: ShopOrderStatus): string | null {
+  switch (status) {
+    case "PLACED":
+      return "Confirm Order";
+    case "CONFIRMED":
+      return "Mark as Shipped";
+    case "SHIPPING":
+      return "Mark as Delivered";
+    default:
+      return null;
+  }
+}
+
+/** Cửa hàng huỷ được đơn chưa giao đi (plan quan-ly-don-hang §3: PLACED / CONFIRMED). */
+export const storeCanCancel = (status: ShopOrderStatus): boolean =>
+  status === "PLACED" || status === "CONFIRMED";
+
+/**
+ * "2026-12-12T10:15:00" → "12/12/2026 10:15" (plan quan-ly-don-hang §6.2).
+ * Lấy nguyên giờ server trả, không đổi múi giờ trình duyệt.
+ */
+export function formatAdminDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
+  return match ? `${match[3]}/${match[2]}/${match[1]} ${match[4]}:${match[5]}` : iso;
+}

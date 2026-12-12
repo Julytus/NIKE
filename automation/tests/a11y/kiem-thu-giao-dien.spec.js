@@ -1,5 +1,6 @@
 import { createApi } from '../../api/index.js';
 import { accounts, storageStateOf } from '../../data/accounts.js';
+import { ADMIN_ORDER_SIZES } from '../../data/order-admin.js';
 import { MY_ORDER_SIZES, orderBody } from '../../data/orders.js';
 import { publishedProducts, stockOf } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
@@ -319,6 +320,53 @@ test.describe('A11y đơn của tôi @a11y @stock', () => {
       await detail.openCancel();
       await settle(page);
       await scanA11y(page, testInfo, 'order-cancel-dialog');
+    }
+  );
+});
+
+test.describe('A11y quản trị đơn hàng @a11y @stock', () => {
+  // Lát quan-ly-don-hang (plan quan-ly-don-hang §9 TC-19): giao diện quản trị chỉ desktop → bỏ mobile-chrome.
+  test.use({ storageState: storageStateOf('admin') });
+
+  test(
+    'TC-19 /admin/orders, /admin/orders/$code và hộp "Cancel order …?"',
+    { tag: '@regression' },
+    async (
+      {
+        api,
+        apiAs,
+        request,
+        adminOrderListPage: list,
+        adminOrderDetailPage: detail,
+        page,
+        isMobile,
+      },
+      testInfo
+    ) => {
+      test.skip(isMobile, 'Giao diện quản trị chỉ kiểm thử trên desktop');
+      const [size] = ADMIN_ORDER_SIZES.misc;
+      const admin = await apiAs('admin');
+      await admin.testSupport.setStockOk(size, 20);
+      const customer = await newCustomer(api, testInfo);
+      const customerApi = createApi(request, customer.token);
+      const { code } = await customerApi.client.expectOk(
+        await customerApi.order.create(orderBody([{ sizeId: size, quantity: 1 }]))
+      );
+
+      await list.open({ keyword: customer.email });
+      await expect(list.rows).toHaveCount(1);
+      await settle(page);
+      await scanA11y(page, testInfo, 'admin-orders');
+
+      await list.row(code).code.click();
+      await expect(detail.heading).toHaveText(`Order ${code}`);
+      await settle(page);
+      await scanA11y(page, testInfo, 'admin-order-detail');
+
+      await detail.cancel.click();
+      await expect(detail.cancelDialog(code).root).toBeVisible();
+      await settle(page);
+      await scanA11y(page, testInfo, 'admin-order-cancel-dialog');
     }
   );
 });

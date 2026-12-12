@@ -68,7 +68,8 @@ function OrderDetail({ order }: { order: ShopOrderDTO }) {
           data-testid="order-cancelled-note"
           className="rounded-[12px] bg-[#FDEDED] p-4 text-base font-medium text-(--sh-danger)"
         >
-          Cancelled on {formatOrderDate(order.cancelledTime ?? order.updatedTime)}
+          {order.cancelledBy === "STORE" ? "Cancelled by Nike on " : "Cancelled on "}
+          {formatOrderDate(order.cancelledTime ?? order.updatedTime)}
         </p>
       ) : (
         <OrderProgress status={order.status} />

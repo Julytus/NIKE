@@ -26,8 +26,10 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Đặt hàng COD (plan dat-hang §5): kiểm theo đúng thứ tự §5.3, giá / tổng tính lại từ DB qua {@link CartService},
@@ -47,6 +49,8 @@ public class ShopOrderService extends BaseService<ShopOrderRepository, ShopOrder
     public static final String ALREADY_CANCELLED = "This order has already been cancelled.";
     public static final String CANNOT_CANCEL = "This order can no longer be cancelled.";
     public static final String INVALID_STATUS = "Invalid status.";
+    public static final String ALREADY_IN = "This order is already %s.";
+    public static final String CANNOT_CHANGE = "Can't change this order from %s to %s.";
 
     private static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter CODE_DATE = DateTimeFormatter.ofPattern("yyMMdd");
@@ -191,18 +195,112 @@ public class ShopOrderService extends BaseService<ShopOrderRepository, ShopOrder
             throw new AppException(ErrorCode.DATA_NOT_FOUND, NOT_FOUND);
         }
         LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
-        if (repository.cancelIfStatus(id, ShopOrder.CANCELLABLE, now) == 0) {
+        if (repository.changeStatusIf(id, ShopOrder.CANCELLABLE, ShopOrder.STATUS_CANCELLED,
+                now, ShopOrder.CANCELLED_BY_CUSTOMER) == 0) {
             String current = repository.lockStatus(id);
             throw badRequest(ShopOrder.STATUS_CANCELLED.equals(current) ? ALREADY_CANCELLED : CANNOT_CANCEL);
         }
         List<ShopOrderItem> items = itemRepository.listByOrder(id);
+        restock(items);
+        ShopOrder cancelled = repository.getById(id);
+        cancelled.setItems(items);
+        return cancelled;
+    }
+
+    /* ---------- Quản trị đơn hàng (plan quan-ly-don-hang §5) ---------- */
+
+    /** Danh sách đơn quản trị (không gắn {@code items}). */
+    public Page<ShopOrder> adminList(String keyword, String status, Pageable pageable) {
+        return pageQuery(pageable,
+                () -> repository.adminList(keyword, status, pageable),
+                () -> repository.adminCount(keyword, status));
+    }
+
+    /** Số đơn theo trạng thái với cùng {@code keyword}; luôn đủ 6 khoá theo thứ tự ALL → CANCELLED. */
+    public Map<String, Long> statusCount(String keyword) {
+        Map<String, Long> raw = repository.countByStatus(keyword);
+        long placed = raw.getOrDefault(ShopOrder.STATUS_PLACED, 0L);
+        long confirmed = raw.getOrDefault(ShopOrder.STATUS_CONFIRMED, 0L);
+        long shipping = raw.getOrDefault(ShopOrder.STATUS_SHIPPING, 0L);
+        long delivered = raw.getOrDefault(ShopOrder.STATUS_DELIVERED, 0L);
+        long cancelled = raw.getOrDefault(ShopOrder.STATUS_CANCELLED, 0L);
+        Map<String, Long> result = new LinkedHashMap<>();
+        result.put("ALL", placed + confirmed + shipping + delivered + cancelled);
+        result.put(ShopOrder.STATUS_PLACED, placed);
+        result.put(ShopOrder.STATUS_CONFIRMED, confirmed);
+        result.put(ShopOrder.STATUS_SHIPPING, shipping);
+        result.put(ShopOrder.STATUS_DELIVERED, delivered);
+        result.put(ShopOrder.STATUS_CANCELLED, cancelled);
+        return result;
+    }
+
+    /** Chi tiết một đơn bất kỳ kèm dòng hàng và thông tin tài khoản đặt (plan §5.3). */
+    public ShopOrder adminGet(String code) {
+        String trimmed = trim(code);
+        ShopOrder order = trimmed == null ? null : repository.adminGetByCode(trimmed);
+        if (order == null) {
+            throw new AppException(ErrorCode.DATA_NOT_FOUND, NOT_FOUND);
+        }
+        order.setItems(itemRepository.listByOrder(order.getId()));
+        return order;
+    }
+
+    /**
+     * Chuyển trạng thái đơn theo bảng §3 (plan quan-ly-don-hang §5.4).
+     * Chống đổi đồng thời bằng UPDATE có điều kiện; huỷ thì cộng trả kho trong cùng transaction.
+     */
+    @Transactional
+    public ShopOrder changeStatus(Integer id, String status) {
+        ShopOrder order = id == null ? null : repository.getById(id);
+        if (order == null) {
+            throw new AppException(ErrorCode.DATA_NOT_FOUND, NOT_FOUND);
+        }
+        if (status == null || !ShopOrder.STATUSES.contains(status)) {
+            throw badRequest(INVALID_STATUS);
+        }
+        validateTransition(order.getStatus(), status);
+
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        String cancelledBy = ShopOrder.STATUS_CANCELLED.equals(status) ? ShopOrder.CANCELLED_BY_STORE : null;
+        if (repository.changeStatusIf(id, Set.of(order.getStatus()), status, now, cancelledBy) == 0) {
+            String current = repository.lockStatus(id);
+            if (current == null) {
+                throw new AppException(ErrorCode.DATA_NOT_FOUND, NOT_FOUND);
+            }
+            validateTransition(current, status);
+            if (repository.changeStatusIf(id, Set.of(current), status, now, cancelledBy) == 0) {
+                throw badRequest(String.format(CANNOT_CHANGE,
+                        ShopOrder.LABELS.getOrDefault(current, current),
+                        ShopOrder.LABELS.get(status)));
+            }
+        }
+        if (ShopOrder.STATUS_CANCELLED.equals(status)) {
+            List<ShopOrderItem> items = itemRepository.listByOrder(id);
+            restock(items);
+            ShopOrder updated = repository.adminGetByCode(order.getCode());
+            updated.setItems(items);
+            return updated;
+        }
+        return adminGet(order.getCode());
+    }
+
+    private void restock(List<ShopOrderItem> items) {
         items.stream()
                 .filter(item -> item.getSizeId() != null)
                 .sorted(Comparator.comparing(ShopOrderItem::getSizeId))
                 .forEach(item -> stockService.increase(item.getSizeId(), item.getQuantity()));
-        ShopOrder cancelled = repository.getById(id);
-        cancelled.setItems(items);
-        return cancelled;
+    }
+
+    private static void validateTransition(String from, String to) {
+        if (to.equals(from)) {
+            throw badRequest(String.format(ALREADY_IN, ShopOrder.LABELS.get(to)));
+        }
+        Set<String> allowed = ShopOrder.TRANSITIONS.getOrDefault(from, Set.of());
+        if (!allowed.contains(to)) {
+            throw badRequest(String.format(CANNOT_CHANGE,
+                    ShopOrder.LABELS.getOrDefault(from, from),
+                    ShopOrder.LABELS.get(to)));
+        }
     }
 
     /**

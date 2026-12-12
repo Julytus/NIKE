@@ -11,6 +11,8 @@ export class AdminLayout extends BasePage {
     this.sidebarToggle = page.getByRole('button', { name: 'Toggle Sidebar' }).first();
     this.greeting = page.getByRole('heading', { name: /^Hi[, ]/ });
     this.accessDenied = page.getByRole('heading', { name: 'Access Denied' });
+    /** Số đơn chờ xác nhận cạnh mục "Orders" (plan quan-ly-don-hang §6.1). */
+    this.pendingOrders = page.getByTestId('admin-orders-pending');
   }
 
   /** Trên điện thoại, mở menu trượt để thấy thanh bên. */
