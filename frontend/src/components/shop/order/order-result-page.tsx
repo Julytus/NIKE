@@ -3,15 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { SectionError } from "@/components/shop/home/section-error";
 import { ShopButton } from "@/components/shop/ui/shop-button";
-import { Separator } from "@/components/ui/separator";
 import { apiErrorOf } from "@/lib/axios/error";
 import { createShopOrderQueryOptions } from "@/lib/tanstack/options/shop-order";
 import type { ShopOrderDTO } from "@/lib/types/shop-order";
 import { formatVnd } from "@/lib/utils/money";
-import { OrderItems } from "./order-items";
 import { OrderNotFound } from "./order-not-found";
+import { OrderSections } from "./order-sections";
 import { OrderSkeleton } from "./order-skeleton";
-import { OrderTotals } from "./order-totals";
 
 /**
  * Trang xác nhận đơn `/checkout/result/$code` (plan dat-hang §6.8). Đặt xong, `/checkout` đã nạp sẵn đơn vào cache
@@ -53,42 +51,21 @@ function OrderResult({ order }: { order: ShopOrderDTO }) {
         </div>
       </div>
 
-      <Separator className="bg-(--sh-border)" />
+      <OrderSections order={order} />
 
-      <section aria-labelledby="order-delivery-title" className="flex flex-col gap-3">
-        <h2 id="order-delivery-title" className="text-xl font-medium">
-          Delivery Details
-        </h2>
-        <div className="flex flex-col gap-1 text-base break-words">
-          <p data-testid="order-receiver" className="font-medium">
-            {order.receiverName}
-          </p>
-          <p data-testid="order-phone">{order.phone}</p>
-          <p data-testid="order-address">{order.address}</p>
-          {order.note && (
-            <p data-testid="order-note" className="text-(--sh-muted)">
-              {order.note}
-            </p>
-          )}
-        </div>
-      </section>
-
-      <Separator className="bg-(--sh-border)" />
-
-      <section aria-labelledby="order-items-title" className="flex flex-col gap-6">
-        <h2 id="order-items-title" className="text-xl font-medium">
-          Items ({order.itemCount})
-        </h2>
-        <OrderItems items={order.items} />
-      </section>
-
-      <Separator className="bg-(--sh-border)" />
-
-      <OrderTotals order={order} />
-
-      <ShopButton asChild variant="primary" className="self-start">
-        <Link to="/w">Continue Shopping</Link>
-      </ShopButton>
+      <div className="flex flex-col items-start gap-4">
+        <ShopButton asChild variant="primary">
+          <Link to="/w">Continue Shopping</Link>
+        </ShopButton>
+        <Link
+          to="/orders/$code"
+          params={{ code: order.code }}
+          data-testid="order-view-link"
+          className="text-base font-medium underline underline-offset-4 hover:text-(--sh-muted)"
+        >
+          View Order
+        </Link>
+      </div>
     </div>
   );
 }

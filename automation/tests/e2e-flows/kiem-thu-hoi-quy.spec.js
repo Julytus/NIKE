@@ -1,6 +1,7 @@
+import { createApi } from '../../api/index.js';
 import { accountNames, accounts, storageStateOf } from '../../data/accounts.js';
 import { DELIVERY, FLOW_STOCK, NEW_CUSTOMER_NAME, flowOf } from '../../data/flows.js';
-import { ORDER_CODE_RE } from '../../data/orders.js';
+import { MY_ORDER_SIZES, ORDER_CODE_RE } from '../../data/orders.js';
 import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_FEE,
@@ -13,12 +14,15 @@ import { readCart, setCart } from '../../utils/cart-storage.js';
 import { docShot } from '../../utils/doc-shot.js';
 import { formatVnd } from '../../utils/format.js';
 import { apiPath, collectPageErrors, countRequests, failOnce } from '../../utils/network.js';
+import { newCustomer } from '../../utils/accounts.js';
+import { laneOf } from '../../utils/lane.js';
 import { uniqueEmail } from '../../utils/unique.js';
 
 /**
  * Lát `kiem-thu-hoi-quy` (plan/kiem-thu-hoi-quy.md §3, §9.1 TC-01 → TC-05b): luồng mua hàng xuyên nhiều lát
  * (tìm → lọc → chi tiết → giỏ → đăng nhập / tạo tài khoản → đặt COD), mỗi luồng kiểm thêm qua API (đơn,
- * tồn kho). Mỗi luồng một sản phẩm + một size riêng theo project (`flowOf`, plan §4) nên 4 trình duyệt chạy
+ * tồn kho). TC-17 (lát don-cua-toi §9): đặt → xem đơn → huỷ → kho trả lại. Mỗi luồng một sản phẩm + một size
+ * riêng theo project (`flowOf`, plan §4; TC-17 dùng `MY_ORDER_SIZES.flowLanes`) nên 4 trình duyệt chạy
  * song song không giẫm tồn kho. Lát sau nối thêm bước (vd 2.4 "xem đơn") — xem tests/e2e-flows/README.md.
  */
 
@@ -483,4 +487,83 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
       }
     );
   });
+
+  // Lát don-cua-toi (plan don-cua-toi §9 TC-17): khách mới, size theo làn còn đúng 1 đôi.
+  test(
+    'TC-17 đặt → xem đơn → huỷ → kho trả lại',
+    { tag: '@regression' },
+    async (
+      {
+        page,
+        request,
+        api,
+        apiAs,
+        signInPage,
+        productDetailPage: pdp,
+        checkoutPage: checkout,
+        orderResultPage: result,
+        orderDetailPage: detail,
+      },
+      testInfo
+    ) => {
+      const sizeId = MY_ORDER_SIZES.flowLanes[laneOf(testInfo)];
+      const seed = seedSizeOf(sizeId);
+      if (!seed) throw new Error(`size ${sizeId} không có trong products.json`);
+      const { slug } = seed.product;
+      const { sizeLabel, sizeValue } = seed.size;
+      const errors = collectPageErrors(page);
+      await (await apiAs('admin')).testSupport.setStockOk(sizeId, 1);
+      const customer = await newCustomer(api, testInfo);
+      const shot = (/** @type {string} */ name) =>
+        docShot(page, testInfo, testInfo.project.name === MOBILE ? `${name}-mobile` : name);
+
+      await test.step(`đăng nhập ở /t/${slug}, thêm ${sizeLabel} vào giỏ`, async () => {
+        await signInPage.goto({ redirect: `/t/${slug}` });
+        await signInPage.signIn(customer);
+        await expect.poll(() => pathOf(page)).toBe(`/t/${slug}`);
+        await expect(pdp.size(sizeValue)).toBeEnabled();
+        await pdp.addSize(sizeLabel);
+        await expect(pdp.addedToBag.root).toBeVisible();
+      });
+
+      const code = await test.step('checkout → đặt COD', async () => {
+        await checkout.goto();
+        await expect(checkout.items).toHaveCount(1);
+        await checkout.fillDelivery(DELIVERY);
+        await checkout.placeOrder.click();
+        return waitForResult(page);
+      });
+
+      await test.step('size vừa mua hết → ở trang chi tiết bị khoá', async () => {
+        await pdp.goto(slug);
+        await expect(pdp.size(sizeValue)).toBeDisabled();
+        expect(await stockNow(api, sizeId)).toBe(0);
+      });
+
+      await test.step('trang xác nhận → "View Order" → huỷ', async () => {
+        await result.goto(code);
+        await result.viewOrder.click();
+        await expect.poll(() => pathOf(page)).toBe(`/orders/${code}`);
+        await expect(detail.status).toHaveText('Order Placed');
+        await detail.openCancel();
+        await detail.confirmCancel.click();
+        await expect(detail.toast('Order cancelled')).toBeVisible();
+        await expect(detail.status).toHaveText('Cancelled');
+        await shot('09-luong-huy-don');
+      });
+
+      await test.step('F5 trang chi tiết giày → size mua lại được', async () => {
+        await pdp.goto(slug);
+        await expect(pdp.size(sizeValue)).toBeEnabled();
+        expect(await stockNow(api, sizeId)).toBe(1);
+        const mine = createApi(request, customer.token);
+        const list = await mine.client.expectOk(await mine.order.myList());
+        expect(
+          list.items.map((/** @type {{ code: string, status: string }} */ o) => [o.code, o.status])
+        ).toEqual([[code, 'CANCELLED']]);
+      });
+
+      expect(errors).toEqual([]);
+    }
+  );
 });

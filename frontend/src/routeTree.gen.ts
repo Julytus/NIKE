@@ -25,11 +25,13 @@ import { Route as AuthLogoutRouteImport } from './routes/_auth/logout'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin/products.index'
 import { Route as ShopWIndexRouteImport } from './routes/_shop/w.index'
+import { Route as ShopOrdersIndexRouteImport } from './routes/_shop/orders.index'
 import { Route as ShopCheckoutIndexRouteImport } from './routes/_shop/checkout.index'
 import { Route as AdminProductsNewRouteImport } from './routes/admin/products.new'
 import { Route as AdminProductsIdRouteImport } from './routes/admin/products.$id'
 import { Route as ShopWCategoryRouteImport } from './routes/_shop/w.$category'
 import { Route as ShopTSlugRouteImport } from './routes/_shop/t.$slug'
+import { Route as ShopOrdersCodeRouteImport } from './routes/_shop/orders.$code'
 import { Route as ShopInfoPageRouteImport } from './routes/_shop/info.$page'
 import { Route as ShopCheckoutResultCodeRouteImport } from './routes/_shop/checkout.result.$code'
 
@@ -111,6 +113,11 @@ const ShopWIndexRoute = ShopWIndexRouteImport.update({
   path: '/w/',
   getParentRoute: () => ShopRoute,
 } as any)
+const ShopOrdersIndexRoute = ShopOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => ShopRoute,
+} as any)
 const ShopCheckoutIndexRoute = ShopCheckoutIndexRouteImport.update({
   id: '/checkout/',
   path: '/checkout/',
@@ -134,6 +141,11 @@ const ShopWCategoryRoute = ShopWCategoryRouteImport.update({
 const ShopTSlugRoute = ShopTSlugRouteImport.update({
   id: '/t/$slug',
   path: '/t/$slug',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopOrdersCodeRoute = ShopOrdersCodeRouteImport.update({
+  id: '/orders/$code',
+  path: '/orders/$code',
   getParentRoute: () => ShopRoute,
 } as any)
 const ShopInfoPageRoute = ShopInfoPageRouteImport.update({
@@ -161,11 +173,13 @@ export interface FileRoutesByFullPath {
   '/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/info/$page': typeof ShopInfoPageRoute
+  '/orders/$code': typeof ShopOrdersCodeRoute
   '/t/$slug': typeof ShopTSlugRoute
   '/w/$category': typeof ShopWCategoryRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/checkout': typeof ShopCheckoutIndexRoute
+  '/orders': typeof ShopOrdersIndexRoute
   '/w': typeof ShopWIndexRoute
   '/admin/products': typeof AdminProductsIndexRoute
   '/checkout/result/$code': typeof ShopCheckoutResultCodeRoute
@@ -183,11 +197,13 @@ export interface FileRoutesByTo {
   '/': typeof ShopIndexRoute
   '/admin': typeof AdminIndexRoute
   '/info/$page': typeof ShopInfoPageRoute
+  '/orders/$code': typeof ShopOrdersCodeRoute
   '/t/$slug': typeof ShopTSlugRoute
   '/w/$category': typeof ShopWCategoryRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/checkout': typeof ShopCheckoutIndexRoute
+  '/orders': typeof ShopOrdersIndexRoute
   '/w': typeof ShopWIndexRoute
   '/admin/products': typeof AdminProductsIndexRoute
   '/checkout/result/$code': typeof ShopCheckoutResultCodeRoute
@@ -209,11 +225,13 @@ export interface FileRoutesById {
   '/_shop/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_shop/info/$page': typeof ShopInfoPageRoute
+  '/_shop/orders/$code': typeof ShopOrdersCodeRoute
   '/_shop/t/$slug': typeof ShopTSlugRoute
   '/_shop/w/$category': typeof ShopWCategoryRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/_shop/checkout/': typeof ShopCheckoutIndexRoute
+  '/_shop/orders/': typeof ShopOrdersIndexRoute
   '/_shop/w/': typeof ShopWIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
   '/_shop/checkout/result/$code': typeof ShopCheckoutResultCodeRoute
@@ -234,11 +252,13 @@ export interface FileRouteTypes {
     | '/'
     | '/admin/'
     | '/info/$page'
+    | '/orders/$code'
     | '/t/$slug'
     | '/w/$category'
     | '/admin/products/$id'
     | '/admin/products/new'
     | '/checkout'
+    | '/orders'
     | '/w'
     | '/admin/products'
     | '/checkout/result/$code'
@@ -256,11 +276,13 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/info/$page'
+    | '/orders/$code'
     | '/t/$slug'
     | '/w/$category'
     | '/admin/products/$id'
     | '/admin/products/new'
     | '/checkout'
+    | '/orders'
     | '/w'
     | '/admin/products'
     | '/checkout/result/$code'
@@ -281,11 +303,13 @@ export interface FileRouteTypes {
     | '/_shop/'
     | '/admin/'
     | '/_shop/info/$page'
+    | '/_shop/orders/$code'
     | '/_shop/t/$slug'
     | '/_shop/w/$category'
     | '/admin/products/$id'
     | '/admin/products/new'
     | '/_shop/checkout/'
+    | '/_shop/orders/'
     | '/_shop/w/'
     | '/admin/products/'
     | '/_shop/checkout/result/$code'
@@ -412,6 +436,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopWIndexRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/_shop/orders/': {
+      id: '/_shop/orders/'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof ShopOrdersIndexRouteImport
+      parentRoute: typeof ShopRoute
+    }
     '/_shop/checkout/': {
       id: '/_shop/checkout/'
       path: '/checkout'
@@ -445,6 +476,13 @@ declare module '@tanstack/react-router' {
       path: '/t/$slug'
       fullPath: '/t/$slug'
       preLoaderRoute: typeof ShopTSlugRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/orders/$code': {
+      id: '/_shop/orders/$code'
+      path: '/orders/$code'
+      fullPath: '/orders/$code'
+      preLoaderRoute: typeof ShopOrdersCodeRouteImport
       parentRoute: typeof ShopRoute
     }
     '/_shop/info/$page': {
@@ -481,9 +519,11 @@ interface ShopRouteChildren {
   ShopFavoritesRoute: typeof ShopFavoritesRoute
   ShopIndexRoute: typeof ShopIndexRoute
   ShopInfoPageRoute: typeof ShopInfoPageRoute
+  ShopOrdersCodeRoute: typeof ShopOrdersCodeRoute
   ShopTSlugRoute: typeof ShopTSlugRoute
   ShopWCategoryRoute: typeof ShopWCategoryRoute
   ShopCheckoutIndexRoute: typeof ShopCheckoutIndexRoute
+  ShopOrdersIndexRoute: typeof ShopOrdersIndexRoute
   ShopWIndexRoute: typeof ShopWIndexRoute
   ShopCheckoutResultCodeRoute: typeof ShopCheckoutResultCodeRoute
 }
@@ -493,9 +533,11 @@ const ShopRouteChildren: ShopRouteChildren = {
   ShopFavoritesRoute: ShopFavoritesRoute,
   ShopIndexRoute: ShopIndexRoute,
   ShopInfoPageRoute: ShopInfoPageRoute,
+  ShopOrdersCodeRoute: ShopOrdersCodeRoute,
   ShopTSlugRoute: ShopTSlugRoute,
   ShopWCategoryRoute: ShopWCategoryRoute,
   ShopCheckoutIndexRoute: ShopCheckoutIndexRoute,
+  ShopOrdersIndexRoute: ShopOrdersIndexRoute,
   ShopWIndexRoute: ShopWIndexRoute,
   ShopCheckoutResultCodeRoute: ShopCheckoutResultCodeRoute,
 }

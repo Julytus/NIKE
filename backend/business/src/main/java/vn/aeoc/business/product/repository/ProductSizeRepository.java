@@ -88,6 +88,14 @@ public class ProductSizeRepository extends AbsMysqlRepository<ProductSizeRecord,
                 .execute();
     }
 
+    /** Cộng trả {@code quantity} đôi (huỷ đơn, plan don-cua-toi §4). Size không còn → 0 dòng. */
+    public int increaseStock(Integer sizeId, int quantity) {
+        return dslContext.update(PRODUCT_SIZE)
+                .set(PRODUCT_SIZE.STOCK, PRODUCT_SIZE.STOCK.plus(quantity))
+                .where(PRODUCT_SIZE.ID.eq(sizeId))
+                .execute();
+    }
+
     public void updateStock(Integer sizeId, Integer stock) {
         updateFieldByCondition(PRODUCT_SIZE.ID.eq(sizeId), PRODUCT_SIZE.STOCK, stock);
     }

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, CircleHelp, Heart, ShoppingBag, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleHelp, Heart, Package, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { JordanJumpman } from "@/components/brand/jordan-jumpman";
 import { CatalogLink } from "@/components/shop/catalog-link";
@@ -125,6 +125,13 @@ function MainList({ onOpenPanel, onNavigate }: { onOpenPanel: (i: number) => voi
       </div>
 
       <ul className="mt-10 flex flex-col gap-2">
+        {user && (
+          <li>
+            <Link to="/orders" onClick={onNavigate} className={SMALL_LINK}>
+              <Package aria-hidden className="size-6" /> Orders
+            </Link>
+          </li>
+        )}
         <li>
           <Link to="/favorites" onClick={onNavigate} className={SMALL_LINK}>
             <Heart aria-hidden className="size-6" /> Favourites
