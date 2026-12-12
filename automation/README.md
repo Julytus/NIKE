@@ -85,12 +85,15 @@ Chụp ảnh cho tài liệu chức năng: đặt `E2E_DOC_SHOTS=../docs/chuc-na
 Nhiều spec so tồn kho chính xác với `products.json` (`totalStock`, tồn từng size…), còn test tạo đơn thì trừ kho.
 Để không chập chờn, `pnpm test*` chạy qua `scripts/run-phases.mjs`: **pha thường** (mọi test trừ `@stock`) rồi
 **pha stock** (`E2E_STOCK=1`, chỉ `@stock`); mỗi pha có global-setup reset dữ liệu riêng. Pha 2 vẫn chạy khi pha 1
-đỏ; mã thoát ≠ 0 nếu một pha đỏ; `--phase=main|stock` chỉ chạy một pha. Pha stock ghi `test-results-stock/` và
+đỏ; mã thoát ≠ 0 nếu một pha đỏ; `--phase=main|stock|reset` chỉ chạy một pha. Pha stock ghi `test-results-stock/` và
 `playwright-report-stock/` (`pnpm report:stock`), Allure dùng chung `allure-results/`.
 
 - Test tạo đơn / đổi tồn kho **phải** nằm trong `test.describe('… @stock')`; mỗi test dùng size riêng và đặt lại tồn kho
   bằng `testSupport.setStockOk(sizeId, n)` ở đầu test. Test giao diện cần đặt tồn kho dùng size theo project
   (`laneOf(testInfo)` ở `utils/lane.js`) để 4 trình duyệt không giẫm nhau.
+- **Pha 3 `@reset`** (issue #14): test tự gọi `POST /test-support/reset` (xoá yêu thích, đặt lại kho / sản phẩm) nằm trong
+  `test.describe('… @reset')` và chạy sau cùng với `E2E_RESET=1`, **một worker**, chỉ project `api`, không bật frontend
+  — gọi reset giữa pha thường làm đỏ test đang chạy song song (vd `yeu-thich` TC-01). `--phase=reset` chạy riêng pha này.
 - `pnpm exec playwright test` gọi thẳng chỉ chạy pha thường; chạy riêng một spec `@stock`:
 
 ```bash
@@ -299,6 +302,7 @@ Hàm dùng chung ở `utils/network.js` (spec không tự chép lại):
 | `@smoke`      | đường chính của lát, chạy mỗi lần push                 | mỗi test **đúng một** trong `@smoke` / `@regression` |
 | `@regression` | mọi ca còn lại                                         |                                                      |
 | `@stock`      | tạo đơn / đổi tồn kho → chạy ở pha 2                   | tiêu đề `test.describe`                              |
+| `@reset`      | tự gọi `test-support/reset` → pha 3, một worker        | tiêu đề `test.describe`                              |
 | `@flow`       | luồng xuyên suốt `tests/e2e-flows/`                    | tiêu đề `test.describe`                              |
 | `@mock`       | test dùng `page.route` / `routeFromHAR` / `setOffline` | `tag` của test                                       |
 | `@visual`     | so ảnh, **chỉ** ở `tests/visual/`                      | tiêu đề `test.describe`                              |

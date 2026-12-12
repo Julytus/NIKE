@@ -31,18 +31,23 @@ const CREATE_TOKENS = ['order.create(', 'placeOrder.click('];
 const SMOKE_PER_FILE = 3;
 /** Tag gắn với thư mục cùng tên (rule 6, 7). */
 const DIR_TAGS = ['visual', 'a11y'];
-const STAT_TAGS = ['smoke', 'regression', 'stock', 'flow', 'mock', ...DIR_TAGS];
+const STAT_TAGS = ['smoke', 'regression', 'stock', 'reset', 'flow', 'mock', ...DIR_TAGS];
 
 /**
  * @typedef {{ title: string, file: string, line: number, tags: string[], project: string, phase: string }} Entry
  */
 
-/** Danh sách test của một pha. @param {'main' | 'stock'} phase @returns {{ entries: Entry[], rootDir: string }} */
+/** Danh sách test của một pha. @param {'main' | 'stock' | 'reset'} phase @returns {{ entries: Entry[], rootDir: string }} */
 function listPhase(phase) {
   const res = spawnSync(process.execPath, [cli, 'test', '--list', '--reporter=json'], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, E2E_STOCK: phase === 'stock' ? '1' : '', E2E_SKIP_WEBSERVER: '1' },
+    env: {
+      ...process.env,
+      E2E_STOCK: phase === 'stock' ? '1' : '',
+      E2E_RESET: phase === 'reset' ? '1' : '',
+      E2E_SKIP_WEBSERVER: '1',
+    },
   });
   if (res.status !== 0 && !res.stdout) {
     console.error(res.stderr);
@@ -77,8 +82,11 @@ function listPhase(phase) {
 
 const main = listPhase('main');
 const stock = listPhase('stock');
+const reset = listPhase('reset');
 const rootDir = main.rootDir;
-const all = [...main.entries, ...stock.entries].filter((e) => e.project !== 'setup');
+const all = [...main.entries, ...stock.entries, ...reset.entries].filter(
+  (e) => e.project !== 'setup'
+);
 
 /** @type {Map<string, string>} khoá `file:dòng` → lý do (một lỗi mỗi chỗ mỗi lý do) */
 const errors = new Map();
