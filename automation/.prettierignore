@@ -11,3 +11,6 @@ test-results-stock
 playwright-report-all
 allure-report-single
 blob-report
+
+# Dữ liệu mẫu mô phỏng plan thật (plan/ không qua prettier) — tai-lieu-kiem-thu
+data/catalog-fixture/

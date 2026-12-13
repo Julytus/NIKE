@@ -5,7 +5,13 @@ import { docShot } from '../../utils/doc-shot.js';
 test.describe('Đăng nhập trang quản trị', () => {
   test(
     'TC-12 đăng nhập đúng vào /admin',
-    { tag: '@smoke' },
+    {
+      tag: '@smoke',
+      annotation: [
+        { type: 'tc', description: 'khung-automation TC-12' },
+        { type: 'tc', description: 'khung-automation TC-19' },
+      ],
+    },
     async ({ page, loginPage, adminLayout }, testInfo) => {
       await loginPage.goto();
       await expect(loginPage.identifierInput).toBeVisible();
@@ -25,7 +31,7 @@ test.describe('Đăng nhập trang quản trị', () => {
 
   test(
     'TC-13 đăng nhập sai mật khẩu ở lại /login',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-13' } },
     async ({ page, loginPage }, testInfo) => {
       // Chỉ chạy một trình duyệt để không cộng dồn lần sai (khoá tạm sau 10 lần) — plan §11.1
       test.skip(testInfo.project.name !== 'chromium', 'Đăng nhập sai chỉ chạy ở chromium');

@@ -22,66 +22,84 @@ test.describe('Quản trị Chức vụ (toàn quyền)', () => {
     }
   });
 
-  test('TC-14 tạo chức vụ mới', { tag: '@smoke' }, async ({ rolePage }, testInfo) => {
-    const name = uniqueName('role');
-    created.push(name);
+  test(
+    'TC-14 tạo chức vụ mới',
+    {
+      tag: '@smoke',
+      annotation: [
+        { type: 'tc', description: 'khung-automation TC-14' },
+        { type: 'tc', description: 'khung-automation TC-19' },
+      ],
+    },
+    async ({ rolePage }, testInfo) => {
+      const name = uniqueName('role');
+      created.push(name);
 
-    await rolePage.open();
-    const dialog = await rolePage.openCreate();
-    await expect(dialog.title()).toHaveText('Create Role');
-    await dialog.nameInput.fill(name);
-    await docShot(rolePage.page, testInfo, '04-tao-chuc-vu');
-    await dialog.createButton.click();
+      await rolePage.open();
+      const dialog = await rolePage.openCreate();
+      await expect(dialog.title()).toHaveText('Create Role');
+      await dialog.nameInput.fill(name);
+      await docShot(rolePage.page, testInfo, '04-tao-chuc-vu');
+      await dialog.createButton.click();
 
-    await expect(dialog.root).toBeHidden();
-    await expect(rolePage.toast('Role created')).toBeVisible();
-    await rolePage.search(name);
-    await expect(rolePage.dataRows).toHaveCount(1);
-    await expect(rolePage.row(name)).toBeVisible();
-    await docShot(rolePage.page, testInfo, '05-da-tao-chuc-vu');
-  });
+      await expect(dialog.root).toBeHidden();
+      await expect(rolePage.toast('Role created')).toBeVisible();
+      await rolePage.search(name);
+      await expect(rolePage.dataRows).toHaveCount(1);
+      await expect(rolePage.row(name)).toBeVisible();
+      await docShot(rolePage.page, testInfo, '05-da-tao-chuc-vu');
+    }
+  );
 
-  test('TC-15 sửa tên chức vụ', { tag: '@regression' }, async ({ rolePage, apiAs }, testInfo) => {
-    const name = uniqueName('role');
-    const renamed = `${name}-sua`;
-    created.push(name, renamed);
-    await (await apiAs('admin')).role.create(name);
+  test(
+    'TC-15 sửa tên chức vụ',
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-15' } },
+    async ({ rolePage, apiAs }, testInfo) => {
+      const name = uniqueName('role');
+      const renamed = `${name}-sua`;
+      created.push(name, renamed);
+      await (await apiAs('admin')).role.create(name);
 
-    await rolePage.open();
-    await rolePage.search(name);
-    const dialog = await rolePage.edit(name);
-    await expect(dialog.title()).toHaveText('Edit Role');
-    await expect(dialog.nameInput).toHaveValue(name);
-    await dialog.nameInput.fill(renamed);
-    await docShot(rolePage.page, testInfo, '06-sua-chuc-vu');
-    await dialog.updateButton.click();
+      await rolePage.open();
+      await rolePage.search(name);
+      const dialog = await rolePage.edit(name);
+      await expect(dialog.title()).toHaveText('Edit Role');
+      await expect(dialog.nameInput).toHaveValue(name);
+      await dialog.nameInput.fill(renamed);
+      await docShot(rolePage.page, testInfo, '06-sua-chuc-vu');
+      await dialog.updateButton.click();
 
-    await expect(dialog.root).toBeHidden();
-    await expect(rolePage.toast('Role updated')).toBeVisible();
-    await expect(rolePage.row(renamed)).toBeVisible();
-    await expect(rolePage.row(name)).toHaveCount(0);
-  });
+      await expect(dialog.root).toBeHidden();
+      await expect(rolePage.toast('Role updated')).toBeVisible();
+      await expect(rolePage.row(renamed)).toBeVisible();
+      await expect(rolePage.row(name)).toHaveCount(0);
+    }
+  );
 
-  test('TC-16 xoá chức vụ', { tag: '@regression' }, async ({ rolePage, apiAs }, testInfo) => {
-    const name = uniqueName('role');
-    created.push(name);
-    await (await apiAs('admin')).role.create(name);
+  test(
+    'TC-16 xoá chức vụ',
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-16' } },
+    async ({ rolePage, apiAs }, testInfo) => {
+      const name = uniqueName('role');
+      created.push(name);
+      await (await apiAs('admin')).role.create(name);
 
-    await rolePage.open();
-    await rolePage.search(name);
-    const confirm = await rolePage.delete(name);
-    await expect(confirm.root).toContainText(name);
-    await docShot(rolePage.page, testInfo, '07-xac-nhan-xoa');
-    await confirm.confirm();
+      await rolePage.open();
+      await rolePage.search(name);
+      const confirm = await rolePage.delete(name);
+      await expect(confirm.root).toContainText(name);
+      await docShot(rolePage.page, testInfo, '07-xac-nhan-xoa');
+      await confirm.confirm();
 
-    await expect(rolePage.toast('Role deleted')).toBeVisible();
-    await expect(rolePage.row(name)).toHaveCount(0);
-    await expect(rolePage.page.getByText('No results.')).toBeVisible();
-  });
+      await expect(rolePage.toast('Role deleted')).toBeVisible();
+      await expect(rolePage.row(name)).toHaveCount(0);
+      await expect(rolePage.page.getByText('No results.')).toBeVisible();
+    }
+  );
 
   test(
     'TC-17 kiểm tra tên chức vụ theo giá trị biên',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-17' } },
     async ({ rolePage }, testInfo) => {
       const tooLong = uniqueNameOfLength(roleNames.maxLength + 1);
       const maxLen = uniqueNameOfLength(roleNames.maxLength);
@@ -123,7 +141,7 @@ test.describe('Quản trị Chức vụ (không quyền)', () => {
 
   test(
     'TC-18 tài khoản không quyền không thấy Roles',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-18' } },
     async ({ page, adminLayout, rolePage }, testInfo) => {
       await adminLayout.goto();
       await expect(adminLayout.greeting).toBeVisible();

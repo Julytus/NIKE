@@ -79,6 +79,8 @@ async function waitForResult(page) {
     .toMatch(/^\/checkout\/result\/DH\d{10}$/);
   const code = pathOf(page).split('/').pop() ?? '';
   expect(code).toMatch(ORDER_CODE_RE);
+  // Chờ trang xác nhận hiện xong: router còn đổi lịch sử thì Firefox / WebKit cắt ngang goto kế tiếp (BUG-19)
+  await expect(page.getByTestId('order-view-link')).toBeVisible();
   return code;
 }
 
@@ -506,7 +508,7 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
   // Lát don-cua-toi (plan don-cua-toi §9 TC-17): khách mới, size theo làn còn đúng 1 đôi.
   test(
     'TC-17 đặt → xem đơn → huỷ → kho trả lại',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'don-cua-toi TC-17' } },
     async (
       {
         page,
@@ -586,7 +588,13 @@ test.describe('Luồng xuyên suốt @stock @flow', () => {
   // duyệt → giao → đã giao, khách F5 thấy "Delivered". Giao diện quản trị chỉ desktop → bỏ mobile-chrome.
   test(
     'TC-18 đặt → quản trị duyệt → giao → khách thấy Delivered, dashboard tăng doanh thu',
-    { tag: '@regression' },
+    {
+      tag: '@regression',
+      annotation: [
+        { type: 'tc', description: 'quan-ly-don-hang TC-18' },
+        { type: 'tc', description: 'dashboard-giay TC-17' },
+      ],
+    },
     async (
       {
         page,

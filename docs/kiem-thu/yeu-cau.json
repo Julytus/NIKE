@@ -1,0 +1,117 @@
+{
+  "requirements": [
+    {
+      "id": "R-01",
+      "text": "Lọc kết hợp (Nam + 1–2 triệu + size 42) ra đúng số lượng, khớp facets và khớp API; F5 / Back giữ bộ lọc",
+      "tests": [
+        "danh-sach-giay TC-05",
+        "danh-sach-giay TC-09",
+        "danh-sach-giay TC-16",
+        "danh-sach-giay TC-17",
+        "kiem-thu-hoi-quy TC-08",
+        "kiem-thu-hoi-quy TC-09"
+      ]
+    },
+    {
+      "id": "R-02",
+      "text": "Sắp xếp theo giá đúng thứ tự (tính theo giá đang bán, kể cả giá giảm)",
+      "tests": ["danh-sach-giay TC-03", "danh-sach-giay TC-18", "kiem-thu-hoi-quy TC-02"]
+    },
+    {
+      "id": "R-03",
+      "text": "Size hết hàng không bấm được; hai khách cùng đặt size chỉ còn 1 đôi → một người nhận lỗi tồn kho, kho không âm",
+      "tests": ["chi-tiet-giay TC-15", "dat-hang TC-06", "dat-hang TC-07", "dat-hang TC-U4"]
+    },
+    {
+      "id": "R-04",
+      "text": "Số lượng giỏ: 0 và 11 bị chặn, 1 và 10 được; thêm trùng size thì cộng dồn; giỏ còn nguyên sau F5, đóng / mở tab và sau khi đăng nhập",
+      "tests": [
+        "gio-hang TC-04",
+        "gio-hang TC-05",
+        "gio-hang TC-10",
+        "gio-hang TC-12",
+        "gio-hang TC-16",
+        "gio-hang TC-20",
+        "gio-hang TC-21"
+      ]
+    },
+    {
+      "id": "R-05",
+      "text": "Sửa tay localStorage (giá giả, sizeId không tồn tại, số lượng 999) → server bỏ qua giá client, báo lỗi đúng, không tạo đơn sai",
+      "tests": [
+        "gio-hang TC-06",
+        "gio-hang TC-09",
+        "gio-hang TC-19",
+        "dat-hang TC-03",
+        "dat-hang TC-04",
+        "dat-hang TC-05"
+      ]
+    },
+    {
+      "id": "R-06",
+      "text": "Phí giao hàng: tạm tính 4.999.999 ₫ → 30.000 ₫, 5.000.000 ₫ → 0 ₫",
+      "tests": [
+        "gio-hang TC-03",
+        "gio-hang TC-15",
+        "gio-hang TC-U3",
+        "dat-hang TC-02",
+        "dat-hang TC-15"
+      ]
+    },
+    {
+      "id": "R-07",
+      "text": "Giá trong đơn là giá lúc đặt, không đổi khi quản trị sửa giá sau đó",
+      "tests": ["quan-ly-giay TC-15", "dat-hang TC-01", "dat-hang TC-03"]
+    },
+    {
+      "id": "R-08",
+      "text": "Webhook payOS sai chữ ký bị từ chối; gọi lặp không xử lý hai lần; đơn payOS quá 15 phút tự huỷ và hoàn kho",
+      "tests": [
+        "thanh-toan-payos TC-04",
+        "thanh-toan-payos TC-05",
+        "thanh-toan-payos TC-10",
+        "thanh-toan-payos TC-18",
+        "thanh-toan-payos TC-20",
+        "thanh-toan-payos TC-23",
+        "thanh-toan-payos TC-24"
+      ]
+    },
+    {
+      "id": "R-09",
+      "text": "Khách không xem được đơn của khách khác (403); tài khoản không quyền (noaccess) không vào được /admin/products",
+      "tests": [
+        "dat-hang TC-10",
+        "dat-hang TC-22",
+        "don-cua-toi TC-04",
+        "quan-ly-giay TC-04",
+        "quan-ly-giay TC-17"
+      ]
+    },
+    {
+      "id": "R-10",
+      "text": "Sản phẩm HIDDEN không hiện ở danh sách, mở link chi tiết → trang Product Not Found",
+      "tests": [
+        "danh-sach-giay TC-01",
+        "chi-tiet-giay TC-03",
+        "chi-tiet-giay TC-22",
+        "quan-ly-giay TC-09",
+        "quan-ly-giay TC-19"
+      ]
+    },
+    {
+      "id": "R-11",
+      "text": "Phân quyền quản trị: chức vụ, quyền truy cập và quản lý người dùng (tạo nhân viên, đổi chức vụ, khoá tài khoản có hiệu lực ngay)",
+      "tests": [
+        "khung-automation TC-11",
+        "khung-automation TC-18",
+        "quan-ly-nguoi-dung TC-06",
+        "quan-ly-nguoi-dung TC-08",
+        "quan-ly-nguoi-dung TC-09",
+        "quan-ly-nguoi-dung TC-10",
+        "quan-ly-nguoi-dung TC-16",
+        "quan-ly-nguoi-dung TC-20",
+        "quan-ly-nguoi-dung TC-22"
+      ]
+    }
+  ]
+}

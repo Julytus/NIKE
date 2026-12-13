@@ -30,24 +30,25 @@ Backend chưa chạy thì `global-setup.js` dừng ngay với thông báo
 
 ## 2. Chạy test
 
-| Lệnh                                                            | Việc                                                                            |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `pnpm test`                                                     | Toàn bộ: project `api` + 4 project giao diện, hai pha (thường rồi `@stock`)     |
-| `pnpm test:smoke`                                               | Chỉ test gắn tag `@smoke` (luồng chính), mọi project, hai pha                   |
-| `pnpm test:regression`                                          | Chỉ test gắn tag `@regression`, hai pha                                         |
-| `pnpm test:api`                                                 | Chỉ nhóm API (không bật frontend), hai pha                                      |
-| `pnpm test:stock`                                               | Chỉ pha `@stock` (test tạo đơn / đổi tồn kho)                                   |
-| `pnpm test:flows`                                               | Chỉ luồng xuyên suốt `@flow` (`tests/e2e-flows/`, mục 7)                        |
-| `pnpm test:mock`                                                | Chỉ test network mocking `@mock` (mục 8)                                        |
-| `pnpm check:tags`                                               | Kiểm tag + ID của mọi test, in bảng thống kê (mục 9) — không chạy test          |
-| `pnpm visual:server [start / stop / status]`                    | Playwright server trong Docker cho test so ảnh (`tests/visual/README.md`)       |
-| `pnpm test:visual` / `test:visual:update`                       | So ảnh `@visual` (`chromium` + `mobile-chrome`) / sinh lại ảnh chuẩn            |
-| `pnpm test:a11y`                                                | Quét WCAG 2.1 AA `@a11y` (`chromium` + `mobile-chrome`, `tests/a11y/README.md`) |
-| `pnpm test:headed`                                              | Chromium có giao diện, 1 worker                                                 |
-| `pnpm test:ui`                                                  | Chế độ UI của Playwright (chọn test, xem từng bước)                             |
-| `pnpm exec playwright test tests/admin/role.spec.js -g "TC-14"` | Chạy một test theo ID                                                           |
-| `pnpm lint`                                                     | ESLint (`eslint-plugin-playwright`) cho code test                               |
-| `pnpm report:all` / `report:summary` / `allure:generate`        | Gộp báo cáo, bảng số liệu, Allure có lịch sử (mục 3)                            |
+| Lệnh                                                            | Việc                                                                                          |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm test`                                                     | Toàn bộ: project `api` + 4 project giao diện, hai pha (thường rồi `@stock`)                   |
+| `pnpm test:smoke`                                               | Chỉ test gắn tag `@smoke` (luồng chính), mọi project, hai pha                                 |
+| `pnpm test:regression`                                          | Chỉ test gắn tag `@regression`, hai pha                                                       |
+| `pnpm test:api`                                                 | Chỉ nhóm API (không bật frontend), hai pha                                                    |
+| `pnpm test:stock`                                               | Chỉ pha `@stock` (test tạo đơn / đổi tồn kho)                                                 |
+| `pnpm test:flows`                                               | Chỉ luồng xuyên suốt `@flow` (`tests/e2e-flows/`, mục 7)                                      |
+| `pnpm test:mock`                                                | Chỉ test network mocking `@mock` (mục 8)                                                      |
+| `pnpm check:tags`                                               | Kiểm tag + ID của mọi test, in bảng thống kê (mục 9) — không chạy test                        |
+| `pnpm docs:test-cases [--check] [--results <json>] [--out-dir]` | Sinh `docs/kiem-thu/test-cases.xlsx` (5 sheet) + `ma-tran-truy-vet.md` từ plan + spec + JUnit |
+| `pnpm visual:server [start / stop / status]`                    | Playwright server trong Docker cho test so ảnh (`tests/visual/README.md`)                     |
+| `pnpm test:visual` / `test:visual:update`                       | So ảnh `@visual` (`chromium` + `mobile-chrome`) / sinh lại ảnh chuẩn                          |
+| `pnpm test:a11y`                                                | Quét WCAG 2.1 AA `@a11y` (`chromium` + `mobile-chrome`, `tests/a11y/README.md`)               |
+| `pnpm test:headed`                                              | Chromium có giao diện, 1 worker                                                               |
+| `pnpm test:ui`                                                  | Chế độ UI của Playwright (chọn test, xem từng bước)                                           |
+| `pnpm exec playwright test tests/admin/role.spec.js -g "TC-14"` | Chạy một test theo ID                                                                         |
+| `pnpm lint`                                                     | ESLint (`eslint-plugin-playwright`) cho code test                                             |
+| `pnpm report:all` / `report:summary` / `allure:generate`        | Gộp báo cáo, bảng số liệu, Allure có lịch sử (mục 3)                                          |
 
 Mỗi lần `pnpm test*` (qua `run-phases.mjs`) **xoá `allure-results/`, `blob-report/` và `a11y-results/` của lần trước** để báo cáo chỉ
 chứa lần chạy này; muốn cộng dồn nhiều lần chạy thì đặt `E2E_KEEP_RESULTS=1`. Gọi thẳng `pnpm exec playwright test`
@@ -173,7 +174,8 @@ automation/
 ├─ scripts/                  run-phases.mjs (hai pha, dọn kết quả cũ), check-tags.mjs (quy tắc tag, mục 9),
 │                            merge-reports.mjs (report:all), summarize.mjs (report:summary),
 │                            allure-generate.mjs (allure:generate), report-shots.mjs (report:shots),
-│                            visual-server.mjs (visual:server, test:visual), a11y-report.mjs (report:a11y)
+│                            visual-server.mjs (visual:server, test:visual), a11y-report.mjs (report:a11y),
+│                            test-catalog.mjs (docs:test-cases), lib/{list-tests,catalog}.mjs
 └─ tests/
    ├─ auth.setup.js          project `setup`: đăng nhập UI admin / noaccess → .auth/<vai-trò>.json
    ├─ api/                   *.api.spec.js — project `api`

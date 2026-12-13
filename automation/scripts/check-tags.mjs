@@ -16,13 +16,11 @@
  *
  * Dùng: node scripts/check-tags.mjs [--quiet]   (--quiet: không in bảng thống kê)
  */
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 
-const require = createRequire(import.meta.url);
-const cli = require.resolve('@playwright/test/cli');
+import { listPhase } from './lib/list-tests.mjs';
+
 const quiet = process.argv.includes('--quiet');
 
 const ID_RE = /^(TC-\d{2}[a-z]?)(?:\s|$)/;
@@ -34,51 +32,8 @@ const DIR_TAGS = ['visual', 'a11y'];
 const STAT_TAGS = ['smoke', 'regression', 'stock', 'reset', 'flow', 'mock', ...DIR_TAGS];
 
 /**
- * @typedef {{ title: string, file: string, line: number, tags: string[], project: string, phase: string }} Entry
+ * @typedef {import('./lib/list-tests.mjs').TestEntry} Entry
  */
-
-/** Danh sách test của một pha. @param {'main' | 'stock' | 'reset'} phase @returns {{ entries: Entry[], rootDir: string }} */
-function listPhase(phase) {
-  const res = spawnSync(process.execPath, [cli, 'test', '--list', '--reporter=json'], {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    env: {
-      ...process.env,
-      E2E_STOCK: phase === 'stock' ? '1' : '',
-      E2E_RESET: phase === 'reset' ? '1' : '',
-      E2E_SKIP_WEBSERVER: '1',
-    },
-  });
-  if (res.status !== 0 && !res.stdout) {
-    console.error(res.stderr);
-    process.exit(2);
-  }
-  const report = JSON.parse(res.stdout);
-  if (report.errors?.length) {
-    for (const e of report.errors) console.error(e.message ?? e);
-    process.exit(2);
-  }
-  /** @type {Entry[]} */
-  const entries = [];
-  /** @param {any} suite */
-  const walk = (suite) => {
-    for (const spec of suite.specs ?? []) {
-      for (const t of spec.tests) {
-        entries.push({
-          title: spec.title,
-          file: spec.file,
-          line: spec.line,
-          tags: spec.tags,
-          project: t.projectName,
-          phase,
-        });
-      }
-    }
-    for (const child of suite.suites ?? []) walk(child);
-  };
-  report.suites.forEach(walk);
-  return { entries, rootDir: report.config.rootDir };
-}
 
 const main = listPhase('main');
 const stock = listPhase('stock');

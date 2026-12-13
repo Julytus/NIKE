@@ -4,7 +4,7 @@ import { uniqueName } from '../../utils/unique.js';
 test.describe('API Chức vụ', () => {
   test(
     'TC-11 phân quyền chức vụ: không quyền 403, id không tồn tại 404',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-11' } },
     async ({ apiAs }) => {
       const noaccess = await apiAs('noaccess');
       await noaccess.client.expectError(
@@ -20,7 +20,7 @@ test.describe('API Chức vụ', () => {
 
   test(
     'TC-11b vòng đời chức vụ qua API: tạo, xem, sửa, xoá',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-11' } },
     async ({ apiAs }) => {
       const admin = await apiAs('admin');
       const name = uniqueName('api');
