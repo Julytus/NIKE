@@ -7,6 +7,7 @@ import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
 import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.repo.AbsMysqlRepository;
+import vn.aeoc.base.util.SearchConditions;
 import vn.aeoc.entity.data.mysql.auth.Role;
 import vn.aeoc.entity.data.mysql.auth.RoleOption;
 import vn.entity.backend.tables.records.RoleRecord;
@@ -28,11 +29,7 @@ public class RoleRepository extends AbsMysqlRepository<RoleRecord, Role, Integer
     }
 
     private Condition getWhereCondition(String keyword) {
-        Condition condition = DSL.noCondition();
-        if (keyword != null && !keyword.isBlank()) {
-            condition = condition.and(ROLE.NAME.likeIgnoreCase("%" + keyword.trim() + "%"));
-        }
-        return condition;
+        return SearchConditions.containsAny(keyword, ROLE.NAME);
     }
 
     public List<Role> list(String keyword, Pageable pageable) {

@@ -11,6 +11,7 @@ import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
 import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.repo.AbsMysqlRepository;
+import vn.aeoc.base.util.SearchConditions;
 import vn.aeoc.entity.data.mysql.dashboard.DashboardSummary;
 import vn.aeoc.entity.data.mysql.shoporder.ShopOrder;
 import vn.entity.backend.tables.records.ShopOrderRecord;
@@ -59,15 +60,12 @@ public class ShopOrderRepository extends AbsMysqlRepository<ShopOrderRecord, Sho
     public Condition adminCondition(String keyword, String status) {
         Condition condition = DSL.noCondition();
         if (keyword != null && !keyword.isBlank()) {
-            String like = "%" + keyword.trim() + "%";
             condition = condition.and(
-                    SHOP_ORDER.CODE.likeIgnoreCase(like)
-                            .or(SHOP_ORDER.RECEIVER_NAME.likeIgnoreCase(like))
-                            .or(SHOP_ORDER.PHONE.likeIgnoreCase(like))
+                    SearchConditions.containsAny(keyword, SHOP_ORDER.CODE, SHOP_ORDER.RECEIVER_NAME, SHOP_ORDER.PHONE)
                             .or(DSL.exists(DSL.selectOne()
                                     .from(USER_APP)
                                     .where(USER_APP.ID.eq(SHOP_ORDER.USER_ID)
-                                            .and(USER_APP.EMAIL.likeIgnoreCase(like))))));
+                                            .and(SearchConditions.containsAny(keyword, USER_APP.EMAIL))))));
         }
         if (status != null && !status.isBlank()) {
             condition = condition.and(SHOP_ORDER.STATUS.eq(status.trim()));

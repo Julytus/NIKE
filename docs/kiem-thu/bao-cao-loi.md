@@ -15,7 +15,7 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 | [BUG-01](#bug-01-đăng-ký-đồng-thời-trả-400-invalid-data-do-deadlock-ở-refresh_token) | Đăng ký đồng thời trả 400 "Invalid data" do deadlock ở `refresh_token` | BE | Cao | `yeu-thich` (chạy 4 worker) | Đã sửa |
 | [BUG-02](#bug-02-mất-mạng-lúc-place-order-nút-kẹt-có-mạng-lại-thì-đơn-tự-gửi) | Mất mạng lúc "Place Order": nút kẹt, có mạng lại thì đơn tự gửi | FE | Cao | `kiem-thu-hoi-quy` TC-04 | Đã sửa |
 | [BUG-03](#bug-03-hết-phiên-ở-checkout-401-mãi-không-về-signin) | Hết phiên ở `/checkout`: 401 mãi, không về `/signin` | FE | Trung bình | `kiem-thu-hoi-quy` TC-05b | Đã sửa |
-| [BUG-04](#bug-04-globalexceptionhandler-che-lỗi-cơ-sở-dữ-liệu-thành-400-invalid-data-không-ghi-log) | `GlobalExceptionHandler` che lỗi CSDL thành 400 "Invalid data", không ghi log | BE | Trung bình | `kiem-thu-hoi-quy` | Mở |
+| [BUG-04](#bug-04-globalexceptionhandler-che-lỗi-cơ-sở-dữ-liệu-thành-400-invalid-data-không-ghi-log) | `GlobalExceptionHandler` che lỗi CSDL thành 400 "Invalid data", không ghi log | BE | Trung bình | `kiem-thu-hoi-quy` | Đã sửa |
 | [BUG-05](#bug-05-đăng-ký-trùng-email-đồng-thời-có-thể-deadlock-ở-user_app) | Đăng ký trùng email đồng thời có thể deadlock ở `user_app` | BE | Thấp | `sua-deadlock-dang-ky` TC-03 | Mở |
 | [BUG-06](#bug-06-test-chập-chờn-yeu-thich-tc-01-khi-chạy-cùng-test-reset-dữ-liệu) | Test chập chờn `yeu-thich` TC-01 khi chạy cùng test reset dữ liệu | Test | Trung bình | `sua-deadlock-dang-ky` TC-08 | Đã sửa |
 | [BUG-07](#bug-07-test-chập-chờn-sua-deadlock-dang-ky-tc-04-khi-tải-nặng) | Test chập chờn `sua-deadlock-dang-ky` TC-04 khi tải nặng | Test | Thấp | `sua-deadlock-dang-ky` | Mở |
@@ -28,7 +28,7 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 | [BUG-14](#bug-14-badge-awaiting-payment-tương-phản-291-không-đạt-aa) | Badge "Awaiting Payment" tương phản 2,9:1, không đạt AA | A11y | Trung bình | `thanh-toan-payos` TC-34 | Đã sửa |
 | [BUG-15](#bug-15-vite-dev-server-trả-module-chậm-khi-tải-nặng-làm-test-quá-thời-gian) | Vite dev server trả module chậm khi tải nặng, làm test quá thời gian | Môi trường | Thấp | `kiem-thu-hoi-quy`, `kiem-thu-giao-dien`, `thanh-toan-payos` | Không sửa |
 | [BUG-16](#bug-16-back--forward-không-giữ-vị-trí-cuộn-trang-danh-sách) | Back / Forward không giữ vị trí cuộn trang danh sách | FE | Trung bình | `chi-tiet-giay` TC-24 | Đã sửa |
-| [BUG-17](#bug-17-tìm-người-dùng-không-escape--và-_-trong-like) | Tìm người dùng không escape `%` và `_` trong `LIKE` | BE | Thấp | `quan-ly-nguoi-dung` (review code) | Mở |
+| [BUG-17](#bug-17-tìm-người-dùng-không-escape--và-_-trong-like) | Tìm người dùng không escape `%` và `_` trong `LIKE` | BE | Thấp | `quan-ly-nguoi-dung` (review code) | Đã sửa |
 | [BUG-18](#bug-18-ảnh-chuẩn-visual-cũ-sau-khi-giao-diện-đổi-có-chủ-đích) | Ảnh chuẩn visual cũ sau khi giao diện đổi có chủ đích | Test | Thấp | `dashboard-giay`, `tai-lieu-kiem-thu` (`pnpm test:visual`) | Đã sửa |
 | [BUG-19](#bug-19-firefox--webkit-huỷ-goto-khi-router-của-ứng-dụng-còn-điều-hướng-dở) | Firefox / WebKit huỷ `goto` khi router của ứng dụng còn điều hướng dở | Test | Trung bình | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Mở |
 | [BUG-20](#bug-20-quét-a11y-gặp-toast-đang-hiện-dần-báo-sai-color-contrast) | Quét a11y gặp toast đang hiện dần, báo sai `color-contrast` | Test | Thấp | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Mở |
@@ -37,12 +37,12 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 
 | Thành phần | Nghiêm trọng | Cao | Trung bình | Thấp | Tổng | Đã sửa | Mở | Không sửa |
 |---|---|---|---|---|---|---|---|---|
-| BE | 0 | 1 | 1 | 3 | 5 | 2 | 3 | 0 |
+| BE | 0 | 1 | 1 | 3 | 5 | 4 | 1 | 0 |
 | FE | 0 | 1 | 2 | 0 | 3 | 3 | 0 | 0 |
 | A11y | 0 | 2 | 2 | 1 | 5 | 5 | 0 | 0 |
 | Test | 0 | 0 | 2 | 3 | 5 | 2 | 3 | 0 |
 | Môi trường | 0 | 1 | 0 | 1 | 2 | 1 | 0 | 1 |
-| **Tổng** | **0** | **5** | **7** | **8** | **20** | **13** | **6** | **1** |
+| **Tổng** | **0** | **5** | **7** | **8** | **20** | **15** | **4** | **1** |
 
 Không có lỗi mức "Nghiêm trọng": không lỗi nào làm sai tiền, âm kho hay lộ dữ liệu của khách khác (các yêu cầu R-03, R-05, R-07, R-08, R-09 của ma trận đều Pass). Lỗi do **bộ test** tìm ra trong SUT (BE / FE / A11y / Môi trường): 15 / 20; 5 lỗi còn lại là lỗi của chính bộ test (test chập chờn, ảnh chuẩn cũ).
 
@@ -124,9 +124,9 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 | Kết quả thực tế | 400 `{"message":"Invalid data"}`; log backend không có dòng nào |
 | Bằng chứng | [docs/chuc-nang/kiem-thu-hoi-quy.md](../chuc-nang/kiem-thu-hoi-quy.md) §6 lỗi #3; [sua-deadlock-dang-ky.md](../chuc-nang/sua-deadlock-dang-ky.md) §8 |
 | Nguyên nhân | Handler bắt chung `DataAccessException`, trả 400 cố định, không gọi logger |
-| Cách sửa | Chưa sửa (ngoài phạm vi các lát). Đề xuất: ghi log `error` kèm stack trace; deadlock / lock timeout trả 503 hoặc 409; vi phạm ràng buộc duy nhất mới trả 400 |
-| TC hồi quy | Chưa có (cần TC mới khi sửa: giả `DataAccessException` ở unit test của handler) |
-| Trạng thái | Mở — issue [#23](https://github.com/Julytus/NIKE/issues/23) |
+| Cách sửa | Lát `sua-loi-csdl-tim-kiem`: phân loại theo SQLState / mã MySQL — deadlock, lock timeout, lỗi kết nối → 503 `SERVICE_BUSY`; ràng buộc / dữ liệu sai → 400 như cũ; còn lại → 500 không lộ SQL; mọi trường hợp có log (xem [sua-loi-csdl-tim-kiem.md](../chuc-nang/sua-loi-csdl-tim-kiem.md)) |
+| TC hồi quy | `sua-loi-csdl-tim-kiem/TC-01` → `TC-05`, `TC-12`, `TC-13` |
+| Trạng thái | Đã sửa — issue [#23](https://github.com/Julytus/NIKE/issues/23) |
 
 ### BUG-05 Đăng ký trùng email đồng thời có thể deadlock ở `user_app`
 
@@ -371,9 +371,9 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 | Kết quả thực tế | Trả mọi người dùng |
 | Bằng chứng | [docs/chuc-nang/quan-ly-nguoi-dung.md](../chuc-nang/quan-ly-nguoi-dung.md) §8; so với `ProductRepository` dùng `containsIgnoreCase` (jOOQ tự escape) |
 | Nguyên nhân | Tự ghép chuỗi `LIKE` thay vì dùng `containsIgnoreCase` |
-| Cách sửa | Chưa sửa. Đề xuất: đổi sang `containsIgnoreCase(keyword.trim())` như `ProductRepository`, thêm TC API với từ khoá `%` |
-| TC hồi quy | Chưa có (thêm khi sửa) |
-| Trạng thái | Mở — issue [#24](https://github.com/Julytus/NIKE/issues/24) |
+| Cách sửa | Lát `sua-loi-csdl-tim-kiem`: `SearchConditions.containsAny` (dùng `containsIgnoreCase`) thay cho ghép `%` ở cả 5 repository (user, role, module, resource, shop-order) |
+| TC hồi quy | `sua-loi-csdl-tim-kiem/TC-06` → `TC-10`, `TC-14` |
+| Trạng thái | Đã sửa — issue [#24](https://github.com/Julytus/NIKE/issues/24) |
 
 ### BUG-18 Ảnh chuẩn visual cũ sau khi giao diện đổi có chủ đích
 

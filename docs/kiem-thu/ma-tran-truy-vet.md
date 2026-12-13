@@ -44,7 +44,8 @@
 | 4.3 | CI và báo cáo kiểm thử — GitHub Actions smoke mỗi push + regression đêm theo ma trận trình duyệt, báo cáo gộp, Allure có lịch sử, bảng số liệu tự động | 15 | 0 | 0 | 0 | 0 |
 | 4.4 | Tài liệu kiểm thử — test plan (IEEE 829), bộ test case test-cases.xlsx sinh tự động, ma trận truy vết, báo cáo lỗi, báo cáo kết quả | 14 | 8 | 8 | 0 | 0 |
 | — | Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký | 8 | 7 | 7 | 0 | 1 |
-| **Tổng** | | **512** | **465** | **463** | **2** | **6** |
+| — | Sửa lỗi CSDL bị che thành 400 không log (#23, BUG-04) và tìm kiếm không escape % _ (#24, BUG-17) | 15 | 14 | 3 | 0 | 0 |
+| **Tổng** | | **527** | **479** | **466** | **2** | **6** |
 
 ## 3. Chi tiết từng chức năng
 
@@ -669,3 +670,23 @@
 | TC-06 | unit | `RefreshTokenService.issueForNewUser` không dọn | backend/authenticate/src/test/java/vn/aeoc/authenticate/service/auth/RefreshTokenServiceTest.java:25 (RefreshTokenServiceTest) | Pass |
 | TC-07 | unit | `UserService.register` dùng `issueForNewUser` | backend/authenticate/src/test/java/vn/aeoc/authenticate/service/auth/UserServiceRegisterTest.java:24 (UserServiceRegisterTest) | Pass |
 | TC-08 | api | Hồi quy: bỏ retry mà lát cũ vẫn xanh |  | Chưa chạy |
+
+### — sua-loi-csdl-tim-kiem — Sửa lỗi CSDL bị che thành 400 không log (#23, BUG-04) và tìm kiếm không escape % _ (#24, BUG-17)
+
+| TC | Loại | Mô tả | Spec / lớp test | Kết quả |
+|---|---|---|---|---|
+| TC-01 | api | Deadlock trả 503, không còn 400 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:55 | Chưa chạy |
+| TC-02 | api | Lock wait timeout trả 503 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:66 | Chưa chạy |
+| TC-03 | api | Vi phạm ràng buộc giữ nguyên 400 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:81 | Chưa chạy |
+| TC-04 | api | Lỗi CSDL khác trả 500, không lộ SQL | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:95 | Chưa chạy |
+| TC-05 | api | Đầu vào sai và phân quyền của `db-error` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:106 | Chưa chạy |
+| TC-06 | api | Tìm người dùng: `%` `_` theo nghĩa đen | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:174 | Chưa chạy |
+| TC-07 | api | Tìm chức vụ: `%` `_` theo nghĩa đen | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:207 | Chưa chạy |
+| TC-08 | api | Tìm module / resource với `_` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:224 | Chưa chạy |
+| TC-09 | api | Tìm đơn quản trị với `_` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:264 | Chưa chạy |
+| TC-10 | api | Hồi quy: từ khoá thường vẫn tìm đúng | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:248 | Chưa chạy |
+| TC-11 | api | Đăng ký trùng email đồng thời không còn 400 "Invalid data" (#13) | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:131 | Chưa chạy |
+| TC-12 | unit | Phân loại `DataAccessException` | backend/base/src/test/java/vn/aeoc/base/exception/GlobalExceptionHandlerTest.java:22 (GlobalExceptionHandlerTest) | Pass |
+| TC-13 | unit | Ghi log đúng mức | backend/base/src/test/java/vn/aeoc/base/exception/GlobalExceptionHandlerTest.java:22 (GlobalExceptionHandlerTest) | Pass |
+| TC-14 | unit | `SearchConditions.containsAny` escape ký tự đại diện | backend/base/src/test/java/vn/aeoc/base/util/SearchConditionsTest.java:13 (SearchConditionsTest) | Pass |
+| TC-15 | chạy | Hồi quy |  | Chưa chạy |

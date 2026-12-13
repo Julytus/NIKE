@@ -2,11 +2,11 @@ package vn.aeoc.authenticate.repository.auth;
 
 import org.jooq.Condition;
 import org.jooq.DSLContext;
-import org.jooq.impl.DSL;
 import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
 import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.repo.AbsMysqlRepository;
+import vn.aeoc.base.util.SearchConditions;
 import vn.aeoc.entity.data.mysql.auth.Module;
 import vn.entity.backend.tables.records.ModuleRecord;
 
@@ -26,12 +26,7 @@ public class ModuleRepository extends AbsMysqlRepository<ModuleRecord, Module, I
     }
 
     private Condition getWhereCondition(String keyword) {
-        Condition condition = DSL.noCondition();
-        if (keyword != null && !keyword.isBlank()) {
-            String like = "%" + keyword.trim() + "%";
-            condition = condition.and(MODULE.NAME.likeIgnoreCase(like).or(MODULE.CODE.likeIgnoreCase(like)));
-        }
-        return condition;
+        return SearchConditions.containsAny(keyword, MODULE.NAME, MODULE.CODE);
     }
 
     public List<Module> list(String keyword, Pageable pageable) {
