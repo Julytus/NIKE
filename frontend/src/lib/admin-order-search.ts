@@ -12,7 +12,7 @@ export const orderListSearchSchema = z.object({
     .optional()
     .catch(undefined),
   status: z
-    .enum(["PLACED", "CONFIRMED", "SHIPPING", "DELIVERED", "CANCELLED"])
+    .enum(["PENDING_PAYMENT", "PLACED", "CONFIRMED", "SHIPPING", "DELIVERED", "CANCELLED"])
     .optional()
     .catch(undefined),
   page: z.coerce.number().int().min(2).optional().catch(undefined)

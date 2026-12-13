@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/test-support/run-payment-expiry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["runPaymentExpiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/test-support/reset": {
         parameters: {
             query?: never;
@@ -62,6 +78,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["reset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/test-support/payment-gateway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["paymentGateway"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/test-support/payment-expire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["paymentExpire"];
         delete?: never;
         options?: never;
         head?: never;
@@ -110,6 +158,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["changeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shop-order/public/payos-webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shop-order/payment-check/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["paymentCheck"];
         delete?: never;
         options?: never;
         head?: never;
@@ -286,6 +366,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["update_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment/public/sandbox/{orderCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_5"];
+        put?: never;
+        post: operations["act"];
         delete?: never;
         options?: never;
         head?: never;
@@ -827,7 +923,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -953,6 +1049,21 @@ export interface components {
             result?: components["schemas"]["ProductSize"];
             errors?: Record<string, never>;
         };
+        ApiResponsePaymentExpiryResult: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["PaymentExpiryResult"];
+            errors?: Record<string, never>;
+        };
+        PaymentExpiryResult: {
+            /** Format: int32 */
+            checked?: number;
+            /** Format: int32 */
+            paid?: number;
+            /** Format: int32 */
+            cancelled?: number;
+        };
         ApiResponseSeedSummary: {
             /** Format: int32 */
             code?: number;
@@ -1001,6 +1112,19 @@ export interface components {
             sample?: components["schemas"]["Sample"];
             resetAt?: string;
         };
+        PaymentGatewayState: {
+            gateway?: string;
+            previous?: string;
+            sandboxDown?: boolean;
+            sandboxWebhook?: boolean;
+        };
+        ApiResponsePaymentGatewayState: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["PaymentGatewayState"];
+            errors?: Record<string, never>;
+        };
         ShopOrder: {
             /** Format: int32 */
             id?: number;
@@ -1034,6 +1158,14 @@ export interface components {
             /** Format: date-time */
             deliveredTime?: string;
             cancelledBy?: string;
+            /** Format: int64 */
+            payosOrderCode?: number;
+            paymentUrl?: string;
+            /** Format: date-time */
+            paymentExpiresAt?: string;
+            /** Format: date-time */
+            paidTime?: string;
+            paymentRef?: string;
             customerName?: string;
             customerEmail?: string;
             items?: components["schemas"]["ShopOrderItem"][];
@@ -1065,6 +1197,19 @@ export interface components {
             message?: string;
             result?: components["schemas"]["ShopOrder"];
             errors?: Record<string, never>;
+        };
+        JsonNode: Record<string, never>;
+        ApiResponsePaymentWebhookResult: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["PaymentWebhookResult"];
+            errors?: Record<string, never>;
+        };
+        PaymentWebhookResult: {
+            /** Format: int64 */
+            orderCode?: number;
+            outcome?: string;
         };
         Role: {
             /** Format: int32 */
@@ -1175,6 +1320,19 @@ export interface components {
             /** Format: int32 */
             roleId?: number;
             actions?: string;
+        };
+        Request: {
+            action?: string;
+        };
+        ApiResponseRedirect: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["Redirect"];
+            errors?: Record<string, never>;
+        };
+        Redirect: {
+            redirectUrl?: string;
         };
         Module: {
             /** Format: int32 */
@@ -1425,6 +1583,25 @@ export interface components {
             code?: string;
             actions?: string;
         };
+        ApiResponseSandboxLinkView: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["SandboxLinkView"];
+            errors?: Record<string, never>;
+        };
+        SandboxLinkView: {
+            /** Format: int64 */
+            orderCode?: number;
+            /** Format: int64 */
+            amount?: number;
+            description?: string;
+            status?: string;
+            /** Format: date-time */
+            expiredAt?: string;
+            returnUrl?: string;
+            cancelUrl?: string;
+        };
         ApiResponsePageModule: {
             /** Format: int32 */
             code?: number;
@@ -1584,6 +1761,26 @@ export interface operations {
             };
         };
     };
+    runPaymentExpiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePaymentExpiryResult"];
+                };
+            };
+        };
+    };
     reset: {
         parameters: {
             query?: never;
@@ -1600,6 +1797,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseSeedSummary"];
+                };
+            };
+        };
+    };
+    paymentGateway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PaymentGatewayState"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePaymentGatewayState"];
+                };
+            };
+        };
+    };
+    paymentExpire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ShopOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseShopOrder"];
                 };
             };
         };
@@ -1666,6 +1911,52 @@ export interface operations {
                 "application/json": components["schemas"]["ShopOrder"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseShopOrder"];
+                };
+            };
+        };
+    };
+    webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JsonNode"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePaymentWebhookResult"];
+                };
+            };
+        };
+    };
+    paymentCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -1937,6 +2228,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseInteger"];
+                };
+            };
+        };
+    };
+    get_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderCode: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSandboxLinkView"];
+                };
+            };
+        };
+    };
+    act: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderCode: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Request"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRedirect"];
                 };
             };
         };
@@ -2723,7 +3062,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query: {
                 id: number;

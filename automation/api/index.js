@@ -6,6 +6,7 @@ import { DashboardApi } from './DashboardApi.js';
 import { FavoriteApi } from './FavoriteApi.js';
 import { OrderAdminApi } from './OrderAdminApi.js';
 import { OrderApi } from './OrderApi.js';
+import { PaymentApi } from './PaymentApi.js';
 import { PermissionApi } from './PermissionApi.js';
 import { ProductAdminApi } from './ProductAdminApi.js';
 import { ProductApi } from './ProductApi.js';
@@ -32,6 +33,7 @@ export function createApi(request, token = null) {
     favorite: new FavoriteApi(client),
     order: new OrderApi(client),
     orderAdmin: new OrderAdminApi(client),
+    payment: new PaymentApi(client),
     permission: new PermissionApi(client),
     dashboard: new DashboardApi(client),
     testSupport: new TestSupportApi(client),
@@ -54,6 +56,7 @@ export {
   FavoriteApi,
   OrderAdminApi,
   OrderApi,
+  PaymentApi,
   PermissionApi,
   ProductAdminApi,
   ProductApi,

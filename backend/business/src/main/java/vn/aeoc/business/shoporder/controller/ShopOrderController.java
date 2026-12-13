@@ -35,7 +35,7 @@ public class ShopOrderController extends BaseController {
         this.shopOrderService = shopOrderService;
     }
 
-    /** Đặt hàng COD (plan §5.1). */
+    /** Đặt hàng COD / PAYOS (plan dat-hang §5.1, thanh-toan-payos §5.1). */
     @PostMapping(URI + "create")
     public ResponseEntity<ApiResponse<ShopOrder>> create(@RequestBody ShopOrder request, Principal principal) {
         return Mapper.map(shopOrderService.create(SecurityUtils.userId(principal), request), ApiResponse::okEntity);
@@ -53,7 +53,16 @@ public class ShopOrderController extends BaseController {
         return Mapper.map(shopOrderService.myList(SecurityUtils.userId(principal), pageable), ApiResponse::okEntity);
     }
 
-    /** Khách huỷ đơn PLACED của mình, hoàn kho (plan don-cua-toi §5.3). */
+    /**
+     * Hỏi cổng trạng thái thanh toán của đơn PAYOS chờ trả của mình (plan thanh-toan-payos §5.2); chạy được ở local không
+     * cần webhook.
+     */
+    @PostMapping(URI + "payment-check/{id}")
+    public ResponseEntity<ApiResponse<ShopOrder>> paymentCheck(@PathVariable Integer id, Principal principal) {
+        return Mapper.map(shopOrderService.paymentCheck(SecurityUtils.userId(principal), id), ApiResponse::okEntity);
+    }
+
+    /** Khách huỷ đơn PLACED / PENDING_PAYMENT của mình, hoàn kho (plan don-cua-toi §5.3, thanh-toan-payos §5.5). */
     @PostMapping(URI + "cancel/{id}")
     public ResponseEntity<ApiResponse<ShopOrder>> cancel(@PathVariable Integer id, Principal principal) {
         return Mapper.map(shopOrderService.cancel(SecurityUtils.userId(principal), id), ApiResponse::okEntity);

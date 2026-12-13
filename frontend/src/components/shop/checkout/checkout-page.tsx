@@ -17,6 +17,7 @@ import {
   createShopOrderQueryOptions
 } from "@/lib/tanstack/options/shop-order";
 import type { CartItem } from "@/lib/types/cart";
+import type { PaymentMethod as PaymentMethodValue } from "@/lib/types/shop-order";
 import { getServerErrorMessage } from "@/lib/types/common";
 import { toFieldErrors } from "@/lib/utils/form-errors";
 import { CheckoutEmpty } from "./checkout-empty";
@@ -35,6 +36,8 @@ type FieldErrors = Partial<Record<DeliveryField, string>>;
  * Trang `/checkout` (plan dat-hang §6.2 → §6.7). Giỏ đọc từ `useCart`, giá / tồn kho từ `POST /cart/public/check`
  * và được đối soát vào giỏ y như `/cart` (bỏ size không tồn tại, giảm dòng vượt tồn kho). "Place Order" gửi các dòng
  * `AVAILABLE` của lần `check` mới nhất; thành công → bỏ đúng các dòng đó khỏi giỏ, sang `/checkout/result/$code`.
+ * Chọn "Bank Transfer (payOS)" (plan thanh-toan-payos §6.1): nút "Continue to Payment", thành công thì giữ giỏ và chuyển
+ * hẳn sang `paymentUrl` (trang payOS / sandbox); giỏ chỉ được dọn khi trang kết quả thấy đơn đã trả.
  */
 export function CheckoutPage() {
   const cartItems = useCart((s) => s.items);
@@ -67,6 +70,8 @@ export function CheckoutPage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const inputRefs = useRef<Partial<Record<DeliveryField, HTMLInputElement | null>>>({});
 
+  // Khối "Payment" (plan thanh-toan-payos §6.1): mặc định COD
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodValue>("COD");
   const [submitError, setSubmitError] = useState<string>();
   // Khoá đồng bộ chống bấm hai lần trước khi React kịp render trạng thái "đang gửi" (§6.7, TC-21)
   const submitting = useRef(false);
@@ -120,12 +125,18 @@ export function CheckoutPage() {
     }
     setErrors({});
 
-    const body = toCreateRequest(parsed.data, data.items);
+    const body = toCreateRequest(parsed.data, data.items, paymentMethod);
     submitting.current = true;
     mutation.mutate(body, {
       onSuccess: (order) => {
         queryClient.setQueryData(createShopOrderQueryOptions(order.code).queryKey, order);
         setPlacedItems(items);
+        // payOS (plan thanh-toan-payos §3 bước 3): giữ giỏ tới khi trang kết quả thấy đã trả, chuyển hẳn sang trang
+        // thanh toán; nút vẫn khoá ("Redirecting…") cho tới khi trình duyệt rời trang
+        if (order.paymentMethod === "PAYOS" && order.paymentUrl) {
+          window.location.assign(order.paymentUrl);
+          return;
+        }
         removeMany(body.items.map((i) => i.sizeId));
         // replace: Back không quay lại form đã đặt
         void navigate({ to: "/checkout/result/$code", params: { code: order.code }, replace: true });
@@ -161,7 +172,7 @@ export function CheckoutPage() {
             onChange={handleChange}
             onSubmit={handleSubmit}
           />
-          <PaymentMethod />
+          <PaymentMethod value={paymentMethod} onChange={setPaymentMethod} disabled={placing} />
         </div>
         <div className="lg:sticky lg:top-(--sh-header-offset)">
           <CheckoutSummary
@@ -173,6 +184,7 @@ export function CheckoutPage() {
             formId={FORM_ID}
             canPlace={canPlace}
             placing={placing}
+            paymentMethod={paymentMethod}
             busy={isFetching}
             onRetry={() => void refetch()}
           />

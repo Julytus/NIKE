@@ -1,18 +1,22 @@
 import { Separator } from "@/components/ui/separator";
+import { formatOrderDate } from "@/lib/shop/order-status";
 import type { PaymentMethod, ShopOrderDTO } from "@/lib/types/shop-order";
 import { formatVnd } from "@/lib/utils/money";
 
-/** Tên hiển thị của phương thức thanh toán (§6.4). */
-export const PAYMENT_LABELS: Record<PaymentMethod, string> = { COD: "Cash on Delivery" };
+/** Tên hiển thị của phương thức thanh toán (plan dat-hang §6.4, thanh-toan-payos §6.3). */
+export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  COD: "Cash on Delivery",
+  PAYOS: "Bank Transfer (payOS)"
+};
 
 /**
- * Tổng của một đơn (plan dat-hang §6.8 mục 6): Subtotal · Delivery ("Free" khi phí 0) · Total · Payment Method.
- * Lát `don-cua-toi` dùng lại.
+ * Tổng của một đơn (plan dat-hang §6.8 mục 6): Subtotal · Delivery ("Free" khi phí 0) · Total · Payment Method
+ * (đơn payOS đã trả thêm dòng xám "Paid on …", plan thanh-toan-payos §6.3). Lát `don-cua-toi` dùng lại.
  */
 export function OrderTotals({
   order
 }: {
-  order: Pick<ShopOrderDTO, "subtotal" | "shippingFee" | "total" | "paymentMethod">;
+  order: Pick<ShopOrderDTO, "subtotal" | "shippingFee" | "total" | "paymentMethod" | "paidTime">;
 }) {
   return (
     <div className="flex flex-col gap-3 text-base">
@@ -29,6 +33,11 @@ export function OrderTotals({
         testId="order-payment"
         value={PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}
       />
+      {order.paidTime && (
+        <p data-testid="order-paid-date" className="text-right text-sm text-(--sh-muted)">
+          Paid on {formatOrderDate(order.paidTime)}
+        </p>
+      )}
     </div>
   );
 }

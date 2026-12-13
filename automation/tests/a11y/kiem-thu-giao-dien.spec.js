@@ -3,6 +3,7 @@ import { accounts, storageStateOf } from '../../data/accounts.js';
 import { DASHBOARD_7, DASHBOARD_EMPTY, STAT, okBody } from '../../data/dashboard.js';
 import { ADMIN_ORDER_SIZES } from '../../data/order-admin.js';
 import { MY_ORDER_SIZES, orderBody } from '../../data/orders.js';
+import { PAYMENT_PAYOS, PAYOS_SIZES } from '../../data/payos.js';
 import { publishedProducts, stockOf } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
 import { SizeGuideDialog } from '../../pages/components/SizeGuideDialog.js';
@@ -15,7 +16,7 @@ import { uniqueEmail } from '../../utils/unique.js';
 import { settle } from '../../utils/visual.js';
 
 /**
- * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich, TC-18 của lát don-cua-toi; TC-18 của lát dashboard-giay là TC-42): quét axe WCAG 2.1 AA
+ * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich, TC-18 của lát don-cua-toi; TC-18 của lát dashboard-giay là TC-42; TC-34 của lát thanh-toan-payos): quét axe WCAG 2.1 AA
  * ở `chromium` + `mobile-chrome` trên các trang / trạng thái tương tác. Mỗi test quét nhiều trạng thái bằng
  * `expect.soft` (vi phạm ở trạng thái đầu không chặn việc quét các trạng thái sau). Chạy: `pnpm test:a11y`,
  * bảng vi phạm: `pnpm report:a11y`. Danh sách chấp nhận: `data/a11y-known.json`.
@@ -287,6 +288,53 @@ test.describe('A11y trang xác nhận đơn @a11y @stock', () => {
       await expect(result.code).toHaveText(code);
       await settle(page);
       await scanA11y(page, testInfo, 'order-result');
+    }
+  );
+});
+
+test.describe('A11y thanh toán payOS @a11y @stock', () => {
+  // Lát thanh-toan-payos (plan thanh-toan-payos §9 TC-34): `/checkout` đã chọn payOS, trang sandbox, trang kết quả
+  // chờ trả và đã huỷ. Một đơn payOS của khach1 (size Ja 4 theo làn), cuối test huỷ ở sandbox nên kho được trả lại.
+  test.use({ storageState: storageStateOf('khach1') });
+
+  test(
+    'TC-34 checkout payOS, sandbox, kết quả chờ trả / đã huỷ',
+    { tag: '@regression' },
+    async (
+      { api, apiAs, checkoutPage: checkout, orderResultPage: result, paymentSandboxPage: sandbox, page },
+      testInfo
+    ) => {
+      const sizeId = PAYOS_SIZES.uiLanes[laneOf(testInfo)];
+      const admin = await apiAs('admin');
+      await admin.testSupport.setStockOk(sizeId, 50);
+
+      await setCart(page, [{ sizeId, quantity: 1 }]);
+      await checkout.goto('/checkout');
+      await expect(checkout.items).toHaveCount(1);
+      await checkout.payos.check();
+      await expect(checkout.payos).toBeChecked();
+      await settle(page);
+      await scanA11y(page, testInfo, 'checkout-payos');
+
+      const khach1 = await apiAs('khach1');
+      const order = await khach1.client.expectOk(
+        await khach1.order.create(orderBody([{ sizeId, quantity: 1 }], { paymentMethod: PAYMENT_PAYOS }))
+      );
+      await result.goto(order.code);
+      await expect(result.result).toHaveAttribute('data-state', 'pending');
+      await settle(page);
+      await scanA11y(page, testInfo, 'order-result-pending');
+
+      await sandbox.goto(order.payosOrderCode);
+      await expect(sandbox.payButton).toBeVisible();
+      await settle(page);
+      await scanA11y(page, testInfo, 'payment-sandbox');
+
+      await api.payment.sandboxActOk(order.payosOrderCode, 'CANCEL');
+      await result.goto(order.code);
+      await expect(result.result).toHaveAttribute('data-state', 'cancelled');
+      await settle(page);
+      await scanA11y(page, testInfo, 'order-result-cancelled');
     }
   );
 });

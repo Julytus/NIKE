@@ -109,3 +109,6 @@ payos:
   client-id: ${PAYOS_CLIENT_ID:}
   api-key: ${PAYOS_API_KEY:}
   checksum-key: ${PAYOS_CHECKSUM_KEY:}
+  # Cổng khi khởi động: PAYOS (payOS thật) hoặc SANDBOX (trang giả lập cho test) — plan thanh-toan-payos §3
+  gateway: ${PAYOS_GATEWAY:PAYOS}
+  sandbox-checksum-key: ${PAYOS_SANDBOX_CHECKSUM_KEY:nike-sandbox-checksum-key}

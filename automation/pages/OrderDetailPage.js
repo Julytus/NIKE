@@ -21,6 +21,9 @@ export class OrderDetailPage extends OrderResultPage {
     this.cancelledNote = page.getByTestId('order-cancelled-note');
     this.cancelButton = page.getByTestId('order-cancel');
     this.cancelLocked = page.getByTestId('order-cancel-locked');
+    // Lát thanh-toan-payos §6.3: đơn chờ trả / đã trả qua payOS
+    this.awaitingNote = page.getByTestId('order-awaiting-note');
+    this.paidDate = page.getByTestId('order-paid-date');
 
     this.cancelDialog = page.getByRole('alertdialog', { name: 'Cancel this order?' });
     this.cancelDialogText = this.cancelDialog.getByText(

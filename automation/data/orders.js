@@ -102,6 +102,12 @@ export function expectedOrder(items, delivery = DELIVERY) {
     total: check.total,
     paymentMethod: PAYMENT_COD,
     status: STATUS_PLACED,
+    // 5 field thanh toán payOS (plan thanh-toan-payos §5.1, §5.5): đơn COD luôn null
+    payosOrderCode: null,
+    paymentUrl: null,
+    paymentExpiresAt: null,
+    paidTime: null,
+    paymentRef: null,
     items: check.items.map((l) => ({
       sizeId: l.sizeId,
       productId: l.productId,

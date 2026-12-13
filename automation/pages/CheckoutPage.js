@@ -47,6 +47,9 @@ export class CheckoutPage extends BasePage {
     this.paymentSection = page.getByTestId('checkout-payment');
     this.payment = this.main.getByRole('radiogroup', { name: 'Payment Method', exact: true });
     this.cod = this.payment.getByRole('radio', { name: 'Cash on Delivery', exact: true });
+    // Lát thanh-toan-payos §6.1: lựa chọn thứ hai "Bank Transfer (payOS)"
+    this.payos = this.payment.getByRole('radio', { name: 'Bank Transfer (payOS)', exact: true });
+    this.payosOption = page.getByTestId('checkout-payment-payos');
 
     // Order Summary (§6.5)
     this.summary = page.getByTestId('checkout-summary');
@@ -59,6 +62,8 @@ export class CheckoutPage extends BasePage {
     this.adjustedNotice = page.getByTestId('checkout-adjusted-notice');
     this.error = page.getByTestId('checkout-error');
     this.placeOrder = page.getByTestId('checkout-place-order');
+    /** Nút gửi ở Summary: "Place Order" (COD) / "Continue to Payment" (payOS) — cùng testid. */
+    this.submitButton = this.placeOrder;
     this.editBag = this.main.getByRole('link', { name: 'Edit Bag', exact: true });
 
     // Trạng thái trang (§6.6)
@@ -68,6 +73,11 @@ export class CheckoutPage extends BasePage {
     this.skeleton = page.getByTestId('checkout-skeleton');
     this.loadError = this.main.getByText("Couldn't load your bag.", { exact: true });
     this.tryAgain = this.main.getByRole('button', { name: 'Try Again', exact: true });
+  }
+
+  /** Lựa chọn thanh toán theo tên ("Cash on Delivery" / "Bank Transfer (payOS)"). @param {string} name */
+  paymentOption(name) {
+    return this.payment.getByRole('radio', { name, exact: true });
   }
 
   /** Dòng thứ `i` (0-based). @param {number} i */

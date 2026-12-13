@@ -70,6 +70,7 @@ export function CancelOrderAlertDialog({
  * - Có UPDATE: nút chính theo bước tiếp theo (`admin-order-next`) + "Cancel Order" (`admin-order-cancel`)
  *   khi PLACED / CONFIRMED; đang gửi thì nút vừa bấm đổi "Updating…" và khoá mọi nút thao tác.
  * - DELIVERED / CANCELLED (có UPDATE): không nút, không dòng chỉ xem.
+ * - PENDING_PAYMENT (đơn payOS chưa trả): dòng xám `admin-order-awaiting` thay mọi nút (plan thanh-toan-payos §6.5).
  */
 export function OrderDetailActions({
   order,
@@ -81,6 +82,15 @@ export function OrderDetailActions({
   const [cancelOpen, setCancelOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<"next" | "cancel" | null>(null);
   const changeStatus = useMutation(changeAdminOrderStatusMutationOptions);
+
+  // Đơn payOS chưa trả: cửa hàng không có bước nào (plan thanh-toan-payos §5.5, §6.5), job tự huỷ khi quá hạn
+  if (order.status === "PENDING_PAYMENT") {
+    return (
+      <p data-testid="admin-order-awaiting" className="text-muted-foreground text-sm">
+        Waiting for the customer to pay online.
+      </p>
+    );
+  }
 
   if (!canUpdate) {
     return (

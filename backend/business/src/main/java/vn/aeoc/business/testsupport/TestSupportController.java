@@ -10,6 +10,9 @@ import vn.aeoc.authenticate.controller.BaseController;
 import vn.aeoc.authenticate.service.auth.UserService;
 import vn.aeoc.authenticate.util.Mapper;
 import vn.aeoc.base.config.model.ApiResponse;
+import vn.aeoc.business.payment.PaymentExpiryResult;
+import vn.aeoc.business.payment.PaymentGatewayState;
+import vn.aeoc.business.payment.PaymentGateways;
 import vn.aeoc.business.product.seed.ShoeSeedService;
 import vn.aeoc.business.product.service.ProductStockService;
 import vn.aeoc.business.shoporder.service.ShopOrderService;
@@ -30,13 +33,16 @@ public class TestSupportController extends BaseController {
     private final ShoeSeedService shoeSeedService;
     private final ProductStockService productStockService;
     private final ShopOrderService shopOrderService;
+    private final PaymentGateways paymentGateways;
 
     public TestSupportController(ShoeSeedService shoeSeedService, ProductStockService productStockService,
-                                 ShopOrderService shopOrderService, UserService userService) {
+                                 ShopOrderService shopOrderService, PaymentGateways paymentGateways,
+                                 UserService userService) {
         super(userService);
         this.shoeSeedService = shoeSeedService;
         this.productStockService = productStockService;
         this.shopOrderService = shopOrderService;
+        this.paymentGateways = paymentGateways;
     }
 
     @GetMapping(URI + "summary")
@@ -48,7 +54,10 @@ public class TestSupportController extends BaseController {
     @PostMapping(URI + "reset")
     public ResponseEntity<ApiResponse<SeedSummary>> reset(Principal principal) {
         checkPermission(principal, URI, "UPDATE");
-        return Mapper.map(shoeSeedService.reset(), ApiResponse::okEntity);
+        SeedSummary summary = shoeSeedService.reset();
+        // Xoá luôn link sandbox trong bộ nhớ; cổng đang chọn giữ nguyên (plan thanh-toan-payos §5.5)
+        paymentGateways.sandbox().clear();
+        return Mapper.map(summary, ApiResponse::okEntity);
     }
 
     /** Đặt tồn kho một size để chuẩn bị dữ liệu test (plan dat-hang §5.4); chỉ đọc {@code id}, {@code stock}. */
@@ -81,5 +90,32 @@ public class TestSupportController extends BaseController {
                         request == null ? null : request.getCreatedTime(),
                         request == null ? null : request.getDeliveredTime()),
                 ApiResponse::okEntity);
+    }
+
+    /**
+     * Đổi cổng thanh toán lúc chạy (plan thanh-toan-payos §5.6): {@code PAYOS} / {@code SANDBOX}, giả lập cổng sập
+     * ({@code sandboxDown}), tắt webhook của sandbox ({@code sandboxWebhook: false}).
+     */
+    @PostMapping(URI + "payment-gateway")
+    public ResponseEntity<ApiResponse<PaymentGatewayState>> paymentGateway(
+            @RequestBody(required = false) PaymentGatewayState request, Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        return Mapper.map(paymentGateways.switchTo(request), ApiResponse::okEntity);
+    }
+
+    /** Lùi hạn thanh toán của một đơn PAYOS về {@code now − 1 phút}; chỉ đọc {@code code}. */
+    @PostMapping(URI + "payment-expire")
+    public ResponseEntity<ApiResponse<ShopOrder>> paymentExpire(@RequestBody(required = false) ShopOrder request,
+                                                                Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        return Mapper.map(shopOrderService.expirePayment(request == null ? null : request.getCode()),
+                ApiResponse::okEntity);
+    }
+
+    /** Chạy job hết hạn thanh toán ngay trên luồng request. */
+    @PostMapping(URI + "run-payment-expiry")
+    public ResponseEntity<ApiResponse<PaymentExpiryResult>> runPaymentExpiry(Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        return Mapper.map(shopOrderService.expireOverdue(), ApiResponse::okEntity);
     }
 }

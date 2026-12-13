@@ -25,13 +25,14 @@ import {
 import { useCanView } from "@/hooks/use-can-view";
 import { getLastOrderListSearch } from "@/lib/admin-order-search";
 import { formatAdminDate } from "@/lib/shop/order-status";
-import type { ShopOrderDTO } from "@/lib/types/shop-order";
+import type { PaymentMethod, ShopOrderDTO } from "@/lib/types/shop-order";
 import { formatVnd } from "@/lib/utils/money";
 
 const RESOURCE_CODE = "SHOP_ORDER";
 
-const PAYMENT_LABELS: Record<string, string> = {
-  COD: "Cash on Delivery"
+const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  COD: "Cash on Delivery",
+  PAYOS: "Bank Transfer (payOS)"
 };
 
 /**
@@ -162,9 +163,22 @@ export function OrderDetail({ order }: { order: ShopOrderDTO }) {
                 <span className="tabular-nums">{formatVnd(order.total)}</span>
               </div>
               <Separator />
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Payment</span>
-                <span>{PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</span>
+              {/* Khối thanh toán (plan thanh-toan-payos §6.5): phương thức, mã đơn payOS, thời điểm trả + mã giao dịch */}
+              <div data-testid="admin-order-payment" className="flex flex-col gap-1">
+                <p>Payment: {PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</p>
+                {order.payosOrderCode !== null && (
+                  <p className="text-muted-foreground tabular-nums">
+                    payOS order code: {order.payosOrderCode}
+                  </p>
+                )}
+                {order.paidTime && (
+                  <p className="text-muted-foreground tabular-nums">
+                    Paid at {formatAdminDate(order.paidTime)}
+                  </p>
+                )}
+                {order.paymentRef && (
+                  <p className="text-muted-foreground break-all">Reference: {order.paymentRef}</p>
+                )}
               </div>
             </CardContent>
           </Card>

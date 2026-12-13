@@ -28,6 +28,7 @@ import { Route as AdminOrdersIndexRouteImport } from './routes/admin/orders.inde
 import { Route as ShopWIndexRouteImport } from './routes/_shop/w.index'
 import { Route as ShopOrdersIndexRouteImport } from './routes/_shop/orders.index'
 import { Route as ShopCheckoutIndexRouteImport } from './routes/_shop/checkout.index'
+import { Route as PaymentSandboxOrderCodeRouteImport } from './routes/payment.sandbox.$orderCode'
 import { Route as AdminProductsNewRouteImport } from './routes/admin/products.new'
 import { Route as AdminProductsIdRouteImport } from './routes/admin/products.$id'
 import { Route as AdminOrdersCodeRouteImport } from './routes/admin/orders.$code'
@@ -130,6 +131,11 @@ const ShopCheckoutIndexRoute = ShopCheckoutIndexRouteImport.update({
   path: '/checkout/',
   getParentRoute: () => ShopRoute,
 } as any)
+const PaymentSandboxOrderCodeRoute = PaymentSandboxOrderCodeRouteImport.update({
+  id: '/payment/sandbox/$orderCode',
+  path: '/payment/sandbox/$orderCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminProductsNewRoute = AdminProductsNewRouteImport.update({
   id: '/products/new',
   path: '/products/new',
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders/$code': typeof AdminOrdersCodeRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
+  '/payment/sandbox/$orderCode': typeof PaymentSandboxOrderCodeRoute
   '/checkout': typeof ShopCheckoutIndexRoute
   '/orders': typeof ShopOrdersIndexRoute
   '/w': typeof ShopWIndexRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/admin/orders/$code': typeof AdminOrdersCodeRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
+  '/payment/sandbox/$orderCode': typeof PaymentSandboxOrderCodeRoute
   '/checkout': typeof ShopCheckoutIndexRoute
   '/orders': typeof ShopOrdersIndexRoute
   '/w': typeof ShopWIndexRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/admin/orders/$code': typeof AdminOrdersCodeRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
+  '/payment/sandbox/$orderCode': typeof PaymentSandboxOrderCodeRoute
   '/_shop/checkout/': typeof ShopCheckoutIndexRoute
   '/_shop/orders/': typeof ShopOrdersIndexRoute
   '/_shop/w/': typeof ShopWIndexRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$code'
     | '/admin/products/$id'
     | '/admin/products/new'
+    | '/payment/sandbox/$orderCode'
     | '/checkout'
     | '/orders'
     | '/w'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$code'
     | '/admin/products/$id'
     | '/admin/products/new'
+    | '/payment/sandbox/$orderCode'
     | '/checkout'
     | '/orders'
     | '/w'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$code'
     | '/admin/products/$id'
     | '/admin/products/new'
+    | '/payment/sandbox/$orderCode'
     | '/_shop/checkout/'
     | '/_shop/orders/'
     | '/_shop/w/'
@@ -344,6 +356,7 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   SigninRoute: typeof SigninRoute
+  PaymentSandboxOrderCodeRoute: typeof PaymentSandboxOrderCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -481,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopCheckoutIndexRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/payment/sandbox/$orderCode': {
+      id: '/payment/sandbox/$orderCode'
+      path: '/payment/sandbox/$orderCode'
+      fullPath: '/payment/sandbox/$orderCode'
+      preLoaderRoute: typeof PaymentSandboxOrderCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/products/new': {
       id: '/admin/products/new'
       path: '/products/new'
@@ -615,6 +635,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   SigninRoute: SigninRoute,
+  PaymentSandboxOrderCodeRoute: PaymentSandboxOrderCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

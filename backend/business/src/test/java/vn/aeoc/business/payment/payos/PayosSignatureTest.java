@@ -59,4 +59,36 @@ class PayosSignatureTest {
         assertTrue(PayosSignature.verify(sample(), signature, KEY));
         assertFalse(PayosSignature.verify(sample(), tampered, KEY));
     }
+
+    /**
+     * TC-20 (plan thanh-toan-payos §9): payload webhook mẫu trong tài liệu payOS + khoá mẫu → chữ ký cố định. Giá trị mong
+     * đợi tính độc lập bằng {@code node:crypto} (cách automation {@code utils/payos.js} ký), nên test này cũng giữ hai
+     * bên ký giống nhau. Sửa một field của {@code data} → {@code verify} false.
+     */
+    @Test
+    void tc20_webhookMauPayos_chuKyCoDinh_suaMotFieldLaSai() throws Exception {
+        String key = "1a54716c8f0efb2744fb28b6e38b25da7f67a925d98bc1c18bd8faaecadd7675";
+        com.fasterxml.jackson.databind.node.ObjectNode data = new com.fasterxml.jackson.databind.ObjectMapper()
+                .createObjectNode();
+        data.put("orderCode", 123);
+        data.put("amount", 3000);
+        data.put("description", "VQRIO123");
+        data.put("accountNumber", "12345678");
+        data.put("reference", "TF230204212323");
+        data.put("transactionDateTime", "2023-02-04 18:25:00");
+        data.put("currency", "VND");
+        data.put("paymentLinkId", "124c33293c43417ab7879e14c8d9eb18");
+        data.put("code", "00");
+        data.put("desc", "Thành công");
+        for (String empty : new String[]{"counterAccountBankId", "counterAccountBankName", "counterAccountName",
+                "counterAccountNumber", "virtualAccountName", "virtualAccountNumber"}) {
+            data.put(empty, "");
+        }
+        String expected = "412e915d2871504ed31be63c8f62a149a4410d34c4c42affc9006ef9917eaa03";
+        assertEquals(expected, PayosSignature.signData(data, key));
+        assertTrue(PayosSignature.verify(data, expected, key));
+
+        data.put("amount", 3001);
+        assertFalse(PayosSignature.verify(data, expected, key));
+    }
 }

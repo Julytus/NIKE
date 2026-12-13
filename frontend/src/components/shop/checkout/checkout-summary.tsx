@@ -4,13 +4,20 @@ import { SectionError } from "@/components/shop/home/section-error";
 import { ShopButton } from "@/components/shop/ui/shop-button";
 import { Separator } from "@/components/ui/separator";
 import type { CartCheckDTO, CartLineDTO } from "@/lib/types/cart";
+import type { PaymentMethod } from "@/lib/types/shop-order";
 import { formatVnd } from "@/lib/utils/money";
 
 const HEADING_ID = "checkout-summary-title";
 
+/** Chữ nút gửi theo phương thức: [bình thường, đang gửi] (plan dat-hang §6.5, thanh-toan-payos §6.1). */
+const SUBMIT_LABELS: Record<PaymentMethod, readonly [string, string]> = {
+  COD: ["Place Order", "Placing Order…"],
+  PAYOS: ["Continue to Payment", "Redirecting…"]
+};
+
 /**
- * Khối "Order Summary" (plan dat-hang §6.5): dòng mua được, tổng, thông báo, lỗi đặt hàng và nút "Place Order"
- * (nút submit của form giao hàng qua thuộc tính `form`). `check = null` = lỗi tải giỏ → `SectionError`, nút khoá.
+ * Khối "Order Summary" (plan dat-hang §6.5): dòng mua được, tổng, thông báo, lỗi đặt hàng và nút gửi — "Place Order"
+ * (COD) / "Continue to Payment" (payOS) — là nút submit của form giao hàng qua thuộc tính `form`. `check = null` = lỗi tải giỏ → `SectionError`, nút khoá.
  */
 export function CheckoutSummary({
   check,
@@ -21,6 +28,7 @@ export function CheckoutSummary({
   formId,
   canPlace,
   placing,
+  paymentMethod = "COD",
   busy,
   onRetry
 }: {
@@ -33,6 +41,8 @@ export function CheckoutSummary({
   formId: string;
   canPlace: boolean;
   placing: boolean;
+  /** Phương thức đang chọn → chữ nút gửi */
+  paymentMethod?: PaymentMethod;
   /** Đang tính lại giỏ → danh sách `aria-busy` */
   busy: boolean;
   onRetry: () => void;
@@ -106,7 +116,7 @@ export function CheckoutSummary({
           aria-busy={placing || undefined}
           className="h-[60px] w-full rounded-[30px] disabled:bg-(--sh-surface) disabled:text-(--sh-disabled) disabled:opacity-100"
         >
-          {placing ? "Placing Order…" : "Place Order"}
+          {SUBMIT_LABELS[paymentMethod][placing ? 1 : 0]}
         </ShopButton>
       </div>
     </section>

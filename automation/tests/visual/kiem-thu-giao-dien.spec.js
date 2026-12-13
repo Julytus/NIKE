@@ -3,7 +3,9 @@ import path from 'node:path';
 
 import { accounts, storageStateOf } from '../../data/accounts.js';
 import { DASHBOARD_7, STAT, okBody } from '../../data/dashboard.js';
+import { ADMIN_ORDER_COUNT, ADMIN_ORDER_ROWS } from '../../data/order-admin.js';
 import { orderBody } from '../../data/orders.js';
+import { VISUAL_PAYOS_ORDER, VISUAL_SANDBOX_LINK } from '../../data/payos.js';
 import { publishedProducts, stockOf } from '../../data/seed-products.js';
 import { expect, test } from '../../fixtures/index.js';
 import { setCart } from '../../utils/cart-storage.js';
@@ -245,6 +247,34 @@ test.describe('Visual trang xác nhận đơn @visual @stock', () => {
   );
 });
 
+test.describe('Visual thanh toán payOS @visual', () => {
+  // Lát thanh-toan-payos (plan thanh-toan-payos §9 TC-35): đơn / link sandbox mock cố định, không tạo đơn thật.
+  test.use({ storageState: storageStateOf('khach1') });
+
+  test(
+    'TC-35 trang kết quả chờ trả + trang sandbox',
+    { tag: '@regression' },
+    async ({ orderResultPage: result, paymentSandboxPage: sandbox, page }) => {
+      const order = VISUAL_PAYOS_ORDER;
+      await page.route(apiPath('/shop-order/get'), (route) => route.fulfill({ json: okBody(order) }));
+      await page.route(apiPath(`/shop-order/payment-check/${order.id}`), (route) =>
+        route.fulfill({ json: okBody(order) })
+      );
+      await page.route(apiPath(`/payment/public/sandbox/${order.payosOrderCode}`), (route) =>
+        route.fulfill({ json: okBody(VISUAL_SANDBOX_LINK) })
+      );
+
+      await result.goto(order.code);
+      await expect(result.result).toHaveAttribute('data-state', 'pending');
+      await shot(page, 'order-result-pending.png');
+
+      await sandbox.goto(order.payosOrderCode);
+      await expect(sandbox.payButton).toBeVisible();
+      await shot(page, 'payment-sandbox.png');
+    }
+  );
+});
+
 test.describe('Visual quản trị @visual', () => {
   test('TC-12 đăng nhập quản trị', { tag: '@regression' }, async ({ loginPage, page }) => {
     await loginPage.goto('/login');
@@ -279,6 +309,40 @@ test.describe('Visual quản trị @visual', () => {
       await settle(page, { scrollTop: false });
       await expect(dialog.root).toHaveScreenshot('admin-role-dialog.png');
     });
+
+    // Lát quan-ly-giay (3.1) chưa thêm ảnh chuẩn, bổ sung sau (plan kiem-thu-giao-dien §12): thân bảng bị che
+    // (`masks`), số "N products" đổi khi test khác thêm sản phẩm song song nên che thêm. Quản trị chỉ desktop.
+    test(
+      'TC-43 danh sách sản phẩm quản trị',
+      { tag: '@regression' },
+      async ({ adminProductListPage: list, page, isMobile }) => {
+        test.skip(isMobile, 'Giao diện quản trị sản phẩm chỉ kiểm trên desktop (plan quan-ly-giay §1)');
+        await list.open();
+        await expect(list.rows.first()).toBeVisible();
+        await settle(page);
+        await expect(page).toHaveScreenshot('admin-products.png', {
+          mask: [...masks(page), list.count],
+        });
+      }
+    );
+
+    // Lát quan-ly-don-hang (3.2): mock `list` + `status-count` để nhãn tab "All (n)" và số dòng cố định.
+    test(
+      'TC-44 danh sách đơn quản trị',
+      { tag: '@regression' },
+      async ({ adminOrderListPage: list, page, isMobile }) => {
+        test.skip(isMobile, 'Giao diện quản trị đơn chỉ kiểm trên desktop (plan quan-ly-don-hang §1)');
+        await page.route(apiPath('/shop-order/status-count'), (route) =>
+          route.fulfill({ json: okBody(ADMIN_ORDER_COUNT) })
+        );
+        await page.route(apiPath('/shop-order/list'), (route) =>
+          route.fulfill({ json: okBody({ total: 3, page: 1, items: ADMIN_ORDER_ROWS }) })
+        );
+        await list.open();
+        await expect(list.rows).toHaveCount(3);
+        await shot(page, 'admin-orders.png');
+      }
+    );
   });
 });
 

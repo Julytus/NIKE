@@ -8,7 +8,10 @@ import vn.aeoc.base.config.extention.paging.Page;
 import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.exception.AppException;
 import vn.aeoc.base.util.QueryExecutor;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.aeoc.business.cart.service.CartService;
+import vn.aeoc.business.payment.PaymentGateways;
 import vn.aeoc.business.product.service.ProductStockService;
 import vn.aeoc.business.shoporder.repository.ShopOrderItemRepository;
 import vn.aeoc.business.shoporder.repository.ShopOrderRepository;
@@ -65,7 +68,8 @@ class ShopOrderServiceTest {
         cartService = mock(CartService.class);
         stockService = mock(ProductStockService.class);
         service = new ShopOrderService(repository, new QueryExecutor(Runnable::run), itemRepository,
-                cartService, stockService, CLOCK);
+                cartService, stockService, mock(PaymentGateways.class),
+                new TransactionTemplate(mock(PlatformTransactionManager.class)), "http://localhost:4500", CLOCK);
     }
 
     private static ShopOrderItem item(Integer sizeId, Integer quantity) {
@@ -141,9 +145,10 @@ class ShopOrderServiceTest {
         emptyAddress.setAddress("");
         assertBadRequest(emptyAddress, "Please enter a delivery address.");
 
-        ShopOrder payos = request(item(1305, 1));
-        payos.setPaymentMethod("PAYOS");
-        assertBadRequest(payos, "This payment method is not available.");
+        // "PAYOS" nay hợp lệ (plan thanh-toan-payos §5.1) → phương thức lạ là "CARD"
+        ShopOrder card = request(item(1305, 1));
+        card.setPaymentMethod("CARD");
+        assertBadRequest(card, "This payment method is not available.");
 
         ShopOrder nameFirst = request(item(1305, 11));
         nameFirst.setReceiverName("");
@@ -362,8 +367,9 @@ class ShopOrderServiceTest {
 
         ShopOrder result = service.cancel(34, 7);
 
-        verify(repository).changeStatusIf(7, Set.of(ShopOrder.STATUS_PLACED), ShopOrder.STATUS_CANCELLED,
-                now, ShopOrder.CANCELLED_BY_CUSTOMER);
+        // CANCELLABLE = {PLACED, PENDING_PAYMENT} (plan thanh-toan-payos §5.5)
+        verify(repository).changeStatusIf(7, Set.of(ShopOrder.STATUS_PLACED, ShopOrder.STATUS_PENDING_PAYMENT),
+                ShopOrder.STATUS_CANCELLED, now, ShopOrder.CANCELLED_BY_CUSTOMER);
         InOrder order = inOrder(stockService);
         order.verify(stockService).increase(206, 1);
         order.verify(stockService).increase(1906, 2);
@@ -545,6 +551,7 @@ class ShopOrderServiceTest {
 
         assertThat(counts.keySet()).containsExactly(
                 "ALL",
+                ShopOrder.STATUS_PENDING_PAYMENT,
                 ShopOrder.STATUS_PLACED,
                 ShopOrder.STATUS_CONFIRMED,
                 ShopOrder.STATUS_SHIPPING,

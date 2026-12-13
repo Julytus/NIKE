@@ -9,22 +9,31 @@ interface TimelineEntry {
   cancelled?: boolean;
 }
 
+const CANCELLED_LABELS = {
+  STORE: "Cancelled by store",
+  CUSTOMER: "Cancelled by customer",
+  SYSTEM: "Cancelled: payment expired"
+} as const;
+
 function buildTimeline(order: ShopOrderDTO): TimelineEntry[] {
+  // Đơn payOS đã trả có thêm mốc "Paid" ngay sau "Order placed" (plan thanh-toan-payos §6.5)
+  const paid: TimelineEntry[] = order.paidTime ? [{ label: "Paid", time: order.paidTime }] : [];
   if (order.status !== "CANCELLED") {
     return [
       { label: "Order placed", time: order.createdTime },
+      ...paid,
       { label: "Confirmed", time: order.confirmedTime },
       { label: "Shipped", time: order.shippedTime },
       { label: "Delivered", time: order.deliveredTime }
     ];
   }
 
-  const entries: TimelineEntry[] = [{ label: "Order placed", time: order.createdTime }];
+  const entries: TimelineEntry[] = [{ label: "Order placed", time: order.createdTime }, ...paid];
   if (order.confirmedTime) entries.push({ label: "Confirmed", time: order.confirmedTime });
   if (order.shippedTime) entries.push({ label: "Shipped", time: order.shippedTime });
   if (order.deliveredTime) entries.push({ label: "Delivered", time: order.deliveredTime });
   entries.push({
-    label: order.cancelledBy === "STORE" ? "Cancelled by store" : "Cancelled by customer",
+    label: CANCELLED_LABELS[order.cancelledBy ?? "CUSTOMER"],
     time: order.cancelledTime ?? order.updatedTime,
     cancelled: true
   });

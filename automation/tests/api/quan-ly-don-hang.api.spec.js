@@ -275,15 +275,31 @@ test.describe('Quản lý đơn hàng — API @stock', () => {
         expect(page).toMatchObject({ total: 0, items: [] });
       });
 
-      await test.step('status-count theo từ khoá: đủ 6 khoá', async () => {
+      await test.step('status-count theo từ khoá: đủ 7 khoá (thanh-toan-payos thêm PENDING_PAYMENT)', async () => {
         expect(
           await admin.client.expectOk(
             await admin.orderAdmin.statusCount({ keyword: customer.email })
           )
-        ).toEqual({ ALL: 5, PLACED: 1, CONFIRMED: 1, SHIPPING: 1, DELIVERED: 1, CANCELLED: 1 });
+        ).toEqual({
+          ALL: 5,
+          PENDING_PAYMENT: 0,
+          PLACED: 1,
+          CONFIRMED: 1,
+          SHIPPING: 1,
+          DELIVERED: 1,
+          CANCELLED: 1,
+        });
         expect(
           await admin.client.expectOk(await admin.orderAdmin.statusCount({ keyword: NO_MATCH }))
-        ).toEqual({ ALL: 0, PLACED: 0, CONFIRMED: 0, SHIPPING: 0, DELIVERED: 0, CANCELLED: 0 });
+        ).toEqual({
+          ALL: 0,
+          PENDING_PAYMENT: 0,
+          PLACED: 0,
+          CONFIRMED: 0,
+          SHIPPING: 0,
+          DELIVERED: 0,
+          CANCELLED: 0,
+        });
       });
     }
   );

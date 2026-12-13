@@ -7,19 +7,14 @@ package vn.entity.backend.tables;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Function;
 
 import org.jooq.Field;
 import org.jooq.ForeignKey;
-import org.jooq.Function20;
 import org.jooq.Identity;
 import org.jooq.Index;
 import org.jooq.Name;
 import org.jooq.Record;
-import org.jooq.Records;
-import org.jooq.Row20;
 import org.jooq.Schema;
-import org.jooq.SelectField;
 import org.jooq.Table;
 import org.jooq.TableField;
 import org.jooq.TableOptions;
@@ -155,6 +150,31 @@ public class ShopOrder extends TableImpl<ShopOrderRecord> {
      */
     public final TableField<ShopOrderRecord, String> CANCELLED_BY = createField(DSL.name("cancelled_by"), SQLDataType.VARCHAR(10), this, "");
 
+    /**
+     * The column <code>shop_order.payos_order_code</code>.
+     */
+    public final TableField<ShopOrderRecord, Long> PAYOS_ORDER_CODE = createField(DSL.name("payos_order_code"), SQLDataType.BIGINT, this, "");
+
+    /**
+     * The column <code>shop_order.payment_url</code>.
+     */
+    public final TableField<ShopOrderRecord, String> PAYMENT_URL = createField(DSL.name("payment_url"), SQLDataType.VARCHAR(500), this, "");
+
+    /**
+     * The column <code>shop_order.payment_expires_at</code>.
+     */
+    public final TableField<ShopOrderRecord, LocalDateTime> PAYMENT_EXPIRES_AT = createField(DSL.name("payment_expires_at"), SQLDataType.LOCALDATETIME(0), this, "");
+
+    /**
+     * The column <code>shop_order.paid_time</code>.
+     */
+    public final TableField<ShopOrderRecord, LocalDateTime> PAID_TIME = createField(DSL.name("paid_time"), SQLDataType.LOCALDATETIME(0), this, "");
+
+    /**
+     * The column <code>shop_order.payment_ref</code>.
+     */
+    public final TableField<ShopOrderRecord, String> PAYMENT_REF = createField(DSL.name("payment_ref"), SQLDataType.VARCHAR(100), this, "");
+
     private ShopOrder(Name alias, Table<ShopOrderRecord> aliased) {
         this(alias, aliased, null);
     }
@@ -195,7 +215,7 @@ public class ShopOrder extends TableImpl<ShopOrderRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.SHOP_ORDER_IDX_SHOP_ORDER_STATUS_TIME, Indexes.SHOP_ORDER_IDX_SHOP_ORDER_USER);
+        return Arrays.asList(Indexes.SHOP_ORDER_IDX_SHOP_ORDER_PAY_EXPIRY, Indexes.SHOP_ORDER_IDX_SHOP_ORDER_STATUS_TIME, Indexes.SHOP_ORDER_IDX_SHOP_ORDER_USER);
     }
 
     @Override
@@ -210,7 +230,7 @@ public class ShopOrder extends TableImpl<ShopOrderRecord> {
 
     @Override
     public List<UniqueKey<ShopOrderRecord>> getUniqueKeys() {
-        return Arrays.asList(Keys.KEY_SHOP_ORDER_UK_SHOP_ORDER_CODE);
+        return Arrays.asList(Keys.KEY_SHOP_ORDER_UK_SHOP_ORDER_CODE, Keys.KEY_SHOP_ORDER_UK_SHOP_ORDER_PAYOS_CODE);
     }
 
     @Override
@@ -267,29 +287,5 @@ public class ShopOrder extends TableImpl<ShopOrderRecord> {
     @Override
     public ShopOrder rename(Table<?> name) {
         return new ShopOrder(name.getQualifiedName(), null);
-    }
-
-    // -------------------------------------------------------------------------
-    // Row20 type methods
-    // -------------------------------------------------------------------------
-
-    @Override
-    public Row20<Integer, String, Integer, String, String, String, String, Integer, Long, Long, Long, String, String, LocalDateTime, LocalDateTime, LocalDateTime, LocalDateTime, LocalDateTime, LocalDateTime, String> fieldsRow() {
-        return (Row20) super.fieldsRow();
-    }
-
-    /**
-     * Convenience mapping calling {@link SelectField#convertFrom(Function)}.
-     */
-    public <U> SelectField<U> mapping(Function20<? super Integer, ? super String, ? super Integer, ? super String, ? super String, ? super String, ? super String, ? super Integer, ? super Long, ? super Long, ? super Long, ? super String, ? super String, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super String, ? extends U> from) {
-        return convertFrom(Records.mapping(from));
-    }
-
-    /**
-     * Convenience mapping calling {@link SelectField#convertFrom(Class,
-     * Function)}.
-     */
-    public <U> SelectField<U> mapping(Class<U> toType, Function20<? super Integer, ? super String, ? super Integer, ? super String, ? super String, ? super String, ? super String, ? super Integer, ? super Long, ? super Long, ? super Long, ? super String, ? super String, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super LocalDateTime, ? super String, ? extends U> from) {
-        return convertFrom(toType, Records.mapping(from));
     }
 }
