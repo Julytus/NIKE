@@ -11,6 +11,9 @@ import vn.aeoc.base.service.BaseService;
 import vn.aeoc.base.util.CommonUtils;
 import vn.aeoc.base.util.QueryExecutor;
 import vn.aeoc.entity.data.mysql.auth.Role;
+import vn.aeoc.entity.data.mysql.auth.RoleOption;
+
+import java.util.List;
 
 /** Chức vụ (role). Quyền của chức vụ sửa ở PermissionService. */
 @Service
@@ -27,6 +30,11 @@ public class RoleService extends BaseService<RoleRepository, Role, Integer> {
 
     public Role get(Integer id) {
         return require(id);
+    }
+
+    /** Mọi chức vụ kèm số tài khoản (trang quản lý người dùng). */
+    public List<RoleOption> listOptions() {
+        return repository.listOptions();
     }
 
     public Role getDefaultCustomerRole() {

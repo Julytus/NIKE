@@ -1,11 +1,14 @@
 package vn.aeoc.authenticate.repository.auth;
 
 import org.apache.commons.lang3.StringUtils;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Table;
+import org.jooq.impl.DSL;
 import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
+import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.repo.AbsMysqlRepository;
 import vn.aeoc.entity.data.mysql.auth.User;
 import vn.entity.backend.tables.records.UserAppRecord;
@@ -102,5 +105,77 @@ public class UserRepository extends AbsMysqlRepository<UserAppRecord, User, Inte
                 .set(USER_APP.HAS_PASSWORD, 1)
                 .where(USER_APP.ID.eq(id))
                 .execute();
+    }
+
+    /* ===== Quản lý người dùng (plan quan-ly-nguoi-dung §5) ===== */
+
+    /**
+     * Điều kiện lọc danh sách (chỉ tham chiếu USER_APP). {@code status}: ACTIVE | LOCKED, giá trị khác → 0 dòng.
+     */
+    private Condition getAdminCondition(String keyword, Integer roleId, String status) {
+        Condition condition = DSL.noCondition();
+        if (StringUtils.isNotBlank(keyword)) {
+            String like = "%" + keyword.trim() + "%";
+            condition = condition.and(USER_APP.NAME.likeIgnoreCase(like)
+                    .or(USER_APP.EMAIL.likeIgnoreCase(like))
+                    .or(USER_APP.PHONE.likeIgnoreCase(like)));
+        }
+        if (roleId != null) {
+            condition = condition.and(USER_APP.ROLE_ID.eq(roleId));
+        }
+        if (StringUtils.isNotBlank(status)) {
+            condition = switch (status.trim()) {
+                case "ACTIVE" -> condition.and(USER_APP.ACTIVE.eq(1));
+                case "LOCKED" -> condition.and(USER_APP.ACTIVE.eq(0));
+                default -> DSL.falseCondition();
+            };
+        }
+        return condition;
+    }
+
+    private static List<Field<?>> adminFields() {
+        return asList(
+                USER_APP.ID,
+                USER_APP.NAME,
+                USER_APP.EMAIL,
+                USER_APP.PHONE,
+                USER_APP.ROLE_ID,
+                USER_APP.ACTIVE,
+                USER_APP.REGIS_DATE,
+                ROLE.NAME.as("role_name"),
+                ROLE.IS_OPERATOR.as("is_operator")
+        );
+    }
+
+    /** Danh sách tài khoản kèm tên / cờ operator của chức vụ, id giảm dần. */
+    public List<User> listAdmin(String keyword, Integer roleId, String status, Pageable pageable) {
+        return getListByCriteriaWithJoin(adminFields(), getJoinTable(),
+                getAdminCondition(keyword, roleId, status), List.of(USER_APP.ID.desc()), pageable);
+    }
+
+    public Long countAdmin(String keyword, Integer roleId, String status) {
+        return getCountWithCriteria(getAdminCondition(keyword, roleId, status));
+    }
+
+    public boolean existsEmail(String email) {
+        return exists(USER_APP.EMAIL.eq(email));
+    }
+
+    /** SĐT đã thuộc tài khoản khác {@code excludeId} (null = mọi tài khoản). */
+    public boolean existsPhone(String phone, Integer excludeId) {
+        Condition condition = USER_APP.PHONE.eq(phone);
+        if (excludeId != null) {
+            condition = condition.and(USER_APP.ID.ne(excludeId));
+        }
+        return exists(condition);
+    }
+
+    /** Chỉ ghi tên, SĐT, chức vụ (email không đổi). */
+    public void updateProfile(User user) {
+        updateByCondition(USER_APP.ID.eq(user.getId()), user, USER_APP.NAME, USER_APP.PHONE, USER_APP.ROLE_ID);
+    }
+
+    public void setActive(Integer id, Integer active) {
+        updateFieldByCondition(USER_APP.ID.eq(id), USER_APP.ACTIVE, active);
     }
 }

@@ -14,7 +14,7 @@ public enum ErrorCode {
     LOCK_ACCOUNT(403, "This account has been locked"),
     INTERNAL_ERROR(500, "Something went wrong. Please try again later"),
 
-    DUPLICATED_USER(400, "This phone number is already registered"),
+    DUPLICATED_USER(400, "This phone number is already registered."),
     DUPLICATED_DATA(400, "Duplicate data"),
     INVALID_AUTHENTICATION_INFO(400, "Incorrect email or password."),
     DUPLICATED_EMAIL(400, "This email already exists"),

@@ -42,7 +42,7 @@ const FILTER_FIELDS: TableSearchFilterField[] = [
 ];
 
 /** Số trang hiện ở thanh phân trang: trang đầu, cuối và 1 trang mỗi bên trang hiện tại; chỗ hở là `null`. */
-function pageWindow(current: number, last: number): (number | null)[] {
+export function pageWindow(current: number, last: number): (number | null)[] {
   const pages = [1, last, current - 1, current, current + 1].filter((p) => p >= 1 && p <= last);
   const sorted = [...new Set(pages)].sort((a, b) => a - b);
   const result: (number | null)[] = [];

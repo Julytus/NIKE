@@ -15,6 +15,7 @@ import { Route as ShopRouteImport } from './routes/_shop'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as ShopIndexRouteImport } from './routes/_shop/index'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminRolesRouteImport } from './routes/admin/roles'
 import { Route as AdminResourcesRouteImport } from './routes/admin/resources'
 import { Route as AdminPermissionsRouteImport } from './routes/admin/permissions'
@@ -65,6 +66,11 @@ const ShopIndexRoute = ShopIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ShopRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminRolesRoute = AdminRolesRouteImport.update({
   id: '/roles',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/admin/permissions': typeof AdminPermissionsRoute
   '/admin/resources': typeof AdminResourcesRoute
   '/admin/roles': typeof AdminRolesRoute
+  '/admin/users': typeof AdminUsersRoute
   '/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/info/$page': typeof ShopInfoPageRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/admin/permissions': typeof AdminPermissionsRoute
   '/admin/resources': typeof AdminResourcesRoute
   '/admin/roles': typeof AdminRolesRoute
+  '/admin/users': typeof AdminUsersRoute
   '/': typeof ShopIndexRoute
   '/admin': typeof AdminIndexRoute
   '/info/$page': typeof ShopInfoPageRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/admin/permissions': typeof AdminPermissionsRoute
   '/admin/resources': typeof AdminResourcesRoute
   '/admin/roles': typeof AdminRolesRoute
+  '/admin/users': typeof AdminUsersRoute
   '/_shop/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_shop/info/$page': typeof ShopInfoPageRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/resources'
     | '/admin/roles'
+    | '/admin/users'
     | '/'
     | '/admin/'
     | '/info/$page'
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/resources'
     | '/admin/roles'
+    | '/admin/users'
     | '/'
     | '/admin'
     | '/info/$page'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/resources'
     | '/admin/roles'
+    | '/admin/users'
     | '/_shop/'
     | '/admin/'
     | '/_shop/info/$page'
@@ -402,6 +414,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof ShopIndexRouteImport
       parentRoute: typeof ShopRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/roles': {
       id: '/admin/roles'
@@ -607,6 +626,7 @@ interface AdminRouteChildren {
   AdminPermissionsRoute: typeof AdminPermissionsRoute
   AdminResourcesRoute: typeof AdminResourcesRoute
   AdminRolesRoute: typeof AdminRolesRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminOrdersCodeRoute: typeof AdminOrdersCodeRoute
   AdminProductsIdRoute: typeof AdminProductsIdRoute
@@ -620,6 +640,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPermissionsRoute: AdminPermissionsRoute,
   AdminResourcesRoute: AdminResourcesRoute,
   AdminRolesRoute: AdminRolesRoute,
+  AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminOrdersCodeRoute: AdminOrdersCodeRoute,
   AdminProductsIdRoute: AdminProductsIdRoute,

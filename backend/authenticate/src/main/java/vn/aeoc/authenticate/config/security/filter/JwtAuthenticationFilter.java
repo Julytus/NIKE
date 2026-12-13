@@ -13,6 +13,10 @@ import vn.aeoc.base.constant.ErrorCode;
 import vn.aeoc.base.exception.AppException;
 import vn.aeoc.base.util.HttpResponseUtils;
 import vn.aeoc.authenticate.service.auth.JWTService;
+import vn.aeoc.authenticate.service.auth.UserService;
+import vn.aeoc.authenticate.util.SecurityUtils;
+import vn.aeoc.base.util.CommonUtils;
+import vn.aeoc.entity.data.mysql.auth.User;
 
 import java.io.IOException;
 import java.security.Principal;
@@ -24,6 +28,7 @@ import java.util.regex.Pattern;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JWTService jwtService;
+    private final UserService userService;
 
     /**
      * Các API không cần xác thực JWT.
@@ -77,7 +82,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 try {
                     if (!jwtService.isTokenExpired(token)) {
                         Principal principal = jwtService.extractPrincipal(token, request);
-                        if (principal != null) {
+                        // Tài khoản bị khoá ở đường công khai: coi như khách vãng lai (bỏ principal), không báo lỗi
+                        if (principal != null && !isLocked(principal)) {
                             request = new PrincipalRequestWrapper(request, principal);
                         }
                     }
@@ -129,6 +135,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
+            // Bị khoá => chặn ngay ở request kế tiếp, không chờ access token hết hạn (plan quan-ly-nguoi-dung §5.5)
+            if (isLocked(principal)) {
+                HttpResponseUtils.writeError(response, request, ErrorCode.LOCK_ACCOUNT);
+                return;
+            }
+
             request = new PrincipalRequestWrapper(request, principal);
             filterChain.doFilter(request, response);
 
@@ -146,6 +158,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     e.getStatusCode(), e.getMessage()
             );
         }
+    }
+
+    /** Tài khoản của token có tồn tại mà {@code active != 1}. Đọc qua cache user (Caffeine), miss mới đọc DB. */
+    private boolean isLocked(Principal principal) {
+        Integer userId = SecurityUtils.userId(principal);
+        if (CommonUtils.NVL(userId) <= 0) return false;
+        User user = userService.getUserById(userId);
+        return CommonUtils.NVL(user.getId()) > 0 && CommonUtils.NVL(user.getActive()) != 1;
     }
 
     private boolean isPublicPath(String path) {

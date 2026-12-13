@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.repo.AbsMysqlRepository;
 import vn.aeoc.entity.data.mysql.auth.Role;
+import vn.aeoc.entity.data.mysql.auth.RoleOption;
 import vn.entity.backend.tables.records.RoleRecord;
 
 import java.util.List;
@@ -66,5 +67,16 @@ public class RoleRepository extends AbsMysqlRepository<RoleRecord, Role, Integer
 
     public Role getDefaultCustomerRole() {
         return getOne(ROLE.IS_DEFAULT.eq(1).and(ROLE.IS_OPERATOR.eq(0)));
+    }
+
+    /** Mọi chức vụ kèm số tài khoản đang giữ, sắp theo tên (plan quan-ly-nguoi-dung §5.2). */
+    public List<RoleOption> listOptions() {
+        return dslContext
+                .select(ROLE.ID, ROLE.NAME, ROLE.IS_OPERATOR, ROLE.IS_DEFAULT,
+                        DSL.count(USER_APP.ID).as("user_count"))
+                .from(ROLE.leftJoin(USER_APP).on(USER_APP.ROLE_ID.eq(ROLE.ID)))
+                .groupBy(ROLE.ID, ROLE.NAME, ROLE.IS_OPERATOR, ROLE.IS_DEFAULT)
+                .orderBy(ROLE.NAME.asc(), ROLE.ID.asc())
+                .fetchInto(RoleOption.class);
     }
 }

@@ -13,6 +13,7 @@ import { ProductApi } from './ProductApi.js';
 import { ResourceApi } from './ResourceApi.js';
 import { RoleApi } from './RoleApi.js';
 import { TestSupportApi } from './TestSupportApi.js';
+import { UserAdminApi } from './UserAdminApi.js';
 
 /**
  * Gom các API client dùng chung một `ApiClient` (cùng token).
@@ -37,6 +38,7 @@ export function createApi(request, token = null) {
     permission: new PermissionApi(client),
     dashboard: new DashboardApi(client),
     testSupport: new TestSupportApi(client),
+    userAdmin: new UserAdminApi(client),
     /** Đổi token cho mọi API trong nhóm. @param {string | null} t */
     useToken(t) {
       client.setToken(t);
@@ -63,4 +65,5 @@ export {
   ResourceApi,
   RoleApi,
   TestSupportApi,
+  UserAdminApi,
 };

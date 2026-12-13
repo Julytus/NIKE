@@ -266,6 +266,7 @@ Mỗi lát đi theo luồng `/plan-feature` → `/cook` → `/doc-chuc-nang`. E2
 | 3.1 | `quan-ly-giay` | CRUD sản phẩm / ảnh / size + tồn kho, xuất bản / ẩn ở `/admin/products` | 1.5 |
 | 3.2 | `quan-ly-don-hang` | resource `SHOP_ORDER`, lọc theo trạng thái, đổi trạng thái (hoàn kho khi huỷ) ở `/admin/orders` | 2.3 |
 | 3.3 | `dashboard-giay` | Doanh thu, số đơn, top sản phẩm, tồn kho thấp ở `/admin` | 2.3 |
+| 3.4 | `quan-ly-nguoi-dung` | resource `USER`: danh sách tài khoản, tạo nhân viên, gán chức vụ, khoá / mở khoá (chặn ngay ở filter) ở `/admin/users` | 3.1 |
 | **4. Hoàn thiện kiểm thử (phần chấm điểm chính) — làm trước các lát 2.1, 2.3a, 2.4, 3.x (D13)** |
 | 4.1 | `kiem-thu-hoi-quy` | Luồng xuyên suốt `e2e-flows/` trên chức năng đã có (tìm → lọc → xem → thêm giỏ → đăng nhập → đặt COD), data-driven bộ lọc, network mocking, rà tag smoke / regression, chạy đủ 4 project trình duyệt | 2.3 (các lát sau nối thêm bước: xem / huỷ đơn, quản trị duyệt đơn) |
 | 4.3 | `ci-bao-cao` | GitHub Actions đầy đủ (smoke mỗi push, regression mỗi đêm), Allure có lịch sử, ảnh / số liệu cho quyển | 4.1 |
