@@ -10,6 +10,7 @@ import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
 import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.repo.AbsMysqlRepository;
+import vn.aeoc.base.util.SearchConditions;
 import vn.aeoc.entity.data.mysql.auth.User;
 import vn.entity.backend.tables.records.UserAppRecord;
 
@@ -113,13 +114,7 @@ public class UserRepository extends AbsMysqlRepository<UserAppRecord, User, Inte
      * Điều kiện lọc danh sách (chỉ tham chiếu USER_APP). {@code status}: ACTIVE | LOCKED, giá trị khác → 0 dòng.
      */
     private Condition getAdminCondition(String keyword, Integer roleId, String status) {
-        Condition condition = DSL.noCondition();
-        if (StringUtils.isNotBlank(keyword)) {
-            String like = "%" + keyword.trim() + "%";
-            condition = condition.and(USER_APP.NAME.likeIgnoreCase(like)
-                    .or(USER_APP.EMAIL.likeIgnoreCase(like))
-                    .or(USER_APP.PHONE.likeIgnoreCase(like)));
-        }
+        Condition condition = SearchConditions.containsAny(keyword, USER_APP.NAME, USER_APP.EMAIL, USER_APP.PHONE);
         if (roleId != null) {
             condition = condition.and(USER_APP.ROLE_ID.eq(roleId));
         }

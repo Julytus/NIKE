@@ -3,6 +3,8 @@ package vn.aeoc.base.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.jooq.exception.DataAccessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -20,12 +22,24 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import vn.aeoc.base.constant.ErrorCode;
 import vn.aeoc.base.exception.ApiErrorResponse.FieldViolation;
 
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     private static final String DEFAULT_VALIDATION_ERROR = "Invalid data";
+
+    /** Phân loại lỗi CSDL theo SQLState / mã lỗi MySQL (plan sua-loi-csdl-tim-kiem §5.1). */
+    enum DbErrorKind {
+        BUSY,
+        INVALID,
+        OTHER
+    }
 
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ApiErrorResponse> handleAppException(AppException ex, HttpServletRequest request) {
@@ -106,7 +120,65 @@ public class GlobalExceptionHandler {
             DataAccessException ex,
             HttpServletRequest request
     ) {
-        return buildResponse(request, ErrorCode.BAD_REQUEST, ErrorCode.BAD_REQUEST.message, DEFAULT_VALIDATION_ERROR);
+        SQLException sqlEx = findSqlException(ex);
+        DbErrorKind kind = classify(ex);
+        String sqlState = sqlEx != null ? sqlEx.getSQLState() : null;
+        Integer vendorCode = sqlEx != null ? sqlEx.getErrorCode() : null;
+        String detail = sqlEx != null ? sqlEx.getMessage() : ex.getMessage();
+        String req = resolveRequest(request);
+
+        return switch (kind) {
+            case BUSY -> {
+                log.error("Database error [{}] sqlState={} vendorCode={}: {}", req, sqlState, vendorCode, detail, ex);
+                yield buildResponse(request, ErrorCode.SERVICE_BUSY, ErrorCode.SERVICE_BUSY.message, null);
+            }
+            case INVALID -> {
+                log.warn("Database error [{}] sqlState={} vendorCode={}: {}", req, sqlState, vendorCode, detail);
+                yield buildResponse(request, ErrorCode.BAD_REQUEST, ErrorCode.BAD_REQUEST.message,
+                        DEFAULT_VALIDATION_ERROR);
+            }
+            case OTHER -> {
+                log.error("Database error [{}] sqlState={} vendorCode={}: {}", req, sqlState, vendorCode, detail, ex);
+                yield buildResponse(request, ErrorCode.INTERNAL_ERROR, ErrorCode.INTERNAL_ERROR.message, null);
+            }
+        };
+    }
+
+    /** Tìm {@link SQLException} đầu tiên trong chuỗi {@code cause} (kể cả chính {@code ex}), tránh vòng lặp. */
+    static SQLException findSqlException(Throwable ex) {
+        Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        Throwable current = ex;
+        while (current != null && visited.add(current)) {
+            if (current instanceof SQLException sqlEx) {
+                return sqlEx;
+            }
+            current = current.getCause();
+        }
+        return null;
+    }
+
+    /**
+     * Phân loại lỗi CSDL theo thứ tự luật §5.1:
+     * 1) deadlock (1213), lock timeout (1205), SQLState 40xxx / 08xxx → {@code BUSY};
+     * 2) SQLState 23xxx (ràng buộc) / 22xxx (dữ liệu sai), hoặc mã lỗi MySQL 1364 / 1366 → {@code INVALID};
+     * 3) còn lại hoặc không có {@link SQLException} → {@code OTHER}.
+     */
+    static DbErrorKind classify(Throwable ex) {
+        SQLException sqlEx = findSqlException(ex);
+        if (sqlEx == null) {
+            return DbErrorKind.OTHER;
+        }
+        int vendorCode = sqlEx.getErrorCode();
+        String sqlState = sqlEx.getSQLState();
+        if (vendorCode == 1213 || vendorCode == 1205
+                || (sqlState != null && (sqlState.startsWith("40") || sqlState.startsWith("08")))) {
+            return DbErrorKind.BUSY;
+        }
+        if (vendorCode == 1364 || vendorCode == 1366
+                || (sqlState != null && (sqlState.startsWith("23") || sqlState.startsWith("22")))) {
+            return DbErrorKind.INVALID;
+        }
+        return DbErrorKind.OTHER;
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
@@ -135,6 +207,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleException(Exception ex, HttpServletRequest request) {
+        log.error("Unhandled error [{}]", resolveRequest(request), ex);
         return buildResponse(request, ErrorCode.INTERNAL_ERROR, ErrorCode.INTERNAL_ERROR.message, ex.getMessage());
     }
 
@@ -167,5 +240,14 @@ public class GlobalExceptionHandler {
 
     private String resolvePath(HttpServletRequest request) {
         return request != null ? request.getRequestURI() : "unknown";
+    }
+
+    private String resolveRequest(HttpServletRequest request) {
+        if (request == null) {
+            return "unknown";
+        }
+        String method = request.getMethod() != null ? request.getMethod() : "?";
+        String uri = request.getRequestURI() != null ? request.getRequestURI() : "unknown";
+        return method + " " + uri;
     }
 }

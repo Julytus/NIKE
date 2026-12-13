@@ -5,14 +5,20 @@ export class ResourceApi {
     this.client = client;
   }
 
-  /** @param {{ page?: number, limit?: number }} [query] */
-  list({ page = 1, limit = 200 } = {}) {
-    return this.client.get('/resource/list', { page, limit });
+  /** @param {{ keyword?: string, page?: number, limit?: number }} [query] */
+  list({ keyword, page = 1, limit = 200 } = {}) {
+    return this.client.get(
+      '/resource/list',
+      keyword === undefined ? { page, limit } : { keyword, page, limit }
+    );
   }
 
-  /** @param {{ page?: number, limit?: number }} [query] */
-  listModules({ page = 1, limit = 200 } = {}) {
-    return this.client.get('/module/list', { page, limit });
+  /** @param {{ keyword?: string, page?: number, limit?: number }} [query] */
+  listModules({ keyword, page = 1, limit = 200 } = {}) {
+    return this.client.get(
+      '/module/list',
+      keyword === undefined ? { page, limit } : { keyword, page, limit }
+    );
   }
 
   /**

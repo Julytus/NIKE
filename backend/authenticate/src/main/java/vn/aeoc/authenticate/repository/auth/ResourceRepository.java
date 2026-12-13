@@ -7,6 +7,7 @@ import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
 import vn.aeoc.base.config.extention.paging.Pageable;
 import vn.aeoc.base.repo.AbsMysqlRepository;
+import vn.aeoc.base.util.SearchConditions;
 import vn.aeoc.entity.data.mysql.auth.Resource;
 import vn.entity.backend.tables.records.ResourceRecord;
 
@@ -27,13 +28,7 @@ public class ResourceRepository extends AbsMysqlRepository<ResourceRecord, Resou
 
     /** unassigned = true: chỉ resource chưa thuộc module nào. */
     private Condition getWhereCondition(String keyword, Integer moduleId, Boolean unassigned) {
-        Condition condition = DSL.noCondition();
-        if (keyword != null && !keyword.isBlank()) {
-            String like = "%" + keyword.trim() + "%";
-            condition = condition.and(RESOURCE.NAME.likeIgnoreCase(like)
-                    .or(RESOURCE.CODE.likeIgnoreCase(like))
-                    .or(RESOURCE.URI.likeIgnoreCase(like)));
-        }
+        Condition condition = SearchConditions.containsAny(keyword, RESOURCE.NAME, RESOURCE.CODE, RESOURCE.URI);
         if (moduleId != null) {
             condition = condition.and(RESOURCE.MODULE_ID.eq(moduleId));
         }

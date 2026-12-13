@@ -4,7 +4,8 @@
  * `POST /test-support/stock` đặt tồn kho một size (plan dat-hang §5.4), `POST /test-support/order-status` đặt thẳng
  * trạng thái đơn (plan don-cua-toi §5.4), `POST /test-support/order-time` đặt thẳng ngày đặt / ngày giao của đơn
  * (plan dashboard-giay §5.2); plan thanh-toan-payos §5.6: `POST /test-support/payment-gateway` (đổi cổng PAYOS / SANDBOX,
- * giả lập cổng sập, tắt webhook sandbox), `payment-expire` (lùi hạn thanh toán), `run-payment-expiry` (chạy job ngay).
+ * giả lập cổng sập, tắt webhook sandbox), `payment-expire` (lùi hạn thanh toán), `run-payment-expiry` (chạy job ngay);
+ * plan sua-loi-csdl-tim-kiem §5.2: `POST /test-support/db-error` (gây lỗi CSDL thật để kiểm `GlobalExceptionHandler`).
  */
 export class TestSupportApi {
   /** @param {import('./ApiClient.js').ApiClient} client */
@@ -107,5 +108,14 @@ export class TestSupportApi {
   /** Như `runPaymentExpiry`, khẳng định thành công, trả `{ checked, paid, cancelled }`. */
   async runPaymentExpiryOk() {
     return this.client.expectOk(await this.runPaymentExpiry());
+  }
+
+  /**
+   * Cho backend chạy một câu SQL gây lỗi CSDL thật (plan sua-loi-csdl-tim-kiem §5.2); không bao giờ trả 200.
+   * `kind === undefined` → gửi `{}` (thiếu `kind`).
+   * @param {'DEADLOCK' | 'LOCK_TIMEOUT' | 'CONSTRAINT' | 'OTHER' | string} [kind]
+   */
+  dbError(kind) {
+    return this.client.post('/test-support/db-error', kind === undefined ? {} : { kind });
   }
 }

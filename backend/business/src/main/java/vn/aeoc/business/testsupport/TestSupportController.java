@@ -34,15 +34,20 @@ public class TestSupportController extends BaseController {
     private final ProductStockService productStockService;
     private final ShopOrderService shopOrderService;
     private final PaymentGateways paymentGateways;
+    private final DbErrorService dbErrorService;
 
     public TestSupportController(ShoeSeedService shoeSeedService, ProductStockService productStockService,
                                  ShopOrderService shopOrderService, PaymentGateways paymentGateways,
-                                 UserService userService) {
+                                 DbErrorService dbErrorService, UserService userService) {
         super(userService);
         this.shoeSeedService = shoeSeedService;
         this.productStockService = productStockService;
         this.shopOrderService = shopOrderService;
         this.paymentGateways = paymentGateways;
+        this.dbErrorService = dbErrorService;
+    }
+
+    public record DbErrorRequest(String kind) {
     }
 
     @GetMapping(URI + "summary")
@@ -117,5 +122,14 @@ public class TestSupportController extends BaseController {
     public ResponseEntity<ApiResponse<PaymentExpiryResult>> runPaymentExpiry(Principal principal) {
         checkPermission(principal, URI, "UPDATE");
         return Mapper.map(shopOrderService.expireOverdue(), ApiResponse::okEntity);
+    }
+
+    /** Gây lỗi CSDL thật qua MySQL (plan sua-loi-csdl-tim-kiem §5.2); không bao giờ trả 200. */
+    @PostMapping(URI + "db-error")
+    public ResponseEntity<ApiResponse<Void>> dbError(@RequestBody(required = false) DbErrorRequest request,
+                                                     Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        dbErrorService.trigger(request == null ? null : request.kind());
+        return Mapper.map((Void) null, ApiResponse::okEntity);
     }
 }

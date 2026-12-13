@@ -13,6 +13,7 @@ public enum ErrorCode {
     FORBIDDEN(403, "Access denied"),
     LOCK_ACCOUNT(403, "This account has been locked"),
     INTERNAL_ERROR(500, "Something went wrong. Please try again later"),
+    SERVICE_BUSY(503, "The system is busy. Please try again in a moment"),
 
     DUPLICATED_USER(400, "This phone number is already registered."),
     DUPLICATED_DATA(400, "Duplicate data"),
