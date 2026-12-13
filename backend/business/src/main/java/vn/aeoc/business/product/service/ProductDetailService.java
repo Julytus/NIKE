@@ -9,9 +9,11 @@ import vn.aeoc.business.product.repository.ProductImageRepository;
 import vn.aeoc.business.product.repository.ProductRepository;
 import vn.aeoc.business.product.repository.ProductSizeRepository;
 import vn.aeoc.entity.data.mysql.product.Product;
+import vn.aeoc.entity.data.mysql.product.ProductSize;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Trang chi tiết giày (plan chi-tiet-giay §5): chi tiết một sản phẩm đang bán (kèm 5 ảnh + lưới size có tồn kho)
@@ -47,6 +49,18 @@ public class ProductDetailService extends BaseService<ProductRepository, Product
     public List<Product> related(String slug) {
         Product product = findPublished(slug);
         return repository.listRelated(product.getId(), product.getCategoryId(), RELATED_LIMIT);
+    }
+
+    /** Mọi sản phẩm đang bán (theo id tăng dần) kèm {@code imageUrl} đầu tiên và danh sách size — cho dữ liệu demo. */
+    public List<Product> listPublishedWithSizes() {
+        List<Product> products = repository.listPublishedOrderedById();
+        if (products.isEmpty()) {
+            return List.of();
+        }
+        Map<Integer, List<ProductSize>> sizesByProduct = sizeRepository.listByProducts(
+                products.stream().map(Product::getId).toList());
+        products.forEach(p -> p.setSizes(sizesByProduct.getOrDefault(p.getId(), List.of())));
+        return products;
     }
 
     /**

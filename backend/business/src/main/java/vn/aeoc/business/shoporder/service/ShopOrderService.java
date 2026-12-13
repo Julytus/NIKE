@@ -592,6 +592,50 @@ public class ShopOrderService extends BaseService<ShopOrderRepository, ShopOrder
         repository.deleteAll();
     }
 
+    /* ---------- Dữ liệu demo (plan du-lieu-demo §3, §5.2, §7) ---------- */
+
+    /** Bảng {@code shop_order} đã có ít nhất một đơn chưa (dùng cho {@code DemoDataRunner}). */
+    public boolean hasAnyOrder() {
+        return repository.existsAny();
+    }
+
+    /**
+     * Nhập sẵn một đơn với trạng thái / mốc có sẵn (dữ liệu demo, plan du-lieu-demo §7): chèn đơn, sinh {@code code}
+     * bằng {@link #codeOf}, gắn {@code paymentRef = "DEMO-" + code} nếu PAYOS, chèn dòng hàng. Không trừ kho,
+     * không gọi cổng thanh toán.
+     */
+    public ShopOrder importOrder(ShopOrder order, List<ShopOrderItem> items) {
+        order.setId(null);
+        order.setCode(null);
+        Integer orderId = insert(order).getId();
+        String code = codeOf(order.getCreatedTime(), orderId);
+        if (ShopOrder.PAYMENT_PAYOS.equals(order.getPaymentMethod())) {
+            String paymentRef = "DEMO-" + code;
+            repository.updateCodeAndPaymentRef(orderId, code, paymentRef);
+            order.setPaymentRef(paymentRef);
+        } else {
+            repository.updateCode(orderId, code);
+        }
+        order.setId(orderId);
+        order.setCode(code);
+        if (items != null && !items.isEmpty()) {
+            for (ShopOrderItem item : items) {
+                item.setId(null);
+                item.setOrderId(orderId);
+            }
+            itemRepository.insertAll(items);
+        }
+        return order;
+    }
+
+    public Map<String, Long> countByStatusForCustomerEmail(String emailKeyword) {
+        return repository.countByStatusForCustomerEmail(emailKeyword);
+    }
+
+    public long deliveredRevenueForCustomerEmail(String emailKeyword) {
+        return repository.sumDeliveredTotalForCustomerEmail(emailKeyword);
+    }
+
     /**
      * {@code orderCode} gửi payOS = epochSecond(created, giờ VN) × 10000 + id % 10000 (plan thanh-toan-payos §4): duy nhất
      * kể cả sau test-support/reset (payOS từ chối orderCode đã dùng), ≈ 1,8·10¹³ &lt; 2⁵³.

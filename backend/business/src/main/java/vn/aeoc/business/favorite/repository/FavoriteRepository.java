@@ -5,12 +5,14 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.TableImpl;
 import org.springframework.stereotype.Repository;
 import vn.aeoc.base.repo.AbsMysqlRepository;
+import vn.aeoc.base.util.SearchConditions;
 import vn.aeoc.entity.data.mysql.favorite.Favorite;
 import vn.entity.backend.tables.records.FavoriteRecord;
 
 import java.time.LocalDateTime;
 
 import static vn.entity.backend.tables.Favorite.FAVORITE;
+import static vn.entity.backend.tables.UserApp.USER_APP;
 
 /** Bảng {@code favorite} (plan yeu-thich §4): unique {@code (user_id, product_id)}, xoá cứng. */
 @Repository
@@ -43,6 +45,14 @@ public class FavoriteRepository extends AbsMysqlRepository<FavoriteRecord, Favor
 
     public void deleteByUserAndProduct(Integer userId, Integer productId) {
         delete(FAVORITE.USER_ID.eq(userId).and(FAVORITE.PRODUCT_ID.eq(productId)));
+    }
+
+    /** Đếm số lượt yêu thích của các tài khoản có email chứa {@code emailKeyword} (cho tóm tắt dữ liệu demo). */
+    public long countByCustomerEmail(String emailKeyword) {
+        return getCountWithCriteria(DSL.exists(DSL.selectOne()
+                .from(USER_APP)
+                .where(USER_APP.ID.eq(FAVORITE.USER_ID)
+                        .and(SearchConditions.containsAny(emailKeyword, USER_APP.EMAIL)))));
     }
 
     /** Xoá toàn bộ — cho {@code test-support/reset} (xoá trước bảng sản phẩm). */

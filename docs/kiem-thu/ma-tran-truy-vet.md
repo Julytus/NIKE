@@ -43,10 +43,11 @@
 | 4.2 | Kiểm thử giao diện — visual regression (toHaveScreenshot) và khả năng truy cập (axe, WCAG 2.1 AA), sửa lỗi a11y, gắn vào CI | 18 | 4 | 4 | 0 | 0 |
 | 4.3 | CI và báo cáo kiểm thử — GitHub Actions smoke mỗi push + regression đêm theo ma trận trình duyệt, báo cáo gộp, Allure có lịch sử, bảng số liệu tự động | 15 | 0 | 0 | 0 | 0 |
 | 4.4 | Tài liệu kiểm thử — test plan (IEEE 829), bộ test case test-cases.xlsx sinh tự động, ma trận truy vết, báo cáo lỗi, báo cáo kết quả | 14 | 8 | 4 | 0 | 0 |
+| — | Dữ liệu demo giống thật (khách hàng, đơn hàng, yêu thích) tự nạp trên mọi máy chạy local | 14 | 11 | 4 | 0 | 0 |
 | — | Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký | 8 | 7 | 7 | 0 | 1 |
 | — | Sửa lỗi CSDL bị che thành 400 không log (#23, BUG-04) và tìm kiếm không escape % _ (#24, BUG-17) | 15 | 14 | 3 | 0 | 0 |
 | — | Sửa deadlock khi đăng ký trùng email đồng thời (#13, BUG-05) — thử lại khi InnoDB chọn làm nạn nhân | 9 | 8 | 4 | 0 | 0 |
-| **Tổng** | | **536** | **487** | **466** | **2** | **6** |
+| **Tổng** | | **550** | **498** | **470** | **2** | **6** |
 
 ## 3. Chi tiết từng chức năng
 
@@ -658,6 +659,25 @@
 | TC-12 | tai-lieu | Báo cáo lỗi đầy đủ |  | Chưa chạy |
 | TC-13 | tai-lieu | Ba nguồn số khớp nhau |  | Chưa chạy |
 | TC-14 | khung | Không làm lệch bộ test |  | Chưa chạy |
+
+### — du-lieu-demo — Dữ liệu demo giống thật (khách hàng, đơn hàng, yêu thích) tự nạp trên mọi máy chạy local
+
+| TC | Loại | Mô tả | Spec / lớp test | Kết quả |
+|---|---|---|---|---|
+| TC-01 | api | Nạp demo trả tóm tắt đúng và tất định | tests/api/du-lieu-demo.api.spec.js:107 | Chưa chạy |
+| TC-02 | api | Khách demo giống thật, không tạo trùng khi nạp lại | tests/api/du-lieu-demo.api.spec.js:128 | Chưa chạy |
+| TC-03 | api | Đơn demo nhất quán tiền và mốc thời gian | tests/api/du-lieu-demo.api.spec.js:153 | Chưa chạy |
+| TC-04 | api | Dashboard có số sau khi nạp | tests/api/du-lieu-demo.api.spec.js:204 | Chưa chạy |
+| TC-05 | api | Khách demo đăng nhập và thấy đơn / yêu thích của mình | tests/api/du-lieu-demo.api.spec.js:222 | Chưa chạy |
+| TC-06 | api | Tồn kho và tài khoản seed không bị đụng | tests/api/du-lieu-demo.api.spec.js:261 | Chưa chạy |
+| TC-07 | api | `reset` vẫn xoá đơn demo, giữ khách; quyền | tests/api/du-lieu-demo.api.spec.js:279 | Chưa chạy |
+| TC-08 | unit | Generator tất định | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
+| TC-09 | unit | Quy tắc đơn | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
+| TC-10 | unit | Quy tắc khách và yêu thích | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
+| TC-11 | unit | Runner | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataRunnerTest.java:18 (DemoDataRunnerTest) | Pass |
+| TC-12 | chạy | Máy mới tự có dữ liệu |  | Chưa chạy |
+| TC-13 | chạy | `pnpm demo:data` + xem giao diện, chụp ảnh tài liệu |  | Chưa chạy |
+| TC-14 | chạy | Hồi quy |  | Chưa chạy |
 
 ### — sua-deadlock-dang-ky — Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký
 

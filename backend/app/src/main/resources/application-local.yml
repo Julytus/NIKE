@@ -33,3 +33,7 @@ springdoc:
     enabled: true
   api-docs:
     enabled: true
+
+app:
+  demo-data:
+    enabled: true

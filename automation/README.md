@@ -101,6 +101,16 @@ Nhiều spec so tồn kho chính xác với `products.json` (`totalStock`, tồn
 E2E_STOCK=1 E2E_SLOWMO=400 pnpm exec playwright test tests/checkout/dat-hang.spec.js --project=chromium --headed --workers=1
 ```
 
+### Dữ liệu demo (lát `du-lieu-demo`)
+
+Backend profile `local` tự nạp dữ liệu demo khi khởi động nếu bảng `shop_order` trống, nên máy mới chỉ cần chạy Docker + backend là có ngay dữ liệu. Dữ liệu gồm 36 khách tên Việt (email `…@example.com`, mật khẩu `Admin@123`, 2 tài khoản bị khoá), 180 đơn trong 120 ngày gần nhất với đủ trạng thái (COD / payOS) và khoảng 120 lượt yêu thích. Dữ liệu sinh tất định nên máy nào cũng ra cùng số liệu; ngày tháng tính lùi từ lúc nạp. Tắt bằng `app.demo-data.enabled: false` trong `application-local.yml`.
+
+Test gọi `POST /test-support/reset` nên **xoá đơn demo** (giữ khách). Chạy test xong, nạp lại:
+
+```bash
+pnpm demo:data   # Demo data: 36 customers (2 locked), 180 orders, 124 favorites, delivered revenue … ₫
+```
+
 ## 3. Báo cáo
 
 Sau một lần `pnpm test*`:

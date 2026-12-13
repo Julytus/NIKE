@@ -10,6 +10,8 @@ import vn.aeoc.authenticate.controller.BaseController;
 import vn.aeoc.authenticate.service.auth.UserService;
 import vn.aeoc.authenticate.util.Mapper;
 import vn.aeoc.base.config.model.ApiResponse;
+import vn.aeoc.business.demo.DemoDataService;
+import vn.aeoc.business.demo.DemoSummary;
 import vn.aeoc.business.payment.PaymentExpiryResult;
 import vn.aeoc.business.payment.PaymentGatewayState;
 import vn.aeoc.business.payment.PaymentGateways;
@@ -23,9 +25,9 @@ import java.security.Principal;
 
 /**
  * API hỗ trợ automation test (plan du-lieu-giay §5, sua-loi-csdl-tim-kiem §5.2,
- * sua-loi-dang-ky-trung-email §5.2): chỉ có ở profile local / test. Gồm {@code summary}, {@code reset},
- * {@code stock}, {@code order-status}, {@code order-time}, {@code payment-gateway}, {@code payment-expire},
- * {@code run-payment-expiry}, {@code db-error}, {@code hold-email}.
+ * sua-loi-dang-ky-trung-email §5.2, du-lieu-demo §5.3): chỉ có ở profile local / test. Gồm {@code summary},
+ * {@code reset}, {@code demo-data}, {@code stock}, {@code order-status}, {@code order-time},
+ * {@code payment-gateway}, {@code payment-expire}, {@code run-payment-expiry}, {@code db-error}, {@code hold-email}.
  * Không có dòng resource cho URI này nên chỉ role operator (hoặc API key) qua được checkPermission.
  */
 @RestController
@@ -34,18 +36,20 @@ public class TestSupportController extends BaseController {
     private static final String URI = "/test-support/";
 
     private final ShoeSeedService shoeSeedService;
+    private final DemoDataService demoDataService;
     private final ProductStockService productStockService;
     private final ShopOrderService shopOrderService;
     private final PaymentGateways paymentGateways;
     private final DbErrorService dbErrorService;
     private final HoldEmailService holdEmailService;
 
-    public TestSupportController(ShoeSeedService shoeSeedService, ProductStockService productStockService,
-                                 ShopOrderService shopOrderService, PaymentGateways paymentGateways,
-                                 DbErrorService dbErrorService, HoldEmailService holdEmailService,
-                                 UserService userService) {
+    public TestSupportController(ShoeSeedService shoeSeedService, DemoDataService demoDataService,
+                                 ProductStockService productStockService, ShopOrderService shopOrderService,
+                                 PaymentGateways paymentGateways, DbErrorService dbErrorService,
+                                 HoldEmailService holdEmailService, UserService userService) {
         super(userService);
         this.shoeSeedService = shoeSeedService;
+        this.demoDataService = demoDataService;
         this.productStockService = productStockService;
         this.shopOrderService = shopOrderService;
         this.paymentGateways = paymentGateways;
@@ -72,6 +76,18 @@ public class TestSupportController extends BaseController {
         // Xoá luôn link sandbox trong bộ nhớ; cổng đang chọn giữ nguyên (plan thanh-toan-payos §5.5)
         paymentGateways.sandbox().clear();
         return Mapper.map(summary, ApiResponse::okEntity);
+    }
+
+    /**
+     * Nạp lại dữ liệu mẫu giày (như {@code reset}) rồi nạp dữ liệu demo: 36 khách {@code @example.com}, 180 đơn,
+     * yêu thích (plan du-lieu-demo §5.3).
+     */
+    @PostMapping(URI + "demo-data")
+    public ResponseEntity<ApiResponse<DemoSummary>> demoData(Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        shoeSeedService.reset();
+        paymentGateways.sandbox().clear();
+        return Mapper.map(demoDataService.seed(), ApiResponse::okEntity);
     }
 
     /** Đặt tồn kho một size để chuẩn bị dữ liệu test (plan dat-hang §5.4); chỉ đọc {@code id}, {@code stock}. */
