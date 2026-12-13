@@ -16,7 +16,7 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 | [BUG-02](#bug-02-mất-mạng-lúc-place-order-nút-kẹt-có-mạng-lại-thì-đơn-tự-gửi) | Mất mạng lúc "Place Order": nút kẹt, có mạng lại thì đơn tự gửi | FE | Cao | `kiem-thu-hoi-quy` TC-04 | Đã sửa |
 | [BUG-03](#bug-03-hết-phiên-ở-checkout-401-mãi-không-về-signin) | Hết phiên ở `/checkout`: 401 mãi, không về `/signin` | FE | Trung bình | `kiem-thu-hoi-quy` TC-05b | Đã sửa |
 | [BUG-04](#bug-04-globalexceptionhandler-che-lỗi-cơ-sở-dữ-liệu-thành-400-invalid-data-không-ghi-log) | `GlobalExceptionHandler` che lỗi CSDL thành 400 "Invalid data", không ghi log | BE | Trung bình | `kiem-thu-hoi-quy` | Đã sửa |
-| [BUG-05](#bug-05-đăng-ký-trùng-email-đồng-thời-có-thể-deadlock-ở-user_app) | Đăng ký trùng email đồng thời có thể deadlock ở `user_app` | BE | Thấp | `sua-deadlock-dang-ky` TC-03 | Mở |
+| [BUG-05](#bug-05-đăng-ký-trùng-email-đồng-thời-có-thể-deadlock-ở-user_app) | Đăng ký trùng email đồng thời có thể deadlock ở `user_app` | BE | Thấp | `sua-deadlock-dang-ky` TC-03 | Đã sửa |
 | [BUG-06](#bug-06-test-chập-chờn-yeu-thich-tc-01-khi-chạy-cùng-test-reset-dữ-liệu) | Test chập chờn `yeu-thich` TC-01 khi chạy cùng test reset dữ liệu | Test | Trung bình | `sua-deadlock-dang-ky` TC-08 | Đã sửa |
 | [BUG-07](#bug-07-test-chập-chờn-sua-deadlock-dang-ky-tc-04-khi-tải-nặng) | Test chập chờn `sua-deadlock-dang-ky` TC-04 khi tải nặng | Test | Thấp | `sua-deadlock-dang-ky` | Mở |
 | [BUG-08](#bug-08-a11y-v1-dải-ảnh-gallery-không-focus-được-bằng-bàn-phím) | A11y V1: dải ảnh gallery không focus được bằng bàn phím | A11y | Cao | `kiem-thu-giao-dien` TC-22 | Đã sửa |
@@ -37,12 +37,12 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 
 | Thành phần | Nghiêm trọng | Cao | Trung bình | Thấp | Tổng | Đã sửa | Mở | Không sửa |
 |---|---|---|---|---|---|---|---|---|
-| BE | 0 | 1 | 1 | 3 | 5 | 4 | 1 | 0 |
+| BE | 0 | 1 | 1 | 3 | 5 | 5 | 0 | 0 |
 | FE | 0 | 1 | 2 | 0 | 3 | 3 | 0 | 0 |
 | A11y | 0 | 2 | 2 | 1 | 5 | 5 | 0 | 0 |
 | Test | 0 | 0 | 2 | 3 | 5 | 2 | 3 | 0 |
 | Môi trường | 0 | 1 | 0 | 1 | 2 | 1 | 0 | 1 |
-| **Tổng** | **0** | **5** | **7** | **8** | **20** | **15** | **4** | **1** |
+| **Tổng** | **0** | **5** | **7** | **8** | **20** | **16** | **3** | **1** |
 
 Không có lỗi mức "Nghiêm trọng": không lỗi nào làm sai tiền, âm kho hay lộ dữ liệu của khách khác (các yêu cầu R-03, R-05, R-07, R-08, R-09 của ma trận đều Pass). Lỗi do **bộ test** tìm ra trong SUT (BE / FE / A11y / Môi trường): 15 / 20; 5 lỗi còn lại là lỗi của chính bộ test (test chập chờn, ảnh chuẩn cũ).
 
@@ -143,9 +143,9 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 | Kết quả thực tế | Có lần một request nhận 400 "Invalid data" thay cho thông báo trùng email |
 | Bằng chứng | Issue [#13](https://github.com/Julytus/NIKE/issues/13); `SHOW ENGINE INNODB STATUS` ghi gap lock S/X trên `user_app_email_uindex` |
 | Nguyên nhân | Hai `INSERT` cùng email: bên chờ khoá duplicate-key giữ khoá S, rồi cùng xin khoá X → deadlock; lỗi bị che thành 400 (BUG-04) |
-| Cách sửa | Chưa sửa. Đề xuất: bắt deadlock ở `register` và trả đúng thông báo trùng email (hoặc thử lại một lần) |
-| TC hồi quy | `sua-deadlock-dang-ky/TC-03` (đang Pass vì xác suất thấp; chưa lặp lại trong 300 lần chạy) |
-| Trạng thái | Mở — issue [#13](https://github.com/Julytus/NIKE/issues/13) |
+| Cách sửa | Lát `sua-loi-dang-ky-trung-email`: đã tái hiện chắc chắn (bên chèn trước **rollback** thì các bên đang chờ khoá S cùng xin khoá X → 1213). `AccountService.register` chạy lại tối đa 2 lần khi deadlock, ngoài transaction đăng ký; lần chạy lại thấy email đã có → "This email is already registered." (xem [sua-loi-dang-ky-trung-email.md](../chuc-nang/sua-loi-dang-ky-trung-email.md)) |
+| TC hồi quy | `sua-loi-dang-ky-trung-email/TC-01` → `TC-07` (TC-01 dùng `test-support/hold-email` giữ khoá rồi rollback để tái hiện chắc chắn), `sua-deadlock-dang-ky/TC-03` |
+| Trạng thái | Đã sửa — issue [#13](https://github.com/Julytus/NIKE/issues/13) |
 
 ### BUG-06 Test chập chờn `yeu-thich` TC-01 khi chạy cùng test reset dữ liệu
 

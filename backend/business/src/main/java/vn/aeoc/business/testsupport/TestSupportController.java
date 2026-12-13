@@ -22,7 +22,10 @@ import vn.aeoc.entity.data.mysql.shoporder.ShopOrder;
 import java.security.Principal;
 
 /**
- * API hỗ trợ automation test (plan du-lieu-giay §5): chỉ có ở profile local / test.
+ * API hỗ trợ automation test (plan du-lieu-giay §5, sua-loi-csdl-tim-kiem §5.2,
+ * sua-loi-dang-ky-trung-email §5.2): chỉ có ở profile local / test. Gồm {@code summary}, {@code reset},
+ * {@code stock}, {@code order-status}, {@code order-time}, {@code payment-gateway}, {@code payment-expire},
+ * {@code run-payment-expiry}, {@code db-error}, {@code hold-email}.
  * Không có dòng resource cho URI này nên chỉ role operator (hoặc API key) qua được checkPermission.
  */
 @RestController
@@ -35,19 +38,25 @@ public class TestSupportController extends BaseController {
     private final ShopOrderService shopOrderService;
     private final PaymentGateways paymentGateways;
     private final DbErrorService dbErrorService;
+    private final HoldEmailService holdEmailService;
 
     public TestSupportController(ShoeSeedService shoeSeedService, ProductStockService productStockService,
                                  ShopOrderService shopOrderService, PaymentGateways paymentGateways,
-                                 DbErrorService dbErrorService, UserService userService) {
+                                 DbErrorService dbErrorService, HoldEmailService holdEmailService,
+                                 UserService userService) {
         super(userService);
         this.shoeSeedService = shoeSeedService;
         this.productStockService = productStockService;
         this.shopOrderService = shopOrderService;
         this.paymentGateways = paymentGateways;
         this.dbErrorService = dbErrorService;
+        this.holdEmailService = holdEmailService;
     }
 
     public record DbErrorRequest(String kind) {
+    }
+
+    public record HoldEmailRequest(String email, Integer holdMs) {
     }
 
     @GetMapping(URI + "summary")
@@ -131,5 +140,21 @@ public class TestSupportController extends BaseController {
         checkPermission(principal, URI, "UPDATE");
         dbErrorService.trigger(request == null ? null : request.kind());
         return Mapper.map((Void) null, ApiResponse::okEntity);
+    }
+
+    /**
+     * Giữ khoá ghi một email trong transaction rồi rollback để tái hiện deadlock khi đăng ký đồng thời
+     * (plan sua-loi-dang-ky-trung-email §5.2).
+     */
+    @PostMapping(URI + "hold-email")
+    public ResponseEntity<ApiResponse<HoldEmailResult>> holdEmail(
+            @RequestBody(required = false) HoldEmailRequest request,
+            Principal principal) {
+        checkPermission(principal, URI, "UPDATE");
+        return Mapper.map(
+                holdEmailService.hold(
+                        request == null ? null : request.email(),
+                        request == null ? null : request.holdMs()),
+                ApiResponse::okEntity);
     }
 }

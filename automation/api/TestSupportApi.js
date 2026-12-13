@@ -5,7 +5,8 @@
  * trạng thái đơn (plan don-cua-toi §5.4), `POST /test-support/order-time` đặt thẳng ngày đặt / ngày giao của đơn
  * (plan dashboard-giay §5.2); plan thanh-toan-payos §5.6: `POST /test-support/payment-gateway` (đổi cổng PAYOS / SANDBOX,
  * giả lập cổng sập, tắt webhook sandbox), `payment-expire` (lùi hạn thanh toán), `run-payment-expiry` (chạy job ngay);
- * plan sua-loi-csdl-tim-kiem §5.2: `POST /test-support/db-error` (gây lỗi CSDL thật để kiểm `GlobalExceptionHandler`).
+ * plan sua-loi-csdl-tim-kiem §5.2: `POST /test-support/db-error` (gây lỗi CSDL thật để kiểm `GlobalExceptionHandler`);
+ * plan sua-loi-dang-ky-trung-email §5.2: `POST /test-support/hold-email`; plan du-lieu-demo §5.3: `POST /test-support/demo-data`.
  */
 export class TestSupportApi {
   /** @param {import('./ApiClient.js').ApiClient} client */
@@ -117,5 +118,22 @@ export class TestSupportApi {
    */
   dbError(kind) {
     return this.client.post('/test-support/db-error', kind === undefined ? {} : { kind });
+  }
+
+  /**
+   * Giữ khoá một email trong transaction `holdMs` ms rồi rollback (plan sua-loi-dang-ky-trung-email §5.2),
+   * để tái hiện deadlock khi nhiều request đăng ký cùng email đang chờ. Trả về sau khi đã rollback.
+   * @param {{ email?: string, holdMs?: number }} body
+   */
+  holdEmail(body) {
+    return this.client.post('/test-support/hold-email', body);
+  }
+
+  /**
+   * Nạp lại dữ liệu mẫu (như `reset`) rồi nạp dữ liệu demo: 36 khách `@example.com`, 180 đơn, yêu thích
+   * (plan du-lieu-demo §5.3). Trả tóm tắt `{ customers, lockedCustomers, orders, byStatus, favorites, deliveredRevenue, seededAt }`.
+   */
+  demoData() {
+    return this.client.post('/test-support/demo-data');
   }
 }
