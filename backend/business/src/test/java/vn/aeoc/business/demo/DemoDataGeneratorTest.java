@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Plan du-lieu-demo §9: TC-08, TC-09, TC-10 — kiểm tra {@link DemoDataGenerator} thuần với 6 sản phẩm giả,
  * {@code now} cố định và {@code vi-VN.json} thật từ classpath.
+ * Plan on-dinh-test-chap-chon §9: TC-04 — {@code tc09} kiểm luôn có ≥ 4 đơn PLACED cho ô "To confirm".
  */
 class DemoDataGeneratorTest {
     private static final LocalDateTime FIXED_NOW = LocalDateTime.of(2026, 12, 13, 15, 30, 0);
@@ -86,6 +87,9 @@ class DemoDataGeneratorTest {
 
         assertThat(plan.customers()).hasSize(36);
         assertThat(plan.orders()).hasSize(180);
+        assertThat(plan.orders().stream().filter(o -> ShopOrder.STATUS_PLACED.equals(o.status())).count())
+                .as("luôn có đơn chờ xác nhận cho ô To confirm")
+                .isGreaterThanOrEqualTo(DemoDataGenerator.RECENT_PLACED_COUNT);
 
         Set<Integer> publishedIds = Set.of(1, 2, 3, 4, 5, 6);
         Map<Integer, Long> unitPriceByProduct = Map.of(

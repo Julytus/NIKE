@@ -63,8 +63,8 @@ Nạp lại không tạo khách trùng: khách đã có (theo email) được d�
 
 ```json
 { "customers": 36, "lockedCustomers": 2, "orders": 180,
-  "byStatus": { "PLACED": 0, "CONFIRMED": 3, "SHIPPING": 3, "DELIVERED": 144, "CANCELLED": 30 },
-  "favorites": 124, "deliveredRevenue": 577780000, "seededAt": "2026-12-13T23:45:50" }
+  "byStatus": { "PLACED": 4, "CONFIRMED": 3, "SHIPPING": 6, "DELIVERED": 138, "CANCELLED": 29 },
+  "favorites": 111, "deliveredRevenue": 746024000, "seededAt": "2026-12-14T00:38:10" }
 ```
 
 Không có token → 401 "Please sign in"; không phải operator → 403.
@@ -72,7 +72,7 @@ Không có token → 401 "Please sign in"; không phải operator → 403.
 `cd automation && pnpm demo:data` in một dòng:
 
 ```
-Demo data: 36 customers (2 locked), 180 orders, 124 favorites, delivered revenue 577.780.000 ₫
+Demo data: 36 customers (2 locked), 180 orders, 111 favorites, delivered revenue 746.024.000 ₫
 ```
 
 ## 6. Giao diện sau khi nạp
@@ -130,6 +130,6 @@ Số liệu chạy thật:
 ## 9. Hạn chế đã biết
 
 - **Test xoá đơn demo.** Chạy test xong phải chạy `pnpm demo:data` (README `automation` mục 2).
-- **"To confirm" thường bằng 0.** Đơn demo được xác nhận sau 1–8 giờ, nên chỉ đơn đặt trong vài giờ gần nhất mới còn `PLACED`. Muốn trang trình diễn luôn có đơn chờ xác nhận thì cần chỉnh quy tắc này.
+- **Đơn chờ xác nhận.** Bản đầu, ô "To confirm" thường bằng 0 vì đơn demo được xác nhận sau 1–8 giờ. Từ lát `on-dinh-test-chap-chon` (14/12/2026), 4 đơn được đặt 2–9 phút trước lúc nạp nên luôn còn `PLACED` (ô "To confirm" = 4).
 - **Hoàn kho khi huỷ.** Nếu cửa hàng huỷ một đơn demo đang `CONFIRMED` trên giao diện, kho được hoàn (theo `quan-ly-don-hang`) nên tồn tăng nhẹ. `reset` đưa tồn kho về như cũ.
 - **Ngày tháng phụ thuộc lúc nạp.** Hai máy nạp vào hai ngày khác nhau thì ngày tháng khác nhau, nhưng cấu trúc dữ liệu giống nhau.

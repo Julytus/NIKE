@@ -15,6 +15,17 @@ if (import.meta.env.DEV && import.meta.env.VITE_REACT_SCAN === "true") {
   void import("react-scan").then(({ scan }) => scan({ enabled: true }));
 }
 
+// Một chunk JS tải lỗi (mạng chập chờn, server bận) làm route import thất bại và trang trắng (BUG-21).
+// Tải lại trang một lần để lấy lại chunk; ghi mốc vào sessionStorage để không lặp vô hạn khi lỗi kéo dài.
+const PRELOAD_RELOAD_KEY = "nike.preload-reload-at";
+window.addEventListener("vite:preloadError", (event) => {
+  const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) ?? 0);
+  if (Date.now() - last < 10_000) return;
+  event.preventDefault();
+  sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+  window.location.reload();
+});
+
 // Create a new router instance
 const router = createRouter({
   routeTree,

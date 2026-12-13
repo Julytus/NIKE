@@ -1,5 +1,7 @@
 /* global window -- dùng trong page.evaluate (chạy ở trình duyệt) */
 
+import { gotoSettled } from './navigation.js';
+
 /** Khoá localStorage của giỏ hàng (plan gio-hang §4, D8). */
 export const CART_KEY = 'nike.cart';
 
@@ -13,7 +15,7 @@ export const CART_KEY = 'nike.cart';
  */
 export async function setCart(page, items) {
   if (!page.url().startsWith('http')) {
-    await page.goto('/', { waitUntil: 'load' });
+    await gotoSettled(page, '/');
     // WebKit báo trễ lần router `history.replaceState` ở `/` thành điều hướng mới, cắt ngang `goto` ngay sau đó
     // ("Frame load interrupted", plan dat-hang §12) → chờ trang yên rồi mới trả về
     await page.waitForLoadState('networkidle');
