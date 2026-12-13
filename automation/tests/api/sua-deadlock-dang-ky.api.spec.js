@@ -177,7 +177,12 @@ test.describe('Đăng ký / đăng nhập đồng thời — API', () => {
       );
       const registerResults = await expectAllRegistered(await registers);
 
-      expect(loginResults.map((r) => r.status)).toEqual(Array(12).fill(200));
+      // Ghi kèm status + message của request lỗi để lần đỏ hiếm gặp có dữ liệu phân loại (issue #15)
+      const failed = loginResults.filter((r) => r.status !== 200);
+      expect(
+        loginResults.map((r) => r.status),
+        JSON.stringify(failed)
+      ).toEqual(Array(12).fill(200));
       const tokens = loginResults.map((r) => r.body.result.refreshToken);
       expect(new Set(tokens).size, 'refreshToken đăng nhập đôi một khác nhau').toBe(12);
       registerResults.forEach(expectTokenShape);

@@ -61,6 +61,26 @@ export function formatViolations(rows, name, project) {
 }
 
 /**
+ * Chờ mọi hiệu ứng CSS có hồi kết (transition, animation hữu hạn) chạy xong trước khi quét (issue #26, BUG-20):
+ * toast `sonner` đang hiện / mờ dần làm axe đo màu chữ ở độ mờ trung gian và báo sai `color-contrast`.
+ * Bỏ qua hiệu ứng lặp vô hạn (spinner, skeleton) để không chờ mãi.
+ * @param {import('@playwright/test').Page} page
+ */
+async function waitForAnimations(page) {
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => undefined))
+      ),
+      new Promise((resolve) => setTimeout(resolve, 3_000)),
+    ])
+  );
+}
+
+/**
  * Quét trang ở trạng thái hiện tại.
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').TestInfo} testInfo
@@ -76,6 +96,7 @@ export async function scanA11y(page, testInfo, name, options = {}) {
   let builder = new AxeBuilder({ page }).withTags(WCAG_TAGS).exclude('.tsqd-parent-container');
   for (const s of [include ?? []].flat()) builder = builder.include(s);
   for (const s of [exclude ?? []].flat()) builder = builder.exclude(s);
+  await waitForAnimations(page);
   const result = await builder.analyze();
 
   /** @type {A11yRow[]} */

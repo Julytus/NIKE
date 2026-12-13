@@ -1,3 +1,5 @@
+import { gotoSettled } from '../utils/navigation.js';
+
 /**
  * Lớp cha của mọi page object: giữ `page`, đường dẫn trang và các thao tác chung.
  */
@@ -12,7 +14,7 @@ export class BasePage {
 
   /** Mở trang và chờ tải xong (gồm script của Vite dev). @param {string} [path] */
   async goto(path = this.path) {
-    await this.page.goto(path, { waitUntil: 'load' });
+    await gotoSettled(this.page, path);
   }
 
   /** Màn hẹp (điện thoại): thanh bên ẩn trong menu trượt. */

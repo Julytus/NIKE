@@ -33,6 +33,8 @@ public final class DemoDataGenerator {
     public static final int REGIS_SPAN_DAYS = 365;
     public static final int FAVORITE_SPAN_DAYS = 90;
     public static final int LOCKED_QUIET_DAYS = 7;
+    /** Số đơn đặt 2–9 phút trước lúc nạp: luôn còn PLACED để ô "To confirm" của dashboard không bằng 0. */
+    public static final int RECENT_PLACED_COUNT = 4;
     public static final String NO_PUBLISHED_PRODUCTS = "No published products to build demo orders";
 
     private static final String PUBLISHED = "PUBLISHED";
@@ -252,6 +254,11 @@ public final class DemoDataGenerator {
 
         List<LocalDateTime> times = new ArrayList<>(ORDER_COUNT);
         for (int k = 0; k < ORDER_COUNT; k++) {
+            if (k < RECENT_PLACED_COUNT) {
+                // Sớm hơn mốc sớm nhất của mọi bước sau (khách huỷ +10 phút, xác nhận +60 phút) → chắc chắn PLACED.
+                times.add(now.minusSeconds(120L + random.nextInt(7 * 60 + 1)));
+                continue;
+            }
             int dayIndex = pickWeightedIndex(random, dayWeights);
             long ageSeconds;
             if (dayIndex == 0) {

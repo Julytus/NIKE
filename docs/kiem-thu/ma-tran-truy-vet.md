@@ -44,10 +44,11 @@
 | 4.3 | CI và báo cáo kiểm thử — GitHub Actions smoke mỗi push + regression đêm theo ma trận trình duyệt, báo cáo gộp, Allure có lịch sử, bảng số liệu tự động | 15 | 0 | 0 | 0 | 0 |
 | 4.4 | Tài liệu kiểm thử — test plan (IEEE 829), bộ test case test-cases.xlsx sinh tự động, ma trận truy vết, báo cáo lỗi, báo cáo kết quả | 14 | 8 | 4 | 0 | 0 |
 | — | Dữ liệu demo giống thật (khách hàng, đơn hàng, yêu thích) tự nạp trên mọi máy chạy local | 14 | 11 | 4 | 0 | 0 |
+| — | Ổn định 3 test chập chờn còn mở (#15, | 8 | 1 | 1 | 0 | 0 |
 | — | Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký | 8 | 7 | 7 | 0 | 1 |
 | — | Sửa lỗi CSDL bị che thành 400 không log (#23, BUG-04) và tìm kiếm không escape % _ (#24, BUG-17) | 15 | 14 | 3 | 0 | 0 |
 | — | Sửa deadlock khi đăng ký trùng email đồng thời (#13, BUG-05) — thử lại khi InnoDB chọn làm nạn nhân | 9 | 8 | 4 | 0 | 0 |
-| **Tổng** | | **550** | **498** | **470** | **2** | **6** |
+| **Tổng** | | **558** | **499** | **471** | **2** | **6** |
 
 ## 3. Chi tiết từng chức năng
 
@@ -678,6 +679,19 @@
 | TC-12 | chạy | Máy mới tự có dữ liệu |  | Chưa chạy |
 | TC-13 | chạy | `pnpm demo:data` + xem giao diện, chụp ảnh tài liệu |  | Chưa chạy |
 | TC-14 | chạy | Hồi quy |  | Chưa chạy |
+
+### — on-dinh-test-chap-chon — Ổn định 3 test chập chờn còn mở (#15,
+
+| TC | Loại | Mô tả | Spec / lớp test | Kết quả |
+|---|---|---|---|---|
+| TC-01 | chạy | BUG-19: `don-cua-toi` TC-15 trên Firefox / WebKit |  | Chưa chạy |
+| TC-02 | chạy | BUG-20: a11y TC-18 mobile-chrome pha `@stock` |  | Chưa chạy |
+| TC-03 | chạy | BUG-07: `sua-deadlock-dang-ky` TC-04 dưới tải |  | Chưa chạy |
+| TC-04 | unit | Demo luôn có đơn chờ xác nhận | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:26 (DemoDataGeneratorTest) | Pass |
+| TC-05 | chạy | Spec `du-lieu-demo` không đổi kết quả |  | Chưa chạy |
+| TC-06 | chạy | Ảnh chuẩn giỏ hàng |  | Chưa chạy |
+| TC-08 | chạy | BUG-21: trang sandbox payOS với frontend bản build |  | Chưa chạy |
+| TC-07 | chạy | Hồi quy |  | Chưa chạy |
 
 ### — sua-deadlock-dang-ky — Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký
 

@@ -18,7 +18,7 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 | [BUG-04](#bug-04-globalexceptionhandler-che-lỗi-cơ-sở-dữ-liệu-thành-400-invalid-data-không-ghi-log) | `GlobalExceptionHandler` che lỗi CSDL thành 400 "Invalid data", không ghi log | BE | Trung bình | `kiem-thu-hoi-quy` | Đã sửa |
 | [BUG-05](#bug-05-đăng-ký-trùng-email-đồng-thời-có-thể-deadlock-ở-user_app) | Đăng ký trùng email đồng thời có thể deadlock ở `user_app` | BE | Thấp | `sua-deadlock-dang-ky` TC-03 | Đã sửa |
 | [BUG-06](#bug-06-test-chập-chờn-yeu-thich-tc-01-khi-chạy-cùng-test-reset-dữ-liệu) | Test chập chờn `yeu-thich` TC-01 khi chạy cùng test reset dữ liệu | Test | Trung bình | `sua-deadlock-dang-ky` TC-08 | Đã sửa |
-| [BUG-07](#bug-07-test-chập-chờn-sua-deadlock-dang-ky-tc-04-khi-tải-nặng) | Test chập chờn `sua-deadlock-dang-ky` TC-04 khi tải nặng | Test | Thấp | `sua-deadlock-dang-ky` | Mở |
+| [BUG-07](#bug-07-test-chập-chờn-sua-deadlock-dang-ky-tc-04-khi-tải-nặng) | Test chập chờn `sua-deadlock-dang-ky` TC-04 khi tải nặng | Test | Thấp | `sua-deadlock-dang-ky` | Không sửa |
 | [BUG-08](#bug-08-a11y-v1-dải-ảnh-gallery-không-focus-được-bằng-bàn-phím) | A11y V1: dải ảnh gallery không focus được bằng bàn phím | A11y | Cao | `kiem-thu-giao-dien` TC-22 | Đã sửa |
 | [BUG-09](#bug-09-a11y-v2-aria-label-đặt-trên-div-ở-trang-đăng-nhập-quản-trị) | A11y V2: `aria-label` đặt trên `div` ở trang đăng nhập quản trị | A11y | Thấp | `kiem-thu-giao-dien` TC-29 | Đã sửa |
 | [BUG-10](#bug-10-a11y-v3-nút-thanh-công-cụ-bảng-quản-trị-không-có-tên-trên-mobile) | A11y V3: nút thanh công cụ bảng quản trị không có tên trên mobile | A11y | Cao | `kiem-thu-giao-dien` TC-30 | Đã sửa |
@@ -30,21 +30,22 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 | [BUG-16](#bug-16-back--forward-không-giữ-vị-trí-cuộn-trang-danh-sách) | Back / Forward không giữ vị trí cuộn trang danh sách | FE | Trung bình | `chi-tiet-giay` TC-24 | Đã sửa |
 | [BUG-17](#bug-17-tìm-người-dùng-không-escape--và-_-trong-like) | Tìm người dùng không escape `%` và `_` trong `LIKE` | BE | Thấp | `quan-ly-nguoi-dung` (review code) | Đã sửa |
 | [BUG-18](#bug-18-ảnh-chuẩn-visual-cũ-sau-khi-giao-diện-đổi-có-chủ-đích) | Ảnh chuẩn visual cũ sau khi giao diện đổi có chủ đích | Test | Thấp | `dashboard-giay`, `tai-lieu-kiem-thu` (`pnpm test:visual`) | Đã sửa |
-| [BUG-19](#bug-19-firefox--webkit-huỷ-goto-khi-router-của-ứng-dụng-còn-điều-hướng-dở) | Firefox / WebKit huỷ `goto` khi router của ứng dụng còn điều hướng dở | Test | Trung bình | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Mở |
-| [BUG-20](#bug-20-quét-a11y-gặp-toast-đang-hiện-dần-báo-sai-color-contrast) | Quét a11y gặp toast đang hiện dần, báo sai `color-contrast` | Test | Thấp | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Mở |
+| [BUG-19](#bug-19-firefox--webkit-huỷ-goto-khi-router-của-ứng-dụng-còn-điều-hướng-dở) | Firefox / WebKit huỷ `goto` khi router của ứng dụng còn điều hướng dở | Test | Trung bình | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Đã sửa |
+| [BUG-20](#bug-20-quét-a11y-gặp-toast-đang-hiện-dần-báo-sai-color-contrast) | Quét a11y gặp toast đang hiện dần, báo sai `color-contrast` | Test | Thấp | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Đã sửa |
+| [BUG-21](#bug-21-chunk-js-tải-lỗi-làm-trang-trắng) | Chunk JS tải lỗi làm trang trắng (trang thanh toán giả lập) | FE | Trung bình | `on-dinh-test-chap-chon` (smoke bản build) | Đã sửa |
 
 ### Thống kê
 
 | Thành phần | Nghiêm trọng | Cao | Trung bình | Thấp | Tổng | Đã sửa | Mở | Không sửa |
 |---|---|---|---|---|---|---|---|---|
 | BE | 0 | 1 | 1 | 3 | 5 | 5 | 0 | 0 |
-| FE | 0 | 1 | 2 | 0 | 3 | 3 | 0 | 0 |
+| FE | 0 | 1 | 3 | 0 | 4 | 4 | 0 | 0 |
 | A11y | 0 | 2 | 2 | 1 | 5 | 5 | 0 | 0 |
-| Test | 0 | 0 | 2 | 3 | 5 | 2 | 3 | 0 |
+| Test | 0 | 0 | 2 | 3 | 5 | 4 | 0 | 1 |
 | Môi trường | 0 | 1 | 0 | 1 | 2 | 1 | 0 | 1 |
-| **Tổng** | **0** | **5** | **7** | **8** | **20** | **16** | **3** | **1** |
+| **Tổng** | **0** | **5** | **8** | **8** | **21** | **19** | **0** | **2** |
 
-Không có lỗi mức "Nghiêm trọng": không lỗi nào làm sai tiền, âm kho hay lộ dữ liệu của khách khác (các yêu cầu R-03, R-05, R-07, R-08, R-09 của ma trận đều Pass). Lỗi do **bộ test** tìm ra trong SUT (BE / FE / A11y / Môi trường): 15 / 20; 5 lỗi còn lại là lỗi của chính bộ test (test chập chờn, ảnh chuẩn cũ).
+Không có lỗi mức "Nghiêm trọng": không lỗi nào làm sai tiền, âm kho hay lộ dữ liệu của khách khác (các yêu cầu R-03, R-05, R-07, R-08, R-09 của ma trận đều Pass). Lỗi do **bộ test** tìm ra trong SUT (BE / FE / A11y / Môi trường): 16 / 21; 5 lỗi còn lại là lỗi của chính bộ test (test chập chờn, ảnh chuẩn cũ).
 
 **Lần hồi quy toàn bộ ngày 13/12/2026** ([bao-cao-ket-qua.md](bao-cao-ket-qua.md)) không tìm thấy lỗi mới trong SUT. Nó tìm ra 2 lỗi mới của bộ test (BUG-19, BUG-20), làm lộ lại BUG-15 (timeout khi tải nặng) và BUG-18 (4 ảnh chuẩn quản trị cũ sau khi sidebar thêm mục "Users").
 
@@ -181,9 +182,9 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 | Kết quả thực tế | Đỏ một lần, không bắt được thông báo lỗi; InnoDB không có deadlock mới, log backend sạch |
 | Bằng chứng | Issue [#15](https://github.com/Julytus/NIKE/issues/15) |
 | Nguyên nhân | Chưa rõ (nghi quá thời gian kết nối khi 8 worker cùng chạy test song song mức request) |
-| Cách sửa | Chưa sửa; khi gặp lại cần lưu trace và log backend cùng thời điểm |
+| Cách sửa | Không sửa vì không tái hiện được: ngày 14/12/2026 chạy lặp 40 lần × 8 worker đều xanh; từ PR #29 mọi deadlock của đường đăng ký được thử lại nên một nguồn nghi ngờ đã bị loại. TC-04 giờ ghi kèm status + body của request lỗi vào thông báo để lần đỏ sau (nếu có) đủ dữ liệu phân loại (lát `on-dinh-test-chap-chon`) |
 | TC hồi quy | `sua-deadlock-dang-ky/TC-04` |
-| Trạng thái | Mở — issue [#15](https://github.com/Julytus/NIKE/issues/15) |
+| Trạng thái | Không sửa — đóng vì không tái hiện (issue [#15](https://github.com/Julytus/NIKE/issues/15)) |
 
 ### BUG-08 A11y V1: dải ảnh gallery không focus được bằng bàn phím
 
@@ -409,9 +410,9 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 | Kết quả thực tế | `page.goto: NS_BINDING_ABORTED` ngay sau khi đăng nhập / đặt hàng xong |
 | Bằng chứng | Trace của TC-23: `goto /admin/users` bắt đầu lúc 14 029 ms, 40 ms sau trình duyệt nhận thêm một lượt tải `/admin` của trang trước, `goto` bị huỷ lúc 14 094 ms; log lần 1, 2, 3 ở [bao-cao-ket-qua.md](bao-cao-ket-qua.md) §8 |
 | Nguyên nhân | Spec chỉ chờ URL đổi (`toHaveURL`, `expect.poll(pathOf)`) rồi `goto` ngay; lúc đó router (TanStack Router) của trang trước vẫn đang hoàn tất điều hướng / cập nhật lịch sử. Chromium bỏ qua, Firefox và WebKit huỷ lượt `goto` mới. Cùng hiện tượng WebKit đã gặp ở lát `dat-hang` (`utils/cart-storage.js`) |
-| Cách sửa | Chờ trang đích hiện nội dung rồi mới `goto` (không dùng retry): `adminSignIn` của `quan-ly-nguoi-dung` chờ tiêu đề trang chào (TC-23 đỏ 3/3 → xanh 9/9 trên 3 trình duyệt); `waitForResult` của `e2e-flows` chờ nút "View Order" (19/19 xanh trên firefox). `don-cua-toi` TC-15: chờ tiêu đề trang đích **chưa đủ** (vẫn đỏ 2/3), đã gỡ, còn mở |
+| Cách sửa | Không dùng `retries` của Playwright. Lát `tai-lieu-kiem-thu`: chờ trang đích hiện nội dung rồi mới `goto`: `adminSignIn` của `quan-ly-nguoi-dung` chờ tiêu đề trang chào (TC-23 đỏ 3/3 → xanh 9/9 trên 3 trình duyệt); `waitForResult` của `e2e-flows` chờ nút "View Order" (19/19 xanh trên firefox). `don-cua-toi` TC-15: chờ tiêu đề trang đích **chưa đủ** (vẫn đỏ 2/3). Lát `on-dinh-test-chap-chon` thêm `gotoSettled` (`utils/navigation.js`), dùng trong `BasePage.goto`, `OrderDetailPage.goto`, `setCart`: chỉ gọi lại **lệnh `goto`** khi lỗi đúng là bị điều hướng khác cắt ngang (tối đa 3 lần, lỗi khác ném ngay); khác `retries` vì không chạy lại test hay khẳng định nào. TC-15 trên firefox + webkit: đỏ ~2/3 → xanh 10/10 |
 | TC hồi quy | `quan-ly-nguoi-dung/TC-23`, `don-cua-toi/TC-17`, `quan-ly-don-hang/TC-18`, `don-cua-toi/TC-15` |
-| Trạng thái | Mở — đã sửa 4 / 5 test; còn `don-cua-toi` TC-15 (firefox) chập chờn. Issue [#25](https://github.com/Julytus/NIKE/issues/25) |
+| Trạng thái | Đã sửa — issue [#25](https://github.com/Julytus/NIKE/issues/25) |
 
 ### BUG-20 Quét a11y gặp toast đang hiện dần, báo sai `color-contrast`
 
@@ -428,9 +429,28 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 | Kết quả thực tế | `[serious] color-contrast × 1 — div[data-title=""]` |
 | Bằng chứng | `a11y-results/mobile-chrome/order-cancel-dialog.json`; ảnh lúc test đỏ không còn toast nào trên màn hình |
 | Nguyên nhân | `div[data-title]` là phần tiêu đề của toast `sonner`. Toast hiện ra từ thao tác trước và đang chạy hiệu ứng mờ dần / hiện dần đúng lúc axe quét, nên axe đo màu chữ ở độ mờ trung gian. Toast đã hiện xong đạt tương phản (các trang có toast khác đều sạch) |
-| Cách sửa | Chưa sửa. Đề xuất: `scanA11y` chờ không còn toast đang chuyển động (hoặc loại `[data-sonner-toast][data-mounted="false"]` / toast có `data-removed`) trước khi quét |
+| Cách sửa | `scanA11y` chờ mọi hiệu ứng CSS hữu hạn (`document.getAnimations()`, bỏ hiệu ứng lặp vô hạn) chạy xong, tối đa 3 giây, rồi mới quét (lát `on-dinh-test-chap-chon`). TC-18 mobile-chrome pha `@stock` 4 worker: xanh 10/10; cả file a11y 33/33 |
 | TC hồi quy | `don-cua-toi/TC-18` |
-| Trạng thái | Mở — issue [#26](https://github.com/Julytus/NIKE/issues/26) |
+| Trạng thái | Đã sửa — issue [#26](https://github.com/Julytus/NIKE/issues/26) |
+
+### BUG-21 Chunk JS tải lỗi làm trang trắng
+
+| Trường | Nội dung |
+|---|---|
+| Mức độ | Trung bình — khách thấy trang trắng, không có thông báo hay nút thử lại |
+| Ưu tiên | Trung bình |
+| Thành phần | FE (`frontend/src/main.tsx`) |
+| Phát hiện ở | `on-dinh-test-chap-chon`: smoke với frontend bản build (`E2E_FRONTEND=preview`), `thanh-toan-payos` TC-25 / TC-26 chromium |
+| Ngày phát hiện | 14/12/2026 |
+| Môi trường | local, chromium, `vite preview`, 4 worker, máy đang tải nặng |
+| Bước tái hiện | `E2E_FRONTEND=preview E2E_STOCK=1 pnpm exec playwright test tests/checkout/thanh-toan-payos.spec.js -g "TC-25\|TC-26" --project=chromium --repeat-each=3` (đỏ 2/6) |
+| Kết quả mong đợi | Trang `/payment/sandbox/<mã>` hiện banner "Test payment — no real money is charged." |
+| Kết quả thực tế | Trang trắng; trace: `payment.sandbox._orderCode-….js` tải 200 nhưng chunk phụ thuộc `mutationOptions-….js` lỗi (status -1), route không import được |
+| Bằng chứng | Trace và ảnh của lần đỏ (`test-results-stock/…TC-25…-repeat2`) |
+| Nguyên nhân | Vite tải sẵn chunk phụ thuộc trước khi import route; một chunk lỗi thì phát `vite:preloadError` và import thất bại. Ứng dụng không bắt sự kiện này nên không vẽ gì. Người dùng thật cũng gặp khi mạng chập chờn hoặc sau khi triển khai bản mới (chunk cũ bị xoá) |
+| Cách sửa | `main.tsx` nghe `vite:preloadError`: tải lại trang một lần (ghi mốc vào `sessionStorage`, không tải lại quá 1 lần / 10 giây để tránh lặp vô hạn). TC-25 / TC-26 bản build: đỏ 2/6 → xanh 12/12 |
+| TC hồi quy | `thanh-toan-payos/TC-25`, `thanh-toan-payos/TC-26` |
+| Trạng thái | Đã sửa |
 
 ## 3. Bài học
 

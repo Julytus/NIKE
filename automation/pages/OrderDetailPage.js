@@ -1,4 +1,5 @@
 import { OrderResultPage } from './OrderResultPage.js';
+import { gotoSettled } from '../utils/navigation.js';
 
 /**
  * Trang chi tiết đơn `/orders/$code` (plan don-cua-toi §6.3): "‹ Back to Orders", H1 "Order <mã>", "Placed on …",
@@ -38,7 +39,7 @@ export class OrderDetailPage extends OrderResultPage {
 
   /** Mở chi tiết đơn `code`. @param {string} code */
   async goto(code) {
-    await this.page.goto(`${this.path}/${code}`, { waitUntil: 'load' });
+    await gotoSettled(this.page, `${this.path}/${code}`);
   }
 
   /** Bấm "Cancel Order" và chờ hộp xác nhận mở. */

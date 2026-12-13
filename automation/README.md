@@ -108,7 +108,7 @@ Backend profile `local` tự nạp dữ liệu demo khi khởi động nếu b�
 Test gọi `POST /test-support/reset` nên **xoá đơn demo** (giữ khách). Chạy test xong, nạp lại:
 
 ```bash
-pnpm demo:data   # Demo data: 36 customers (2 locked), 180 orders, 124 favorites, delivered revenue … ₫
+pnpm demo:data   # Demo data: 36 customers (2 locked), 180 orders, 111 favorites, delivered revenue … ₫
 ```
 
 ## 3. Báo cáo

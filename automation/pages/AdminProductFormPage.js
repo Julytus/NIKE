@@ -171,7 +171,9 @@ export class AdminProductFormPage extends BasePage {
 
   /** Thứ tự `data-image-id` của các thẻ ảnh đang hiện. */
   async imageIds() {
-    return this.images.evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-image-id'))));
+    return this.images.evaluateAll((els) =>
+      els.map((el) => Number(el.getAttribute('data-image-id')))
+    );
   }
 
   /* ---------- Hành động ---------- */
