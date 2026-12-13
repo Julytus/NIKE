@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/user/update/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user/update-password": {
         parameters: {
             query?: never;
@@ -14,6 +30,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["updatePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/status/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -205,7 +253,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create"];
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -237,7 +285,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["update"];
+        post: operations["update_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -269,7 +317,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["update_1"];
+        post: operations["update_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -301,7 +349,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["update_2"];
+        post: operations["update_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -365,7 +413,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["update_3"];
+        post: operations["update_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -397,7 +445,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["update_4"];
+        post: operations["update_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -548,6 +596,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/user/role-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["roleOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user/info": {
         parameters: {
             query?: never;
@@ -619,7 +699,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -667,7 +747,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -699,7 +779,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -779,7 +859,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -827,7 +907,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -907,7 +987,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -984,13 +1064,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ApiResponseUser: {
-            /** Format: int32 */
-            code?: number;
-            message?: string;
-            result?: components["schemas"]["User"];
-            errors?: Record<string, never>;
-        };
         User: {
             /** Format: int32 */
             id?: number;
@@ -1018,6 +1091,36 @@ export interface components {
             /** Format: int32 */
             gender?: number;
             token?: string;
+        };
+        ApiResponseUserAdminView: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["UserAdminView"];
+            errors?: Record<string, never>;
+        };
+        UserAdminView: {
+            /** Format: int32 */
+            id?: number;
+            name?: string;
+            email?: string;
+            phone?: string;
+            /** Format: int32 */
+            roleId?: number;
+            roleName?: string;
+            /** Format: int32 */
+            isOperator?: number;
+            /** Format: int32 */
+            active?: number;
+            /** Format: date-time */
+            regisDate?: string;
+        };
+        ApiResponseUser: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["User"];
+            errors?: Record<string, never>;
         };
         ApiResponseTokenResponse: {
             /** Format: int32 */
@@ -1445,6 +1548,38 @@ export interface components {
             email?: string;
             exists?: boolean;
         };
+        ApiResponseListRoleOption: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["RoleOption"][];
+            errors?: Record<string, never>;
+        };
+        RoleOption: {
+            /** Format: int32 */
+            id?: number;
+            name?: string;
+            /** Format: int32 */
+            isOperator?: number;
+            /** Format: int32 */
+            isDefault?: number;
+            /** Format: int32 */
+            userCount?: number;
+        };
+        ApiResponsePageUserAdminView: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["PageUserAdminView"];
+            errors?: Record<string, never>;
+        };
+        PageUserAdminView: {
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            items?: components["schemas"]["UserAdminView"][];
+        };
         ApiResponseMapStringLong: {
             /** Format: int32 */
             code?: number;
@@ -1690,6 +1825,32 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["User"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserAdminView"];
+                };
+            };
+        };
+    };
     updatePassword: {
         parameters: {
             query: {
@@ -1709,6 +1870,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUser"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["User"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserAdminView"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["User"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserAdminView"];
                 };
             };
         };
@@ -1969,7 +2180,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    create_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2015,7 +2226,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2061,7 +2272,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2107,7 +2318,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2208,7 +2419,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2280,7 +2491,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2520,6 +2731,54 @@ export interface operations {
             };
         };
     };
+    roleOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRoleOption"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                keyword?: string;
+                roleId?: number;
+                status?: string;
+                page?: number;
+                offset?: number;
+                limit?: number;
+                total?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageUserAdminView"];
+                };
+            };
+        };
+    };
     getMyInfo: {
         parameters: {
             query?: never;
@@ -2607,7 +2866,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: {
                 keyword?: string;
@@ -2678,7 +2937,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 keyword?: string;
@@ -2726,7 +2985,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 keyword?: string;
@@ -2840,7 +3099,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 category?: string;
@@ -2924,7 +3183,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 keyword?: string;
@@ -3036,7 +3295,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 keyword?: string;

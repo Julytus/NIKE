@@ -7,7 +7,8 @@ import {
   LayoutGrid,
   Package,
   ShieldCheck,
-  ShoppingBag
+  ShoppingBag,
+  Users
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
@@ -35,8 +36,10 @@ const CATALOG_ITEMS: (AdminNavItem & { code: string })[] = [
 ];
 
 /**
- * Nhóm "Hệ thống": các trang phân quyền (resource MODULE / RESOURCE / ROLE / PERMISSION, migration V4). */
+ * Nhóm "Hệ thống": tài khoản (resource USER, plan quan-ly-nguoi-dung §6.1) và các trang phân quyền
+ * (resource MODULE / RESOURCE / ROLE / PERMISSION, migration V4). */
 const SYSTEM_ITEMS: (AdminNavItem & { code: string })[] = [
+  { code: "USER", title: "Users", url: "/admin/users", icon: Users },
   { code: "ROLE", title: "Roles", url: "/admin/roles", icon: ShieldCheck },
   { code: "PERMISSION", title: "Permissions", url: "/admin/permissions", icon: KeyRound },
   { code: "RESOURCE", title: "Resources", url: "/admin/resources", icon: Boxes },

@@ -19,3 +19,33 @@ export async function newCustomer(api, testInfo, { prefix = 'orders', name = 'QA
   const login = await api.auth.loginOk({ email, password });
   return { email, password, name, ...login };
 }
+
+/**
+ * Tạo một tài khoản nhân viên mới qua `POST /user/create` (plan quan-ly-nguoi-dung §7.1 bước 2) rồi đăng nhập.
+ * Mọi test khoá / đổi chức vụ chỉ dùng tài khoản do test tạo, không đụng `khach1`, `noaccess`, `admin`.
+ * Email `qa-<prefix>-<project>-<số>@nike.local`, mật khẩu `Staff@2026`. Trả `{ id, email, password, name, phone,
+ * roleId, roleName, token, refreshToken, userId }`.
+ * @param {import('../api/index.js').Api} admin API client mang token có quyền ADD `USER`
+ * @param {import('@playwright/test').TestInfo} testInfo
+ * @param {{ roleId?: number, prefix?: string, name?: string, phone?: string | null, login?: boolean }} [options]
+ *   `roleId` mặc định 2 ("No Access"); `login: false` bỏ bước đăng nhập (token `null`)
+ */
+export async function newStaff(
+  admin,
+  testInfo,
+  { roleId = 2, prefix = 'staff', name = 'QA Staff', phone = null, login = true } = {}
+) {
+  const password = 'Staff@2026';
+  const email = `qa-${prefix}-${testInfo.project.name}-${Date.now().toString(36)}${faker.string.alphanumeric(4).toLowerCase()}@nike.local`;
+  const user = await admin.userAdmin.createOk({
+    name,
+    email,
+    phone,
+    roleId,
+    plainPassword: password,
+  });
+  const session = login
+    ? await admin.auth.loginOk({ email, password })
+    : { token: null, refreshToken: null, userId: user.id };
+  return { ...user, password, ...session };
+}

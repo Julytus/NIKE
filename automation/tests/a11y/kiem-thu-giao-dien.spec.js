@@ -16,7 +16,7 @@ import { uniqueEmail } from '../../utils/unique.js';
 import { settle } from '../../utils/visual.js';
 
 /**
- * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich, TC-18 của lát don-cua-toi; TC-18 của lát dashboard-giay là TC-42; TC-34 của lát thanh-toan-payos): quét axe WCAG 2.1 AA
+ * Lát `kiem-thu-giao-dien` (plan/kiem-thu-giao-dien.md §6.2, §9 TC-20 → TC-31, TC-40; TC-14 của lát yeu-thich, TC-18 của lát don-cua-toi; TC-18 của lát dashboard-giay là TC-42; TC-34 của lát thanh-toan-payos; TC-24 của lát quan-ly-nguoi-dung là TC-45): quét axe WCAG 2.1 AA
  * ở `chromium` + `mobile-chrome` trên các trang / trạng thái tương tác. Mỗi test quét nhiều trạng thái bằng
  * `expect.soft` (vi phạm ở trạng thái đầu không chặn việc quét các trạng thái sau). Chạy: `pnpm test:a11y`,
  * bảng vi phạm: `pnpm report:a11y`. Danh sách chấp nhận: `data/a11y-known.json`.
@@ -301,7 +301,14 @@ test.describe('A11y thanh toán payOS @a11y @stock', () => {
     'TC-34 checkout payOS, sandbox, kết quả chờ trả / đã huỷ',
     { tag: '@regression' },
     async (
-      { api, apiAs, checkoutPage: checkout, orderResultPage: result, paymentSandboxPage: sandbox, page },
+      {
+        api,
+        apiAs,
+        checkoutPage: checkout,
+        orderResultPage: result,
+        paymentSandboxPage: sandbox,
+        page,
+      },
       testInfo
     ) => {
       const sizeId = PAYOS_SIZES.uiLanes[laneOf(testInfo)];
@@ -318,7 +325,9 @@ test.describe('A11y thanh toán payOS @a11y @stock', () => {
 
       const khach1 = await apiAs('khach1');
       const order = await khach1.client.expectOk(
-        await khach1.order.create(orderBody([{ sizeId, quantity: 1 }], { paymentMethod: PAYMENT_PAYOS }))
+        await khach1.order.create(
+          orderBody([{ sizeId, quantity: 1 }], { paymentMethod: PAYMENT_PAYOS })
+        )
       );
       await result.goto(order.code);
       await expect(result.result).toHaveAttribute('data-state', 'pending');
@@ -514,4 +523,27 @@ test.describe('A11y quản trị @a11y', () => {
       }
     );
   });
+});
+
+test.describe('A11y quản lý người dùng @a11y', () => {
+  // Lát quan-ly-nguoi-dung (plan quan-ly-nguoi-dung §9 TC-24, §6.6): `/admin/users` có dữ liệu + dialog "Add User",
+  // cả chromium và mobile-chrome (bảng cuộn ngang, dialog rộng hết màn trừ lề).
+  test.use({ storageState: storageStateOf('admin') });
+
+  test(
+    'TC-45 /admin/users và dialog "Add User"',
+    { tag: '@regression' },
+    async ({ adminUserListPage: list, page }, testInfo) => {
+      await list.open();
+      await expect(list.rows.first()).toBeVisible();
+      await settle(page);
+      await scanA11y(page, testInfo, 'admin-users');
+
+      const dialog = await list.openCreate();
+      await dialog.submit.click();
+      await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+      await settle(page);
+      await scanA11y(page, testInfo, 'admin-user-dialog');
+    }
+  );
 });

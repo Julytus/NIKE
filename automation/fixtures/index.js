@@ -10,6 +10,7 @@ import { AdminProductListPage } from '../pages/AdminProductListPage.js';
 import { AdminLoginPage } from '../pages/AdminLoginPage.js';
 import { AdminOrderDetailPage } from '../pages/AdminOrderDetailPage.js';
 import { AdminOrderListPage } from '../pages/AdminOrderListPage.js';
+import { AdminUserListPage } from '../pages/AdminUserListPage.js';
 import { CartPage } from '../pages/CartPage.js';
 import { CheckoutPage } from '../pages/CheckoutPage.js';
 import { FavoritesPage } from '../pages/FavoritesPage.js';
@@ -41,6 +42,7 @@ import { labelsForFile, severityForTags } from '../utils/report-labels.js';
  *   adminProductFormPage: AdminProductFormPage,
  *   adminOrderListPage: AdminOrderListPage,
  *   adminOrderDetailPage: AdminOrderDetailPage,
+ *   adminUserListPage: AdminUserListPage,
  *   rolePage: RolePage,
  *   permissionPage: PermissionPage,
  *   resourcePage: ResourcePage,
@@ -66,7 +68,7 @@ import { labelsForFile, severityForTags } from '../utils/report-labels.js';
  * `test` dùng chung cho mọi spec:
  * - `api`: API client chưa đăng nhập.
  * - `apiAs(role)`: API client đã gắn token của vai trò (đăng nhập bằng API một lần mỗi worker).
- * - Page object: `loginPage`, `adminLayout`, `adminDashboardPage`, `adminProductListPage`, `adminProductFormPage`, `adminOrderListPage`, `adminOrderDetailPage`, `rolePage`, `permissionPage`, `resourcePage`, `homePage`, `infoPage`, `notFoundPage`, `signInPage`, `productListPage`, `productDetailPage`, `cartPage`, `favoritesPage`, `checkoutPage`, `orderResultPage`, `ordersPage`, `orderDetailPage`, `paymentSandboxPage`.
+ * - Page object: `loginPage`, `adminLayout`, `adminDashboardPage`, `adminProductListPage`, `adminProductFormPage`, `adminOrderListPage`, `adminOrderDetailPage`, `adminUserListPage`, `rolePage`, `permissionPage`, `resourcePage`, `homePage`, `infoPage`, `notFoundPage`, `signInPage`, `productListPage`, `productDetailPage`, `cartPage`, `favoritesPage`, `checkoutPage`, `orderResultPage`, `ordersPage`, `orderDetailPage`, `paymentSandboxPage`.
  * - `allureLabels` (tự chạy): gắn nhãn Allure epic / feature / severity + link tới plan theo đường dẫn spec
  *   (plan ci-bao-cao §6.3), spec không phải tự gắn.
  * Đăng nhập giao diện dùng `test.use({ storageState: storageStateOf('admin') })` (tạo ở auth.setup.js).
@@ -147,6 +149,10 @@ export const test = base.extend({
 
   adminOrderDetailPage: async ({ page }, use) => {
     await use(new AdminOrderDetailPage(page));
+  },
+
+  adminUserListPage: async ({ page }, use) => {
+    await use(new AdminUserListPage(page));
   },
 
   rolePage: async ({ page }, use) => {
