@@ -297,9 +297,13 @@ test.describe('tai-lieu-kiem-thu — script sinh bộ test case', () => {
     expect(out.messages.join('\n')).toContain('C/TC-01');
     expect(fs.existsSync(chk.outDir)).toBe(false);
 
-    // Bỏ TC thiếu khỏi plan C → --check thoát 0 (test mồ côi chỉ là cảnh báo)
+    // Bỏ TC thiếu khỏi plan C → --check thoát 0 (test mồ côi chỉ là cảnh báo).
+    // `\r?`: máy Windows có `core.autocrlf=true` checkout fixture với CRLF.
     const planC = path.join(chk.root, 'plan/C.md');
-    fs.writeFileSync(planC, fs.readFileSync(planC, 'utf8').replace(/^\| TC-01 \| unit .*\n/m, ''));
+    fs.writeFileSync(
+      planC,
+      fs.readFileSync(planC, 'utf8').replace(/^\| TC-01 \| unit .*\r?\n/m, '')
+    );
     const ok = await generate({ ...chk, check: true });
     expect(ok.exitCode, ok.messages.join('\n')).toBe(0);
   });

@@ -1,18 +1,23 @@
 package vn.aeoc.business.account.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import vn.aeoc.authenticate.service.auth.UserService;
 import vn.aeoc.base.constant.ErrorCode;
 import vn.aeoc.base.exception.AppException;
 import vn.aeoc.base.util.CommonUtils;
+import vn.aeoc.base.util.DbErrors;
 import vn.aeoc.entity.data.mysql.auth.User;
 import vn.aeoc.entity.data.response.CheckEmailResponse;
 import vn.aeoc.entity.data.response.TokenResponse;
 
 import java.util.Locale;
 
+@Slf4j
 @Service
 public class AccountService {
+    /** Số lần chạy tối đa khi đăng ký gặp deadlock (1 lần đầu + tối đa 2 lần thử lại). */
+    static final int MAX_REGISTER_ATTEMPTS = 3;
     /** Cùng giới hạn độ dài email với {@code /account/register} (cột user_app.email). */
     static final int EMAIL_MAX_LENGTH = 255;
     static final String MSG_EMAIL_EMPTY = "Please enter your email.";
@@ -24,8 +29,27 @@ public class AccountService {
         this.userService = userService;
     }
 
+    /**
+     * Đăng ký tài khoản mới; thử lại khi InnoDB chọn transaction làm nạn nhân deadlock (mã 1213 / SQLState 40001).
+     * Vòng thử lại phải nằm ở đây (ngoài {@code @Transactional} của {@link UserService#register}): sau deadlock
+     * MySQL đã rollback transaction nên không thể chạy lại trong cùng transaction; mỗi lần gọi qua proxy Spring
+     * là một transaction mới. Không thêm {@code @Transactional} vào {@link AccountService}.
+     */
     public TokenResponse register(User request) {
-        return userService.register(request);
+        String rawEmail = request == null ? null : request.getEmail();
+        String email = rawEmail == null ? "" : rawEmail.trim().toLowerCase(Locale.ROOT);
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return userService.register(request);
+            } catch (RuntimeException e) {
+                if (DbErrors.isDeadlock(e) && attempt < MAX_REGISTER_ATTEMPTS) {
+                    log.warn("Đăng ký gặp deadlock, thử lại lần {}/{}: email={}",
+                            attempt, MAX_REGISTER_ATTEMPTS - 1, email);
+                    continue;
+                }
+                throw e;
+            }
+        }
     }
 
     /**

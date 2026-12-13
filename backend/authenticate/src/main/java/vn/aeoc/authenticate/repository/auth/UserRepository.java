@@ -15,7 +15,9 @@ import vn.aeoc.entity.data.mysql.auth.User;
 import vn.entity.backend.tables.records.UserAppRecord;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static java.util.Arrays.asList;
 import static vn.entity.backend.tables.Role.ROLE;
@@ -172,5 +174,37 @@ public class UserRepository extends AbsMysqlRepository<UserAppRecord, User, Inte
 
     public void setActive(Integer id, Integer active) {
         updateFieldByCondition(USER_APP.ID.eq(id), USER_APP.ACTIVE, active);
+    }
+
+    /* ===== Dữ liệu demo (plan du-lieu-demo §3, §5.2) ===== */
+
+    /** Cập nhật thông tin khách demo theo plan du-lieu-demo §3 bước 3. */
+    public void updateDemoCustomer(User user) {
+        updateByCondition(USER_APP.ID.eq(user.getId()), user,
+                USER_APP.NAME, USER_APP.PHONE, USER_APP.GENDER,
+                USER_APP.CITY_NAME, USER_APP.SUBDISTRICT_NAME,
+                USER_APP.ACTIVE, USER_APP.REGIS_DATE);
+    }
+
+    /** Mọi SĐT khác null của tài khoản không khớp {@code emailKeyword} (tránh trùng SĐT đã có khi sinh khách demo). */
+    public Set<String> listPhonesExcludingEmail(String emailKeyword) {
+        Condition condition = USER_APP.PHONE.isNotNull();
+        if (StringUtils.isNotBlank(emailKeyword)) {
+            condition = condition.and(USER_APP.EMAIL.isNull()
+                    .or(DSL.not(SearchConditions.containsAny(emailKeyword, USER_APP.EMAIL))));
+        }
+        return new HashSet<>(dslContext.select(USER_APP.PHONE)
+                .from(USER_APP)
+                .where(condition)
+                .fetch(USER_APP.PHONE));
+    }
+
+    /** Đếm tài khoản có email chứa {@code emailKeyword}; {@code active} khác null thì lọc thêm trạng thái. */
+    public long countByEmailContains(String emailKeyword, Integer active) {
+        Condition condition = SearchConditions.containsAny(emailKeyword, USER_APP.EMAIL);
+        if (active != null) {
+            condition = condition.and(USER_APP.ACTIVE.eq(active));
+        }
+        return getCountWithCriteria(condition);
     }
 }

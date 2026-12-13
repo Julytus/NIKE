@@ -42,10 +42,12 @@
 | 4.1 | Kiểm thử hồi quy — luồng xuyên suốt e2e-flows, data-driven bộ lọc trên giao diện, network mocking nâng cao, rà tag smoke / regression, chạy đủ 4 trình duyệt | 20 | 16 | 16 | 0 | 0 |
 | 4.2 | Kiểm thử giao diện — visual regression (toHaveScreenshot) và khả năng truy cập (axe, WCAG 2.1 AA), sửa lỗi a11y, gắn vào CI | 18 | 4 | 4 | 0 | 0 |
 | 4.3 | CI và báo cáo kiểm thử — GitHub Actions smoke mỗi push + regression đêm theo ma trận trình duyệt, báo cáo gộp, Allure có lịch sử, bảng số liệu tự động | 15 | 0 | 0 | 0 | 0 |
-| 4.4 | Tài liệu kiểm thử — test plan (IEEE 829), bộ test case test-cases.xlsx sinh tự động, ma trận truy vết, báo cáo lỗi, báo cáo kết quả | 14 | 8 | 8 | 0 | 0 |
+| 4.4 | Tài liệu kiểm thử — test plan (IEEE 829), bộ test case test-cases.xlsx sinh tự động, ma trận truy vết, báo cáo lỗi, báo cáo kết quả | 14 | 8 | 4 | 0 | 0 |
+| — | Dữ liệu demo giống thật (khách hàng, đơn hàng, yêu thích) tự nạp trên mọi máy chạy local | 14 | 11 | 4 | 0 | 0 |
 | — | Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký | 8 | 7 | 7 | 0 | 1 |
 | — | Sửa lỗi CSDL bị che thành 400 không log (#23, BUG-04) và tìm kiếm không escape % _ (#24, BUG-17) | 15 | 14 | 3 | 0 | 0 |
-| **Tổng** | | **527** | **479** | **466** | **2** | **6** |
+| — | Sửa deadlock khi đăng ký trùng email đồng thời (#13, BUG-05) — thử lại khi InnoDB chọn làm nạn nhân | 9 | 8 | 4 | 0 | 0 |
+| **Tổng** | | **550** | **498** | **470** | **2** | **6** |
 
 ## 3. Chi tiết từng chức năng
 
@@ -647,16 +649,35 @@
 | TC-02 | khung | Ghép Playwright cùng tên + data-driven | tests/api/tai-lieu-kiem-thu.api.spec.js:216 | Pass |
 | TC-03 | khung | Annotation khác file + test mồ côi | tests/api/tai-lieu-kiem-thu.api.spec.js:243 | Pass |
 | TC-04 | khung | JUnit + `--check` | tests/api/tai-lieu-kiem-thu.api.spec.js:269 | Pass |
-| TC-05 | khung | Tính kết quả hồi quy | tests/api/tai-lieu-kiem-thu.api.spec.js:307 | Pass |
-| TC-06 | khung | Cấu trúc xlsx | tests/api/tai-lieu-kiem-thu.api.spec.js:326 | Pass |
-| TC-07 | khung | Chạy lại cho cùng kết quả | tests/api/tai-lieu-kiem-thu.api.spec.js:351 | Pass |
-| TC-08 | khung | Ca thủ công + yêu cầu | tests/api/tai-lieu-kiem-thu.api.spec.js:367 | Pass |
+| TC-05 | khung | Tính kết quả hồi quy | tests/api/tai-lieu-kiem-thu.api.spec.js:311 | Chưa chạy |
+| TC-06 | khung | Cấu trúc xlsx | tests/api/tai-lieu-kiem-thu.api.spec.js:330 | Chưa chạy |
+| TC-07 | khung | Chạy lại cho cùng kết quả | tests/api/tai-lieu-kiem-thu.api.spec.js:355 | Chưa chạy |
+| TC-08 | khung | Ca thủ công + yêu cầu | tests/api/tai-lieu-kiem-thu.api.spec.js:371 | Chưa chạy |
 | TC-09 | khung | Trên repo thật sau khi gắn nhãn |  | Chưa chạy |
 | TC-10 | chạy | Hồi quy toàn bộ |  | Chưa chạy |
 | TC-11 | tai-lieu | Test plan đủ và khớp số |  | Chưa chạy |
 | TC-12 | tai-lieu | Báo cáo lỗi đầy đủ |  | Chưa chạy |
 | TC-13 | tai-lieu | Ba nguồn số khớp nhau |  | Chưa chạy |
 | TC-14 | khung | Không làm lệch bộ test |  | Chưa chạy |
+
+### — du-lieu-demo — Dữ liệu demo giống thật (khách hàng, đơn hàng, yêu thích) tự nạp trên mọi máy chạy local
+
+| TC | Loại | Mô tả | Spec / lớp test | Kết quả |
+|---|---|---|---|---|
+| TC-01 | api | Nạp demo trả tóm tắt đúng và tất định | tests/api/du-lieu-demo.api.spec.js:107 | Chưa chạy |
+| TC-02 | api | Khách demo giống thật, không tạo trùng khi nạp lại | tests/api/du-lieu-demo.api.spec.js:128 | Chưa chạy |
+| TC-03 | api | Đơn demo nhất quán tiền và mốc thời gian | tests/api/du-lieu-demo.api.spec.js:153 | Chưa chạy |
+| TC-04 | api | Dashboard có số sau khi nạp | tests/api/du-lieu-demo.api.spec.js:204 | Chưa chạy |
+| TC-05 | api | Khách demo đăng nhập và thấy đơn / yêu thích của mình | tests/api/du-lieu-demo.api.spec.js:222 | Chưa chạy |
+| TC-06 | api | Tồn kho và tài khoản seed không bị đụng | tests/api/du-lieu-demo.api.spec.js:261 | Chưa chạy |
+| TC-07 | api | `reset` vẫn xoá đơn demo, giữ khách; quyền | tests/api/du-lieu-demo.api.spec.js:279 | Chưa chạy |
+| TC-08 | unit | Generator tất định | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
+| TC-09 | unit | Quy tắc đơn | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
+| TC-10 | unit | Quy tắc khách và yêu thích | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
+| TC-11 | unit | Runner | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataRunnerTest.java:18 (DemoDataRunnerTest) | Pass |
+| TC-12 | chạy | Máy mới tự có dữ liệu |  | Chưa chạy |
+| TC-13 | chạy | `pnpm demo:data` + xem giao diện, chụp ảnh tài liệu |  | Chưa chạy |
+| TC-14 | chạy | Hồi quy |  | Chưa chạy |
 
 ### — sua-deadlock-dang-ky — Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký
 
@@ -690,3 +711,17 @@
 | TC-13 | unit | Ghi log đúng mức | backend/base/src/test/java/vn/aeoc/base/exception/GlobalExceptionHandlerTest.java:22 (GlobalExceptionHandlerTest) | Pass |
 | TC-14 | unit | `SearchConditions.containsAny` escape ký tự đại diện | backend/base/src/test/java/vn/aeoc/base/util/SearchConditionsTest.java:13 (SearchConditionsTest) | Pass |
 | TC-15 | chạy | Hồi quy |  | Chưa chạy |
+
+### — sua-loi-dang-ky-trung-email — Sửa deadlock khi đăng ký trùng email đồng thời (#13, BUG-05) — thử lại khi InnoDB chọn làm nạn nhân
+
+| TC | Loại | Mô tả | Spec / lớp test | Kết quả |
+|---|---|---|---|---|
+| TC-01 | api | Bên giữ khoá rollback, 8 request cùng email: không còn deadlock lộ ra (#13) | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:52 | Chưa chạy |
+| TC-02 | api | Một request chờ bên giữ khoá rồi đăng ký được | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:91 | Chưa chạy |
+| TC-03 | api | `hold-email` không để lại dữ liệu | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:116 | Chưa chạy |
+| TC-04 | api | Đầu vào sai và phân quyền của `hold-email` | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:133 | Chưa chạy |
+| TC-05 | unit | Deadlock một lần → chạy lại và thành công | backend/business/src/test/java/vn/aeoc/business/account/service/AccountServiceRegisterRetryTest.java:26 (AccountServiceRegisterRetryTest) | Pass |
+| TC-06 | unit | Deadlock 3 lần liên tiếp → ném lỗi cuối | backend/business/src/test/java/vn/aeoc/business/account/service/AccountServiceRegisterRetryTest.java:26 (AccountServiceRegisterRetryTest) | Pass |
+| TC-07 | unit | Không thử lại với lỗi khác | backend/business/src/test/java/vn/aeoc/business/account/service/AccountServiceRegisterRetryTest.java:26 (AccountServiceRegisterRetryTest) | Pass |
+| TC-08 | unit | `DbErrors` | backend/base/src/test/java/vn/aeoc/base/util/DbErrorsTest.java:11 (DbErrorsTest) | Pass |
+| TC-09 | chạy | Hồi quy |  | Chưa chạy |

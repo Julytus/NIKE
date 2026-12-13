@@ -29,6 +29,9 @@ public class User {
     private Integer active;
     private Integer firstTime;
     private Integer gender;
+    private String cityName;
+    private String subdistrictName;
+    private Timestamp createdAt;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String token;
 }

@@ -67,6 +67,16 @@ public class FavoriteService extends BaseService<FavoriteRepository, Favorite, I
         return catalogService.favoriteCards(userId);
     }
 
+    /** Nhập sẵn một lượt yêu thích với mốc thời gian cho trước (dữ liệu demo, plan du-lieu-demo §7). */
+    public void importFavorite(Integer userId, Integer productId, LocalDateTime createdTime) {
+        repository.insertIgnore(userId, productId, createdTime);
+    }
+
+    /** Đếm số lượt yêu thích của các tài khoản có email chứa {@code emailKeyword}. */
+    public long countByCustomerEmail(String emailKeyword) {
+        return repository.countByCustomerEmail(emailKeyword);
+    }
+
     /** Xoá mọi yêu thích — cho {@code test-support/reset} (xoá trước bảng sản phẩm). */
     public void deleteAll() {
         repository.deleteAll();

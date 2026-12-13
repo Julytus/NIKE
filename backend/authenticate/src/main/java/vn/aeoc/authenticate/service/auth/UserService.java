@@ -22,6 +22,7 @@ import vn.aeoc.entity.data.mysql.auth.User;
 import vn.aeoc.entity.data.response.TokenResponse;
 
 import java.util.Locale;
+import java.util.Set;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static vn.aeoc.authenticate.util.SecurityUtils.toSimpleSecurityUser;
@@ -73,6 +74,35 @@ public class UserService extends BaseService<UserRepository, User, Integer> {
 
     public User getUserByEmail(String email) {
         return repository.getUserByEmail(email);
+    }
+
+    /**
+     * Tạo hoặc cập nhật khách demo theo email (plan du-lieu-demo §3 bước 3): đã có thì dùng lại {@code id} và
+     * cập nhật các cột nhân khẩu học / trạng thái; chưa có thì chèn mới.
+     */
+    public User upsertDemoCustomer(User customer) {
+        User existing = repository.getUserByEmail(customer.getEmail());
+        if (existing != null && existing.getId() != null) {
+            customer.setId(existing.getId());
+            repository.updateDemoCustomer(customer);
+            if (Integer.valueOf(0).equals(customer.getActive())) {
+                refreshTokenService.revokeAll(existing.getId());
+            }
+            evictAuthUser(existing.getId());
+            return customer;
+        }
+        customer.setId(null);
+        return insert(customer);
+    }
+
+    /** SĐT đã có của các tài khoản không khớp {@code emailKeyword} (dùng khi sinh SĐT khách demo). */
+    public Set<String> listPhonesExcludingEmail(String emailKeyword) {
+        return repository.listPhonesExcludingEmail(emailKeyword);
+    }
+
+    /** Đếm tài khoản theo email chứa {@code emailKeyword} và trạng thái {@code active} (null = tất cả). */
+    public long countByEmailContains(String emailKeyword, Integer active) {
+        return repository.countByEmailContains(emailKeyword, active);
     }
 
     /**

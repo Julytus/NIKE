@@ -15,6 +15,7 @@ import vn.entity.backend.tables.records.ProductSizeRecord;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import static vn.entity.backend.tables.Product.PRODUCT;
 import static vn.entity.backend.tables.ProductImage.PRODUCT_IMAGE;
@@ -47,6 +48,18 @@ public class ProductSizeRepository extends AbsMysqlRepository<ProductSizeRecord,
     /** Size của sản phẩm theo size_value tăng dần. */
     public List<ProductSize> listByProduct(Integer productId) {
         return getListByCriteria(PRODUCT_SIZE.PRODUCT_ID.eq(productId), PRODUCT_SIZE.SIZE_VALUE.asc());
+    }
+
+    /** Size của nhiều sản phẩm trong một truy vấn, nhóm theo {@code product_id} theo {@code size_value} tăng dần. */
+    public Map<Integer, List<ProductSize>> listByProducts(Collection<Integer> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Map.of();
+        }
+        return dslContext.select(getFields())
+                .from(PRODUCT_SIZE)
+                .where(PRODUCT_SIZE.PRODUCT_ID.in(productIds))
+                .orderBy(PRODUCT_SIZE.SIZE_VALUE.asc(), PRODUCT_SIZE.ID.asc())
+                .fetchGroups(PRODUCT_SIZE.PRODUCT_ID, ProductSize.class);
     }
 
     /**

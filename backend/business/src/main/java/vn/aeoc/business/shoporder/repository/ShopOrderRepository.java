@@ -259,6 +259,46 @@ public class ShopOrderRepository extends AbsMysqlRepository<ShopOrderRecord, Sho
         updateFieldByCondition(SHOP_ORDER.ID.eq(id), SHOP_ORDER.CODE, code);
     }
 
+    /* ---------- Dữ liệu demo (plan du-lieu-demo §3, §5.2, §5.3) ---------- */
+
+    public boolean existsAny() {
+        return exists(DSL.trueCondition());
+    }
+
+    /** Ghi cả {@code code} và {@code payment_ref} sau khi chèn đơn demo PAYOS. */
+    public void updateCodeAndPaymentRef(Integer id, String code, String paymentRef) {
+        ShopOrder patch = new ShopOrder();
+        patch.setCode(code);
+        patch.setPaymentRef(paymentRef);
+        updateByCondition(SHOP_ORDER.ID.eq(id), patch, SHOP_ORDER.CODE, SHOP_ORDER.PAYMENT_REF);
+    }
+
+    private static Condition byCustomerEmail(String emailKeyword) {
+        return DSL.exists(DSL.selectOne()
+                .from(USER_APP)
+                .where(USER_APP.ID.eq(SHOP_ORDER.USER_ID)
+                        .and(SearchConditions.containsAny(emailKeyword, USER_APP.EMAIL))));
+    }
+
+    /** Số đơn theo trạng thái của các khách có email chứa {@code emailKeyword}. */
+    public Map<String, Long> countByStatusForCustomerEmail(String emailKeyword) {
+        Field<Integer> total = DSL.count().as("total");
+        return dslContext.select(SHOP_ORDER.STATUS, total)
+                .from(SHOP_ORDER)
+                .where(byCustomerEmail(emailKeyword))
+                .groupBy(SHOP_ORDER.STATUS)
+                .fetchMap(SHOP_ORDER.STATUS, r -> r.get(total, Long.class));
+    }
+
+    /** Tổng {@code total} các đơn {@code DELIVERED} của các khách có email chứa {@code emailKeyword}. */
+    public long sumDeliveredTotalForCustomerEmail(String emailKeyword) {
+        BigDecimal sum = dslContext.select(DSL.sum(SHOP_ORDER.TOTAL))
+                .from(SHOP_ORDER)
+                .where(byCustomerEmail(emailKeyword).and(SHOP_ORDER.STATUS.eq(ShopOrder.STATUS_DELIVERED)))
+                .fetchOne(0, BigDecimal.class);
+        return sum == null ? 0L : sum.longValue();
+    }
+
     public void deleteAll() {
         delete(DSL.trueCondition());
     }

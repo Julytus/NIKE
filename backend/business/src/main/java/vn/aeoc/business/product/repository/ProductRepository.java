@@ -395,6 +395,16 @@ public class ProductRepository extends AbsMysqlRepository<ProductRecord, Product
         return getOne(PRODUCT.ID.eq(DSL.select(DSL.min(PRODUCT.ID)).from(PRODUCT)));
     }
 
+    /** Mọi sản phẩm đang bán theo id tăng dần, kèm {@code image_url} (ảnh {@code sort_order} nhỏ nhất) cho dữ liệu demo. */
+    public List<Product> listPublishedOrderedById() {
+        Field<String> minImageUrl = DSL.field(DSL.select(PRODUCT_IMAGE.URL)
+                .from(PRODUCT_IMAGE)
+                .where(PRODUCT_IMAGE.PRODUCT_ID.eq(PRODUCT.ID))
+                .orderBy(PRODUCT_IMAGE.SORT_ORDER.asc())
+                .limit(1)).as("image_url");
+        return getListByCriteriaWithJoin(mergeFields(minImageUrl), PRODUCT, published(), List.of(PRODUCT.ID.asc()));
+    }
+
     /** Xoá toàn bộ (chỉ dùng khi reset dữ liệu mẫu, sau khi đã xoá ảnh và size). */
     public void deleteAll() {
         delete(DSL.trueCondition());

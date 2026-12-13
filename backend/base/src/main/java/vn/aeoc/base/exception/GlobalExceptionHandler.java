@@ -21,12 +21,10 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 
 import vn.aeoc.base.constant.ErrorCode;
 import vn.aeoc.base.exception.ApiErrorResponse.FieldViolation;
+import vn.aeoc.base.util.DbErrors;
 
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Set;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -146,15 +144,7 @@ public class GlobalExceptionHandler {
 
     /** Tìm {@link SQLException} đầu tiên trong chuỗi {@code cause} (kể cả chính {@code ex}), tránh vòng lặp. */
     static SQLException findSqlException(Throwable ex) {
-        Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
-        Throwable current = ex;
-        while (current != null && visited.add(current)) {
-            if (current instanceof SQLException sqlEx) {
-                return sqlEx;
-            }
-            current = current.getCause();
-        }
-        return null;
+        return DbErrors.findSqlException(ex);
     }
 
     /**

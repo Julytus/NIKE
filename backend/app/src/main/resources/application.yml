@@ -90,6 +90,8 @@ upload:
   max-size: ${UPLOAD_MAX_SIZE:10MB}
 
 app:
+  demo-data:
+    enabled: false
   rate-limit:
     enabled: true
     max-requests: 120
