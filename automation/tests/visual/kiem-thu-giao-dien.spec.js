@@ -253,10 +253,12 @@ test.describe('Visual thanh toán payOS @visual', () => {
 
   test(
     'TC-35 trang kết quả chờ trả + trang sandbox',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'thanh-toan-payos TC-35' } },
     async ({ orderResultPage: result, paymentSandboxPage: sandbox, page }) => {
       const order = VISUAL_PAYOS_ORDER;
-      await page.route(apiPath('/shop-order/get'), (route) => route.fulfill({ json: okBody(order) }));
+      await page.route(apiPath('/shop-order/get'), (route) =>
+        route.fulfill({ json: okBody(order) })
+      );
       await page.route(apiPath(`/shop-order/payment-check/${order.id}`), (route) =>
         route.fulfill({ json: okBody(order) })
       );
@@ -288,7 +290,13 @@ test.describe('Visual quản trị @visual', () => {
     // Lát dashboard-giay (plan dashboard-giay §9 TC-19): mock số liệu cố định để ảnh chuẩn không đổi theo dữ liệu thật.
     test(
       'TC-13 bảng điều khiển',
-      { tag: '@regression' },
+      {
+        tag: '@regression',
+        annotation: [
+          { type: 'tc', description: 'kiem-thu-giao-dien TC-13' },
+          { type: 'tc', description: 'dashboard-giay TC-19' },
+        ],
+      },
       async ({ adminDashboardPage: dash, page }) => {
         await page.route(apiPath('/dashboard/summary'), (route) =>
           route.fulfill({ json: okBody(DASHBOARD_7) })
@@ -316,7 +324,10 @@ test.describe('Visual quản trị @visual', () => {
       'TC-43 danh sách sản phẩm quản trị',
       { tag: '@regression' },
       async ({ adminProductListPage: list, page, isMobile }) => {
-        test.skip(isMobile, 'Giao diện quản trị sản phẩm chỉ kiểm trên desktop (plan quan-ly-giay §1)');
+        test.skip(
+          isMobile,
+          'Giao diện quản trị sản phẩm chỉ kiểm trên desktop (plan quan-ly-giay §1)'
+        );
         await list.open();
         await expect(list.rows.first()).toBeVisible();
         await settle(page);
@@ -331,7 +342,10 @@ test.describe('Visual quản trị @visual', () => {
       'TC-44 danh sách đơn quản trị',
       { tag: '@regression' },
       async ({ adminOrderListPage: list, page, isMobile }) => {
-        test.skip(isMobile, 'Giao diện quản trị đơn chỉ kiểm trên desktop (plan quan-ly-don-hang §1)');
+        test.skip(
+          isMobile,
+          'Giao diện quản trị đơn chỉ kiểm trên desktop (plan quan-ly-don-hang §1)'
+        );
         await page.route(apiPath('/shop-order/status-count'), (route) =>
           route.fulfill({ json: okBody(ADMIN_ORDER_COUNT) })
         );

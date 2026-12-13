@@ -125,28 +125,25 @@ test.describe('Quản lý giày — giao diện đọc', () => {
   test.describe('noaccess', () => {
     test.use({ storageState: storageStateOf('noaccess') });
 
-    test(
-      'TC-17 quyền trên giao diện',
-      { tag: '@regression' },
-      async ({ adminLayout, page }) => {
-        /** @type {string[]} */
-        const failures = [];
-        page.on('response', (res) => {
-          if (apiPath('/product/list').test(res.url()) && res.status() === 200) failures.push(res.url());
-        });
+    test('TC-17 quyền trên giao diện', { tag: '@regression' }, async ({ adminLayout, page }) => {
+      /** @type {string[]} */
+      const failures = [];
+      page.on('response', (res) => {
+        if (apiPath('/product/list').test(res.url()) && res.status() === 200)
+          failures.push(res.url());
+      });
 
-        await adminLayout.goto();
-        await expect(adminLayout.greeting).toBeVisible();
-        await expect(adminLayout.navItem('Products')).toHaveCount(0);
-        await expect(adminLayout.navGroup('Catalog')).toHaveCount(0);
+      await adminLayout.goto();
+      await expect(adminLayout.greeting).toBeVisible();
+      await expect(adminLayout.navItem('Products')).toHaveCount(0);
+      await expect(adminLayout.navGroup('Catalog')).toHaveCount(0);
 
-        for (const path of ['/admin/products', '/admin/products/1']) {
-          await page.goto(path, { waitUntil: 'load' });
-          await expect(page.getByText(NO_PERMISSION)).toBeVisible();
-        }
-        expect(failures).toEqual([]);
+      for (const path of ['/admin/products', '/admin/products/1']) {
+        await page.goto(path, { waitUntil: 'load' });
+        await expect(page.getByText(NO_PERMISSION)).toBeVisible();
       }
-    );
+      expect(failures).toEqual([]);
+    });
   });
 });
 
@@ -230,7 +227,9 @@ test.describe('Quản lý giày — giao diện ghi @stock', () => {
       await expect(form.status).toHaveText('Hidden');
 
       await page.goto(`/t/${slug}`, { waitUntil: 'load' });
-      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Product Not Found');
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(
+        'Product Not Found'
+      );
     }
   );
 
@@ -274,11 +273,19 @@ test.describe('Quản lý giày — giao diện ghi @stock', () => {
       await form.sizeRowAt(2).stock.fill('-1');
       await form.save();
 
-      await expect(form.fieldError('Slug')).toHaveText('Use lowercase letters, numbers and hyphens only.');
-      await expect(form.fieldError('Sale Price')).toHaveText('Sale price must be lower than the price.');
+      await expect(form.fieldError('Slug')).toHaveText(
+        'Use lowercase letters, numbers and hyphens only.'
+      );
+      await expect(form.fieldError('Sale Price')).toHaveText(
+        'Sale price must be lower than the price.'
+      );
       await expect(form.sizeRowAt(1).error).toContainText('This size is already listed.');
-      await expect(form.sizeRowAt(2).error).toContainText('Enter a size between 16 and 50 (steps of 0.5).');
-      await expect(form.sizeRowAt(2).error).toContainText('Stock must be a whole number from 0 to 9999.');
+      await expect(form.sizeRowAt(2).error).toContainText(
+        'Enter a size between 16 and 50 (steps of 0.5).'
+      );
+      await expect(form.sizeRowAt(2).error).toContainText(
+        'Stock must be a whole number from 0 to 9999.'
+      );
       expect(updates.count).toBe(0);
 
       // Sửa hết cho hợp lệ, trừ Style Code trùng seed
@@ -338,7 +345,11 @@ test.describe('Quản lý giày — giao diện ghi @stock', () => {
     { tag: '@regression' },
     async ({ adminProductFormPage: form, apiAs, page }, testInfo) => {
       const admin = await apiAs('admin');
-      const p = await admin.productAdmin.createQaProduct(testInfo, {}, { images: ['png', 'jpg', 'webp'] });
+      const p = await admin.productAdmin.createQaProduct(
+        testInfo,
+        {},
+        { images: ['png', 'jpg', 'webp'] }
+      );
       created.push(p.id);
       const [a, b, c] = p.images.map((/** @type {{ id: number }} */ i) => i.id);
 
@@ -421,4 +432,3 @@ test.describe('Quản lý giày — giao diện ghi @stock', () => {
     }
   );
 });
-

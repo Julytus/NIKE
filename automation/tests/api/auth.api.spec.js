@@ -10,7 +10,7 @@ const SESSION_EXPIRED = 'Your session has expired. Please sign in again.';
 test.describe('API xác thực và đăng ký', () => {
   test(
     'TC-01 đăng nhập đúng trả token, refreshToken, userId',
-    { tag: '@smoke' },
+    { tag: '@smoke', annotation: { type: 'tc', description: 'khung-automation TC-01' } },
     async ({ api }) => {
       const result = await api.client.expectOk(await api.auth.login(accounts.admin));
 
@@ -21,15 +21,19 @@ test.describe('API xác thực và đăng ký', () => {
     }
   );
 
-  test('TC-02 đăng nhập sai mật khẩu', { tag: '@regression' }, async ({ api }) => {
-    const res = await api.auth.login({ email: accounts.admin.email, password: WRONG_PASSWORD });
+  test(
+    'TC-02 đăng nhập sai mật khẩu',
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-02' } },
+    async ({ api }) => {
+      const res = await api.auth.login({ email: accounts.admin.email, password: WRONG_PASSWORD });
 
-    await api.client.expectError(res, 400, 'Incorrect email or password.');
-  });
+      await api.client.expectError(res, 400, 'Incorrect email or password.');
+    }
+  );
 
   test(
     'TC-03 refresh cấp phiên mới, logout thu hồi refresh token',
-    { tag: '@smoke' },
+    { tag: '@smoke', annotation: { type: 'tc', description: 'khung-automation TC-03' } },
     async ({ api }) => {
       const login = await api.auth.loginOk(accounts.admin);
 
@@ -45,13 +49,17 @@ test.describe('API xác thực và đăng ký', () => {
     }
   );
 
-  test('TC-04 refresh token rác', { tag: '@regression' }, async ({ api }) => {
-    await api.client.expectError(await api.auth.refresh('abc'), 401, SESSION_EXPIRED);
-  });
+  test(
+    'TC-04 refresh token rác',
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-04' } },
+    async ({ api }) => {
+      await api.client.expectError(await api.auth.refresh('abc'), 401, SESSION_EXPIRED);
+    }
+  );
 
   test(
     'TC-05 đăng ký thành công rồi xem account/me',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-05' } },
     async ({ api, apiAs }) => {
       const email = uniqueEmail();
       const name = 'Auto Customer';
@@ -74,17 +82,25 @@ test.describe('API xác thực và đăng ký', () => {
   );
 
   for (const row of registerInvalid) {
-    test(`${row.id} đăng ký sai: ${row.case}`, { tag: '@regression' }, async ({ api }) => {
-      const body = {
-        ...row.body,
-        email: row.body.email === '{unique}' ? uniqueEmail() : row.body.email,
-      };
+    test(
+      `${row.id} đăng ký sai: ${row.case}`,
+      { tag: '@regression', annotation: { type: 'tc', description: `khung-automation ${row.id}` } },
+      async ({ api }) => {
+        const body = {
+          ...row.body,
+          email: row.body.email === '{unique}' ? uniqueEmail() : row.body.email,
+        };
 
-      await api.client.expectError(await api.account.register(body), row.status, row.message);
-    });
+        await api.client.expectError(await api.account.register(body), row.status, row.message);
+      }
+    );
   }
 
-  test('TC-10 gọi account/me không có token', { tag: '@regression' }, async ({ api }) => {
-    await api.client.expectError(await api.account.me(), 401);
-  });
+  test(
+    'TC-10 gọi account/me không có token',
+    { tag: '@regression', annotation: { type: 'tc', description: 'khung-automation TC-10' } },
+    async ({ api }) => {
+      await api.client.expectError(await api.account.me(), 401);
+    }
+  );
 });

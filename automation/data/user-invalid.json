@@ -1,16 +1,66 @@
 {
   "$comment": "Lát quan-ly-nguoi-dung TC-05 (plan §5.3 / §5.6): mỗi ca ghi đè body hợp lệ (email + SĐT duy nhất do test sinh). `remove`: bỏ khoá khỏi body; `{{c*n}}`: chuỗi n ký tự c; `rawBody`: gửi nguyên giá trị này làm body. Sau mỗi ca kiểm `list?keyword=<email duy nhất của body hợp lệ>` trả 0 dòng (không tạo dở).",
   "cases": [
-    { "case": "name rỗng", "override": { "name": "   " }, "status": 400, "message": "Please enter a full name." },
-    { "case": "name 101 ký tự", "override": { "name": "{{a*101}}" }, "status": 400, "message": "Name must be at most 100 characters." },
-    { "case": "email sai định dạng", "override": { "email": "abc" }, "status": 400, "message": "Please enter a valid email address." },
-    { "case": "email đã có", "override": { "email": "admin@nike.local" }, "status": 400, "message": "This email is already registered." },
-    { "case": "SĐT sai", "override": { "phone": "12345" }, "status": 400, "message": "Enter a valid 10-digit phone number starting with 0." },
-    { "case": "SĐT đã có", "override": { "phone": "0900000000" }, "status": 400, "message": "This phone number is already registered." },
-    { "case": "roleId thiếu", "remove": ["roleId"], "status": 400, "message": "Please choose a valid role." },
-    { "case": "roleId không có", "override": { "roleId": 999 }, "status": 400, "message": "Please choose a valid role." },
-    { "case": "mật khẩu 7 ký tự", "override": { "plainPassword": "Ab@1234" }, "status": 400, "message": "Password must be 8 to 72 characters." },
-    { "case": "mật khẩu 73 ký tự", "override": { "plainPassword": "{{x*73}}" }, "status": 400, "message": "Password must be 8 to 72 characters." },
+    {
+      "case": "name rỗng",
+      "override": { "name": "   " },
+      "status": 400,
+      "message": "Please enter a full name."
+    },
+    {
+      "case": "name 101 ký tự",
+      "override": { "name": "{{a*101}}" },
+      "status": 400,
+      "message": "Name must be at most 100 characters."
+    },
+    {
+      "case": "email sai định dạng",
+      "override": { "email": "abc" },
+      "status": 400,
+      "message": "Please enter a valid email address."
+    },
+    {
+      "case": "email đã có",
+      "override": { "email": "admin@nike.local" },
+      "status": 400,
+      "message": "This email is already registered."
+    },
+    {
+      "case": "SĐT sai",
+      "override": { "phone": "12345" },
+      "status": 400,
+      "message": "Enter a valid 10-digit phone number starting with 0."
+    },
+    {
+      "case": "SĐT đã có",
+      "override": { "phone": "0900000000" },
+      "status": 400,
+      "message": "This phone number is already registered."
+    },
+    {
+      "case": "roleId thiếu",
+      "remove": ["roleId"],
+      "status": 400,
+      "message": "Please choose a valid role."
+    },
+    {
+      "case": "roleId không có",
+      "override": { "roleId": 999 },
+      "status": 400,
+      "message": "Please choose a valid role."
+    },
+    {
+      "case": "mật khẩu 7 ký tự",
+      "override": { "plainPassword": "Ab@1234" },
+      "status": 400,
+      "message": "Password must be 8 to 72 characters."
+    },
+    {
+      "case": "mật khẩu 73 ký tự",
+      "override": { "plainPassword": "{{x*73}}" },
+      "status": 400,
+      "message": "Password must be 8 to 72 characters."
+    },
     { "case": "body là mảng", "rawBody": [], "status": 400, "message": "Malformed request body" }
   ]
 }

@@ -1,0 +1,3 @@
+{
+  "requirements": [{ "id": "R-01", "text": "Lọc đúng", "tests": ["A TC-01"] }]
+}

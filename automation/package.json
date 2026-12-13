@@ -21,6 +21,7 @@
     "test:a11y": "node scripts/run-phases.mjs tests/a11y/ --project=chromium --project=mobile-chrome",
     "visual:server": "node scripts/visual-server.mjs",
     "check:tags": "node scripts/check-tags.mjs",
+    "docs:test-cases": "node scripts/test-catalog.mjs",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --project=chromium --headed --workers=1",
     "report": "playwright show-report",
@@ -46,6 +47,7 @@
     "dotenv": "^17.2.0",
     "eslint": "^9.36.0",
     "eslint-plugin-playwright": "^2.2.0",
+    "exceljs": "^4.4.0",
     "globals": "^16.4.0",
     "prettier": "^3.6.2"
   }

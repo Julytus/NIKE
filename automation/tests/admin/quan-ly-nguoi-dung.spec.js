@@ -46,6 +46,8 @@ async function adminSignIn(page, account) {
   await login.goto('/login');
   await login.login(account);
   await expect(page).toHaveURL(/\/admin(\/|$)/);
+  // Chờ trang chào /admin hiện xong rồi mới goto trang khác: Firefox huỷ goto nếu còn lượt tải dở (plan tai-lieu-kiem-thu §12)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
 test.describe('Quản lý người dùng — giao diện', () => {

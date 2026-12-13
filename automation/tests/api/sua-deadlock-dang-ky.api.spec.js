@@ -54,7 +54,11 @@ async function registerMany(api, testInfo, round, count) {
  */
 async function expectAllRegistered(batch) {
   const outcomes = await Promise.all(
-    batch.map(async ({ email, res }) => ({ email, status: res.status(), body: await res.json().catch(() => null) }))
+    batch.map(async ({ email, res }) => ({
+      email,
+      status: res.status(),
+      body: await res.json().catch(() => null),
+    }))
   );
   const failed = outcomes.filter((o) => o.status !== 200 || o.body?.code !== 200);
   expect(
@@ -83,7 +87,9 @@ test.describe('Đăng ký / đăng nhập đồng thời — API', () => {
         const results = await expectAllRegistered(batch);
 
         results.forEach(expectTokenShape);
-        expect(new Set(results.map((r) => r.userId)).size, `vòng ${round}: userId trùng`).toBe(PER_ROUND);
+        expect(new Set(results.map((r) => r.userId)).size, `vòng ${round}: userId trùng`).toBe(
+          PER_ROUND
+        );
         results.forEach((r) => allRefreshTokens.add(r.refreshToken));
       }
 
@@ -110,7 +116,9 @@ test.describe('Đăng ký / đăng nhập đồng thời — API', () => {
         expect(me.name).toBe(name);
         expect(me.id).toBe(registered.userId);
 
-        const refreshed = await own.client.expectOk(await own.auth.refresh(registered.refreshToken));
+        const refreshed = await own.client.expectOk(
+          await own.auth.refresh(registered.refreshToken)
+        );
         expect(refreshed.token).toEqual(expect.any(String));
         expect(refreshed.refreshToken).not.toBe(registered.refreshToken);
 
@@ -121,27 +129,38 @@ test.describe('Đăng ký / đăng nhập đồng thời — API', () => {
     }
   );
 
-  test('TC-03 đăng ký trùng email đồng thời: một thắng, còn lại EMAIL_EXISTS', { tag: '@regression' }, async ({ api }, testInfo) => {
-    const email = raceEmail(testInfo, 'dup', 0);
-    const outcomes = await Promise.all(
-      Array.from({ length: 8 }, async () => {
-        const res = await api.account.register({ name: 'QA Race Dup', email, plainPassword: PASSWORD });
-        return { status: res.status(), body: await res.json().catch(() => null) };
-      })
-    );
+  test(
+    'TC-03 đăng ký trùng email đồng thời: một thắng, còn lại EMAIL_EXISTS',
+    { tag: '@regression' },
+    async ({ api }, testInfo) => {
+      const email = raceEmail(testInfo, 'dup', 0);
+      const outcomes = await Promise.all(
+        Array.from({ length: 8 }, async () => {
+          const res = await api.account.register({
+            name: 'QA Race Dup',
+            email,
+            plainPassword: PASSWORD,
+          });
+          return { status: res.status(), body: await res.json().catch(() => null) };
+        })
+      );
 
-    const summary = outcomes.map((o) => `${o.status} ${o.body?.message ?? ''}`);
-    expect(outcomes.filter((o) => o.status === 200), summary.join(' | ')).toHaveLength(1);
-    const losers = outcomes.filter((o) => o.status !== 200);
-    expect(losers).toHaveLength(7);
-    for (const loser of losers) {
-      expect(loser.status).toBe(400);
-      expect(loser.body?.message).toBe(EMAIL_EXISTS);
-      expect(loser.body?.message).not.toMatch(MASKED_DB_ERROR);
+      const summary = outcomes.map((o) => `${o.status} ${o.body?.message ?? ''}`);
+      expect(
+        outcomes.filter((o) => o.status === 200),
+        summary.join(' | ')
+      ).toHaveLength(1);
+      const losers = outcomes.filter((o) => o.status !== 200);
+      expect(losers).toHaveLength(7);
+      for (const loser of losers) {
+        expect(loser.status).toBe(400);
+        expect(loser.body?.message).toBe(EMAIL_EXISTS);
+        expect(loser.body?.message).not.toMatch(MASKED_DB_ERROR);
+      }
+
+      await api.client.expectOk(await api.auth.login({ email, password: PASSWORD }));
     }
-
-    await api.client.expectOk(await api.auth.login({ email, password: PASSWORD }));
-  });
+  );
 
   test(
     'TC-04 đăng nhập đồng thời cùng một tài khoản, chen thêm đăng ký',

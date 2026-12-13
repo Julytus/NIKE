@@ -224,7 +224,7 @@ test.describe('A11y yêu thích @a11y', () => {
   // Lát yeu-thich (plan yeu-thich §9 TC-14): khách mới thích giày 1, đăng nhập qua giao diện.
   test(
     'TC-14 /favorites (có thẻ + rỗng) và nút "Favourited" ở trang chi tiết',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'yeu-thich TC-14' } },
     async (
       { api, request, signInPage, favoritesPage: favorites, productDetailPage: pdp, page },
       testInfo
@@ -299,7 +299,7 @@ test.describe('A11y thanh toán payOS @a11y @stock', () => {
 
   test(
     'TC-34 checkout payOS, sandbox, kết quả chờ trả / đã huỷ',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'thanh-toan-payos TC-34' } },
     async (
       {
         api,
@@ -352,7 +352,7 @@ test.describe('A11y đơn của tôi @a11y @stock', () => {
   // Lát don-cua-toi (plan don-cua-toi §9 TC-18): khách mới 1 đơn, đăng nhập qua giao diện.
   test(
     'TC-18 /orders, /orders/$code và hộp "Cancel this order?"',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'don-cua-toi TC-18' } },
     async (
       { api, apiAs, request, signInPage, ordersPage: orders, orderDetailPage: detail, page },
       testInfo
@@ -389,7 +389,7 @@ test.describe('A11y quản trị đơn hàng @a11y @stock', () => {
 
   test(
     'TC-19 /admin/orders, /admin/orders/$code và hộp "Cancel order …?"',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'quan-ly-don-hang TC-19' } },
     async (
       {
         api,
@@ -482,7 +482,7 @@ test.describe('A11y quản trị @a11y', () => {
     // để quét đủ biểu đồ + bảng ẩn, hai bảng và hai trạng thái rỗng; TC-30 vẫn quét /admin với dữ liệu thật.
     test(
       'TC-42 dashboard: có số liệu và rỗng',
-      { tag: '@regression' },
+      { tag: '@regression', annotation: { type: 'tc', description: 'dashboard-giay TC-18' } },
       async ({ adminDashboardPage: dash, page }, testInfo) => {
         let summary = /** @type {unknown} */ (DASHBOARD_7);
         await page.route(apiPath('/dashboard/summary'), (route) =>
@@ -505,7 +505,7 @@ test.describe('A11y quản trị @a11y', () => {
     // Lát quan-ly-giay (plan quan-ly-giay §9 TC-24): ID đổi thành TC-41 vì TC-24 đã dùng cho giỏ hàng ở file này.
     test(
       'TC-41 trang quản trị sản phẩm: danh sách + form sửa',
-      { tag: '@regression' },
+      { tag: '@regression', annotation: { type: 'tc', description: 'quan-ly-giay TC-24' } },
       async ({ adminProductListPage: list, adminProductFormPage: form, page }, testInfo) => {
         test.skip(
           isMobile(testInfo),
@@ -532,7 +532,7 @@ test.describe('A11y quản lý người dùng @a11y', () => {
 
   test(
     'TC-45 /admin/users và dialog "Add User"',
-    { tag: '@regression' },
+    { tag: '@regression', annotation: { type: 'tc', description: 'quan-ly-nguoi-dung TC-24' } },
     async ({ adminUserListPage: list, page }, testInfo) => {
       await list.open();
       await expect(list.rows.first()).toBeVisible();

@@ -85,8 +85,11 @@ test.describe('Quản lý giày — API đọc', () => {
     for (let i = 1; i < result.items.length; i += 1) {
       const a = result.items[i - 1];
       const b = result.items[i];
-      const ordered = a.updatedTime > b.updatedTime || (a.updatedTime === b.updatedTime && a.id > b.id);
-      expect(ordered, `${a.id} (${a.updatedTime}) phải đứng trước ${b.id} (${b.updatedTime})`).toBe(true);
+      const ordered =
+        a.updatedTime > b.updatedTime || (a.updatedTime === b.updatedTime && a.id > b.id);
+      expect(ordered, `${a.id} (${a.updatedTime}) phải đứng trước ${b.id} (${b.updatedTime})`).toBe(
+        true
+      );
     }
   });
 
@@ -94,7 +97,12 @@ test.describe('Quản lý giày — API đọc', () => {
   const filterCases = [
     { name: 'keyword "air force"', query: { keyword: 'air force' }, total: 1, ids: [1] },
     { name: 'keyword theo style code "cw2288"', query: { keyword: 'cw2288' }, total: 1, ids: [1] },
-    { name: 'keyword có khoảng trắng, hoa thường', query: { keyword: '  AIR FORCE  ' }, total: 1, ids: [1] },
+    {
+      name: 'keyword có khoảng trắng, hoa thường',
+      query: { keyword: '  AIR FORCE  ' },
+      total: 1,
+      ids: [1],
+    },
     { name: 'status HIDDEN', query: { status: 'HIDDEN' }, total: 1, ids: [31] },
     { name: 'categoryId 5 (Football)', query: { categoryId: 5 }, total: 2 },
     {
@@ -128,7 +136,9 @@ test.describe('Quản lý giày — API đọc', () => {
 
     const p1 = await admin.client.expectOk(await productAdmin.get(1));
     const seed1 = seedBySlug('nike-air-force-1-07');
-    expect(p1.images.map((/** @type {{ sortOrder: number }} */ i) => i.sortOrder)).toEqual([1, 2, 3, 4, 5]);
+    expect(p1.images.map((/** @type {{ sortOrder: number }} */ i) => i.sortOrder)).toEqual([
+      1, 2, 3, 4, 5,
+    ]);
     expect(p1.sizes).toHaveLength(13);
     const values = p1.sizes.map((/** @type {{ sizeValue: number }} */ s) => Number(s.sizeValue));
     expect(values).toEqual([...values].sort((a, b) => a - b));
@@ -158,7 +168,11 @@ test.describe('Quản lý giày — API đọc', () => {
       ['list', 'VIEW', (a) => a.productAdmin.list()],
       ['get', 'VIEW', (a) => a.productAdmin.get(1)],
       ['update (thêm)', 'ADD', (a) => a.productAdmin.update({ name: 'QA no access' })],
-      ['update (sửa)', 'UPDATE', (a) => a.productAdmin.update({ id: 999999, name: 'QA no access' })],
+      [
+        'update (sửa)',
+        'UPDATE',
+        (a) => a.productAdmin.update({ id: 999999, name: 'QA no access' }),
+      ],
       ['image/upload', 'UPDATE', (a) => a.productAdmin.uploadImage(999999, imageFile('png'))],
       ['image/update', 'UPDATE', (a) => a.productAdmin.updateImages(999999, [1])],
       ['change-status', 'UPDATE', (a) => a.productAdmin.changeStatus(999999, 'HIDDEN')],
@@ -210,51 +224,57 @@ test.describe('Quản lý giày — API ghi @stock', () => {
     return product;
   }
 
-  test('TC-05 thêm sản phẩm, field do server quản', { tag: '@smoke' }, async ({ api, apiAs }, testInfo) => {
-    const admin = await apiAs('admin');
-    const body = qaProduct(testInfo, {
-      id: 0,
-      status: 'PUBLISHED',
-      createdTime: '2020-01-01T00:00:00',
-      updatedTime: '2020-01-01T00:00:00',
-      imageCount: 9,
-      totalStock: 999,
-      imageUrl: 'http://example.test/x.png',
-      categoryName: 'Hacked',
-      images: [{ id: 1, productId: 1, url: 'http://example.test/y.png', sortOrder: 1 }],
-      sizes: [
-        { id: 106, sizeLabel: 'XX', sizeValue: 42, stock: 10 },
-        { sizeValue: 43, stock: 10 },
-        { sizeValue: 40.5, stock: 0 },
-      ],
-    });
+  test(
+    'TC-05 thêm sản phẩm, field do server quản',
+    { tag: '@smoke' },
+    async ({ api, apiAs }, testInfo) => {
+      const admin = await apiAs('admin');
+      const body = qaProduct(testInfo, {
+        id: 0,
+        status: 'PUBLISHED',
+        createdTime: '2020-01-01T00:00:00',
+        updatedTime: '2020-01-01T00:00:00',
+        imageCount: 9,
+        totalStock: 999,
+        imageUrl: 'http://example.test/x.png',
+        categoryName: 'Hacked',
+        images: [{ id: 1, productId: 1, url: 'http://example.test/y.png', sortOrder: 1 }],
+        sizes: [
+          { id: 106, sizeLabel: 'XX', sizeValue: 42, stock: 10 },
+          { sizeValue: 43, stock: 10 },
+          { sizeValue: 40.5, stock: 0 },
+        ],
+      });
 
-    const result = await admin.client.expectOk(await admin.productAdmin.update(body));
-    created.push(result.id);
+      const result = await admin.client.expectOk(await admin.productAdmin.update(body));
+      created.push(result.id);
 
-    expect(result.id).toBeGreaterThan(31);
-    expect(result).toMatchObject({
-      slug: body.slug,
-      styleCode: body.styleCode,
-      name: body.name,
-      status: 'DRAFT',
-      categoryName: 'Football',
-      imageUrl: null,
-      imageCount: 0,
-      totalStock: 20,
-      images: [],
-    });
-    expect(result.createdTime).toBe(result.updatedTime);
-    expect(Math.abs(asVn(result.createdTime) - vnNow())).toBeLessThan(60_000);
-    expect(labelsOf(result.sizes)).toEqual(['EU 40.5', 'EU 42', 'EU 43']);
-    expect(result.sizes.map((/** @type {{ stock: number }} */ s) => s.stock)).toEqual([0, 10, 10]);
-    expect(result.sizes.map((/** @type {{ id: number }} */ s) => s.id)).not.toContain(106);
-    for (const s of result.sizes) expect(s.productId).toBe(result.id);
+      expect(result.id).toBeGreaterThan(31);
+      expect(result).toMatchObject({
+        slug: body.slug,
+        styleCode: body.styleCode,
+        name: body.name,
+        status: 'DRAFT',
+        categoryName: 'Football',
+        imageUrl: null,
+        imageCount: 0,
+        totalStock: 20,
+        images: [],
+      });
+      expect(result.createdTime).toBe(result.updatedTime);
+      expect(Math.abs(asVn(result.createdTime) - vnNow())).toBeLessThan(60_000);
+      expect(labelsOf(result.sizes)).toEqual(['EU 40.5', 'EU 42', 'EU 43']);
+      expect(result.sizes.map((/** @type {{ stock: number }} */ s) => s.stock)).toEqual([
+        0, 10, 10,
+      ]);
+      expect(result.sizes.map((/** @type {{ id: number }} */ s) => s.id)).not.toContain(106);
+      for (const s of result.sizes) expect(s.productId).toBe(result.id);
 
-    expect(await admin.client.expectOk(await admin.productAdmin.get(result.id))).toEqual(result);
-    // Nháp không lên cửa hàng
-    await api.client.expectError(await api.product.get(body.slug), 404, 'Product not found');
-  });
+      expect(await admin.client.expectOk(await admin.productAdmin.get(result.id))).toEqual(result);
+      // Nháp không lên cửa hàng
+      await api.client.expectError(await api.product.get(body.slug), 404, 'Product not found');
+    }
+  );
 
   test('TC-06 chuẩn hoá chuỗi, giá giảm 0', { tag: '@regression' }, async ({ apiAs }, testInfo) => {
     const admin = await apiAs('admin');
@@ -319,7 +339,10 @@ test.describe('Quản lý giày — API ghi @stock', () => {
       ],
     });
     const idOf = Object.fromEntries(
-      p.sizes.map((/** @type {{ sizeValue: number, id: number }} */ s) => [Number(s.sizeValue), s.id])
+      p.sizes.map((/** @type {{ sizeValue: number, id: number }} */ s) => [
+        Number(s.sizeValue),
+        s.id,
+      ])
     );
     await sleep(1100); // updated_time có độ phân giải giây
 
@@ -361,120 +384,156 @@ test.describe('Quản lý giày — API ghi @stock', () => {
     );
   });
 
-  test('TC-09 xuất bản / ẩn ra cửa hàng', { tag: '@regression' }, async ({ api, apiAs }, testInfo) => {
-    const admin = await apiAs('admin');
-    const { productAdmin } = admin;
-    const p = await createQa(admin, testInfo, { sizes: [] });
-    const NO_IMAGE = 'Add at least one image before publishing.';
+  test(
+    'TC-09 xuất bản / ẩn ra cửa hàng',
+    { tag: '@regression' },
+    async ({ api, apiAs }, testInfo) => {
+      const admin = await apiAs('admin');
+      const { productAdmin } = admin;
+      const p = await createQa(admin, testInfo, { sizes: [] });
+      const NO_IMAGE = 'Add at least one image before publishing.';
 
-    await admin.client.expectError(await productAdmin.changeStatus(p.id, 'PUBLISHED'), 400, NO_IMAGE);
+      await admin.client.expectError(
+        await productAdmin.changeStatus(p.id, 'PUBLISHED'),
+        400,
+        NO_IMAGE
+      );
 
-    const withSize = await admin.client.expectOk(
-      await productAdmin.update(editBody(p, { sizes: [{ sizeValue: 42, stock: 2 }] }))
-    );
-    const sizeId = withSize.sizes[0].id;
-    await admin.client.expectError(await productAdmin.changeStatus(p.id, 'PUBLISHED'), 400, NO_IMAGE);
+      const withSize = await admin.client.expectOk(
+        await productAdmin.update(editBody(p, { sizes: [{ sizeValue: 42, stock: 2 }] }))
+      );
+      const sizeId = withSize.sizes[0].id;
+      await admin.client.expectError(
+        await productAdmin.changeStatus(p.id, 'PUBLISHED'),
+        400,
+        NO_IMAGE
+      );
 
-    await admin.client.expectOk(await productAdmin.uploadImage(p.id, imageFile('png')));
-    const published = await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'PUBLISHED'));
-    expect(published.status).toBe('PUBLISHED');
+      await admin.client.expectOk(await productAdmin.uploadImage(p.id, imageFile('png')));
+      const published = await admin.client.expectOk(
+        await productAdmin.changeStatus(p.id, 'PUBLISHED')
+      );
+      expect(published.status).toBe('PUBLISHED');
 
-    const publicState = async () => {
-      const get = await api.product.get(p.slug);
-      const list = await api.client.expectOk(await api.product.list({ q: p.name }));
-      const check = await api.client.expectOk(await api.cart.check([{ sizeId, quantity: 1 }]));
-      return { get, list, check };
-    };
+      const publicState = async () => {
+        const get = await api.product.get(p.slug);
+        const list = await api.client.expectOk(await api.product.list({ q: p.name }));
+        const check = await api.client.expectOk(await api.cart.check([{ sizeId, quantity: 1 }]));
+        return { get, list, check };
+      };
 
-    const live = await publicState();
-    const detail = await api.client.expectOk(live.get);
-    expect(detail).toMatchObject({ slug: p.slug, price: 2500000, salePrice: null });
-    expect(detail.sizes).toHaveLength(1);
-    expect(live.list.items.map((/** @type {{ id: number }} */ i) => i.id)).toContain(p.id);
-    expect(live.check.items[0].status).toBe('AVAILABLE');
+      const live = await publicState();
+      const detail = await api.client.expectOk(live.get);
+      expect(detail).toMatchObject({ slug: p.slug, price: 2500000, salePrice: null });
+      expect(detail.sizes).toHaveLength(1);
+      expect(live.list.items.map((/** @type {{ id: number }} */ i) => i.id)).toContain(p.id);
+      expect(live.check.items[0].status).toBe('AVAILABLE');
 
-    await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'HIDDEN'));
-    const gone = await publicState();
-    await api.client.expectError(gone.get, 404, 'Product not found');
-    expect(gone.list.items.map((/** @type {{ id: number }} */ i) => i.id)).not.toContain(p.id);
-    expect(gone.check.items[0].status).toBe('UNAVAILABLE');
+      await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'HIDDEN'));
+      const gone = await publicState();
+      await api.client.expectError(gone.get, 404, 'Product not found');
+      expect(gone.list.items.map((/** @type {{ id: number }} */ i) => i.id)).not.toContain(p.id);
+      expect(gone.check.items[0].status).toBe('UNAVAILABLE');
 
-    await admin.client.expectError(await productAdmin.changeStatus(p.id, 'DRAFT'), 400, 'Invalid status.');
-    await admin.client.expectError(await productAdmin.changeStatus(p.id, 'abc'), 400, 'Invalid status.');
-    await admin.client.expectError(await productAdmin.changeStatus(999999, 'HIDDEN'), 404, NOT_FOUND);
+      await admin.client.expectError(
+        await productAdmin.changeStatus(p.id, 'DRAFT'),
+        400,
+        'Invalid status.'
+      );
+      await admin.client.expectError(
+        await productAdmin.changeStatus(p.id, 'abc'),
+        400,
+        'Invalid status.'
+      );
+      await admin.client.expectError(
+        await productAdmin.changeStatus(999999, 'HIDDEN'),
+        404,
+        NOT_FOUND
+      );
 
-    const hiddenAt = (await admin.client.expectOk(await productAdmin.get(p.id))).updatedTime;
-    await sleep(1100);
-    const again = await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'HIDDEN'));
-    expect(again.status).toBe('HIDDEN');
-    expect(again.updatedTime).toBe(hiddenAt);
-  });
-
-  test('TC-10 thiếu size khi xuất bản, chặn xoá hết khi đang bán', { tag: '@regression' }, async ({ apiAs }, testInfo) => {
-    const admin = await apiAs('admin');
-    const { productAdmin } = admin;
-    const p = await createQa(admin, testInfo, { sizes: [] }, { images: ['png'] });
-
-    await admin.client.expectError(
-      await productAdmin.changeStatus(p.id, 'PUBLISHED'),
-      400,
-      'Add at least one size before publishing.'
-    );
-    await admin.client.expectOk(
-      await productAdmin.update(editBody(p, { sizes: [{ sizeValue: 42, stock: 2 }] }))
-    );
-    await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'PUBLISHED'));
-
-    await admin.client.expectError(
-      await productAdmin.update(editBody(p, { sizes: [] })),
-      400,
-      'A published product needs at least one size.'
-    );
-    await admin.client.expectError(
-      await productAdmin.updateImages(p.id, []),
-      400,
-      'A published product needs at least one image.'
-    );
-
-    await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'HIDDEN'));
-    const emptied = await admin.client.expectOk(await productAdmin.update(editBody(p, { sizes: [] })));
-    expect(emptied.sizes).toEqual([]);
-  });
-
-  test('TC-11 tải ảnh thành công, giới hạn 5', { tag: '@regression' }, async ({ apiAs }, testInfo) => {
-    const admin = await apiAs('admin');
-    const { productAdmin } = admin;
-    const p = await createQa(admin, testInfo);
-    /** @type {('png' | 'jpg' | 'webp')[]} */
-    const kinds = ['png', 'jpg', 'webp', 'png', 'webp'];
-    const ext = { png: 'png', jpg: 'jpg', webp: 'webp' };
-
-    /** @type {Record<string, any>[]} */
-    let list = [];
-    for (const [i, kind] of kinds.entries()) {
-      list = await admin.client.expectOk(await productAdmin.uploadImage(p.id, imageFile(kind)));
-      expect(list).toHaveLength(i + 1);
-      expect(list.map((img) => img.sortOrder)).toEqual(list.map((_, k) => k + 1));
-      const added = list[i];
-      expect(added.productId).toBe(p.id);
-      expect(String(added.url)).toContain(`/products/${p.slug}/`);
-      expect(String(added.url)).toMatch(new RegExp(`\\.${ext[kind]}$`));
+      const hiddenAt = (await admin.client.expectOk(await productAdmin.get(p.id))).updatedTime;
+      await sleep(1100);
+      const again = await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'HIDDEN'));
+      expect(again.status).toBe('HIDDEN');
+      expect(again.updatedTime).toBe(hiddenAt);
     }
+  );
 
-    const res = await admin.client.request.get(list[0].url);
-    expect(res.status()).toBe(200);
-    expect(res.headers()['content-type']).toBe('image/png');
+  test(
+    'TC-10 thiếu size khi xuất bản, chặn xoá hết khi đang bán',
+    { tag: '@regression' },
+    async ({ apiAs }, testInfo) => {
+      const admin = await apiAs('admin');
+      const { productAdmin } = admin;
+      const p = await createQa(admin, testInfo, { sizes: [] }, { images: ['png'] });
 
-    const after = await admin.client.expectOk(await productAdmin.get(p.id));
-    expect(after.imageUrl).toBe(list[0].url);
-    expect(after.imageCount).toBe(5);
+      await admin.client.expectError(
+        await productAdmin.changeStatus(p.id, 'PUBLISHED'),
+        400,
+        'Add at least one size before publishing.'
+      );
+      await admin.client.expectOk(
+        await productAdmin.update(editBody(p, { sizes: [{ sizeValue: 42, stock: 2 }] }))
+      );
+      await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'PUBLISHED'));
 
-    await admin.client.expectError(
-      await productAdmin.uploadImage(p.id, imageFile('png')),
-      400,
-      'A product can have up to 5 images.'
-    );
-  });
+      await admin.client.expectError(
+        await productAdmin.update(editBody(p, { sizes: [] })),
+        400,
+        'A published product needs at least one size.'
+      );
+      await admin.client.expectError(
+        await productAdmin.updateImages(p.id, []),
+        400,
+        'A published product needs at least one image.'
+      );
+
+      await admin.client.expectOk(await productAdmin.changeStatus(p.id, 'HIDDEN'));
+      const emptied = await admin.client.expectOk(
+        await productAdmin.update(editBody(p, { sizes: [] }))
+      );
+      expect(emptied.sizes).toEqual([]);
+    }
+  );
+
+  test(
+    'TC-11 tải ảnh thành công, giới hạn 5',
+    { tag: '@regression' },
+    async ({ apiAs }, testInfo) => {
+      const admin = await apiAs('admin');
+      const { productAdmin } = admin;
+      const p = await createQa(admin, testInfo);
+      /** @type {('png' | 'jpg' | 'webp')[]} */
+      const kinds = ['png', 'jpg', 'webp', 'png', 'webp'];
+      const ext = { png: 'png', jpg: 'jpg', webp: 'webp' };
+
+      /** @type {Record<string, any>[]} */
+      let list = [];
+      for (const [i, kind] of kinds.entries()) {
+        list = await admin.client.expectOk(await productAdmin.uploadImage(p.id, imageFile(kind)));
+        expect(list).toHaveLength(i + 1);
+        expect(list.map((img) => img.sortOrder)).toEqual(list.map((_, k) => k + 1));
+        const added = list[i];
+        expect(added.productId).toBe(p.id);
+        expect(String(added.url)).toContain(`/products/${p.slug}/`);
+        expect(String(added.url)).toMatch(new RegExp(`\\.${ext[kind]}$`));
+      }
+
+      const res = await admin.client.request.get(list[0].url);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toBe('image/png');
+
+      const after = await admin.client.expectOk(await productAdmin.get(p.id));
+      expect(after.imageUrl).toBe(list[0].url);
+      expect(after.imageCount).toBe(5);
+
+      await admin.client.expectError(
+        await productAdmin.uploadImage(p.id, imageFile('png')),
+        400,
+        'A product can have up to 5 images.'
+      );
+    }
+  );
 
   test('TC-12 lỗi tải ảnh', { tag: '@regression' }, async ({ apiAs }, testInfo) => {
     const admin = await apiAs('admin');
@@ -486,7 +545,12 @@ test.describe('Quản lý giày — API ghi @stock', () => {
     /** @type {{ name: string, file?: ReturnType<typeof imageFile>, productId?: number, status: number, message: string }[]} */
     const cases = [
       { name: 'không có phần file', status: 400, message: 'Please choose an image.' },
-      { name: 'file 0 byte', file: imageFile('empty'), status: 400, message: 'Please choose an image.' },
+      {
+        name: 'file 0 byte',
+        file: imageFile('empty'),
+        status: 400,
+        message: 'Please choose an image.',
+      },
       { name: '.gif thật', file: imageFile('gif'), status: 415, message: ONLY },
       { name: '.svg', file: imageFile('svg'), status: 415, message: ONLY },
       {
@@ -501,7 +565,13 @@ test.describe('Quản lý giày — API ghi @stock', () => {
         status: 413,
         message: 'File exceeds the allowed size (10MB)',
       },
-      { name: 'productId không tồn tại', file: imageFile('png'), productId: 999999, status: 404, message: NOT_FOUND },
+      {
+        name: 'productId không tồn tại',
+        file: imageFile('png'),
+        productId: 999999,
+        status: 404,
+        message: NOT_FOUND,
+      },
     ];
     for (const c of cases) {
       await test.step(c.name, async () => {
@@ -541,47 +611,63 @@ test.describe('Quản lý giày — API ghi @stock', () => {
 
     const p1 = await admin.client.expectOk(await productAdmin.get(1));
     const foreign = p1.images[0].id;
-    await admin.client.expectError(await productAdmin.updateImages(p.id, [a.id, foreign]), 400, mismatch);
-    await admin.client.expectError(await productAdmin.updateImages(p.id, [a.id, a.id]), 400, mismatch);
+    await admin.client.expectError(
+      await productAdmin.updateImages(p.id, [a.id, foreign]),
+      400,
+      mismatch
+    );
+    await admin.client.expectError(
+      await productAdmin.updateImages(p.id, [a.id, a.id]),
+      400,
+      mismatch
+    );
     expect((await admin.client.expectOk(await productAdmin.get(1))).images).toHaveLength(5);
     expect((await admin.client.expectOk(await productAdmin.get(p.id))).images).toHaveLength(2);
 
     await admin.client.expectError(await productAdmin.updateImages(999999, [a.id]), 404, NOT_FOUND);
   });
 
-  test('TC-14 sửa tồn kho sản phẩm seed → cửa hàng + giỏ', { tag: '@regression' }, async ({ api, apiAs }) => {
-    const admin = await apiAs('admin');
-    const { productAdmin } = admin;
-    const slug = 'air-jordan-mule';
-    const seed = seedBySlug(slug);
-    const sizeId = sizeIdOf(slug, 'EU 42');
-    await admin.testSupport.setStockOk(sizeId, 20);
-
-    try {
-      const p = await admin.client.expectOk(await productAdmin.get(seed.id));
-      const body = editBody(p, {
-        sizes: p.sizes.map((/** @type {{ id: number, sizeValue: number, stock: number }} */ s) => ({
-          sizeValue: Number(s.sizeValue),
-          stock: s.id === sizeId ? 0 : s.stock,
-        })),
-      });
-      const updated = await admin.client.expectOk(await productAdmin.update(body));
-
-      const size = updated.sizes.find((/** @type {{ id: number }} */ s) => s.id === sizeId);
-      expect(size).toMatchObject({ sizeLabel: 'EU 42', stock: 0 });
-      expect(updated.sizes).toHaveLength(p.sizes.length);
-
-      const detail = await api.client.expectOk(await api.product.get(slug));
-      expect(detail.sizes.find((/** @type {{ id: number }} */ s) => s.id === sizeId).stock).toBe(0);
-      const check = await api.client.expectOk(await api.cart.check([{ sizeId, quantity: 1 }]));
-      expect(check.items[0].status).toBe('OUT_OF_STOCK');
-    } finally {
+  test(
+    'TC-14 sửa tồn kho sản phẩm seed → cửa hàng + giỏ',
+    { tag: '@regression' },
+    async ({ api, apiAs }) => {
+      const admin = await apiAs('admin');
+      const { productAdmin } = admin;
+      const slug = 'air-jordan-mule';
+      const seed = seedBySlug(slug);
+      const sizeId = sizeIdOf(slug, 'EU 42');
       await admin.testSupport.setStockOk(sizeId, 20);
+
+      try {
+        const p = await admin.client.expectOk(await productAdmin.get(seed.id));
+        const body = editBody(p, {
+          sizes: p.sizes.map(
+            (/** @type {{ id: number, sizeValue: number, stock: number }} */ s) => ({
+              sizeValue: Number(s.sizeValue),
+              stock: s.id === sizeId ? 0 : s.stock,
+            })
+          ),
+        });
+        const updated = await admin.client.expectOk(await productAdmin.update(body));
+
+        const size = updated.sizes.find((/** @type {{ id: number }} */ s) => s.id === sizeId);
+        expect(size).toMatchObject({ sizeLabel: 'EU 42', stock: 0 });
+        expect(updated.sizes).toHaveLength(p.sizes.length);
+
+        const detail = await api.client.expectOk(await api.product.get(slug));
+        expect(detail.sizes.find((/** @type {{ id: number }} */ s) => s.id === sizeId).stock).toBe(
+          0
+        );
+        const check = await api.client.expectOk(await api.cart.check([{ sizeId, quantity: 1 }]));
+        expect(check.items[0].status).toBe('OUT_OF_STOCK');
+      } finally {
+        await admin.testSupport.setStockOk(sizeId, 20);
+      }
+      const restored = await admin.client.expectOk(await productAdmin.get(seed.id));
+      expect(restored.totalStock).toBe(totalStockOf(seed));
+      expect(stockOf(seed).find((s) => s.sizeLabel === 'EU 42')?.stock).toBe(20);
     }
-    const restored = await admin.client.expectOk(await productAdmin.get(seed.id));
-    expect(restored.totalStock).toBe(totalStockOf(seed));
-    expect(stockOf(seed).find((s) => s.sizeLabel === 'EU 42')?.stock).toBe(20);
-  });
+  );
 
   test('TC-15 sửa giá không đổi đơn đã đặt', { tag: '@regression' }, async ({ api, apiAs }) => {
     const admin = await apiAs('admin');
