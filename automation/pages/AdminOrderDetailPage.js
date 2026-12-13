@@ -18,6 +18,9 @@ export class AdminOrderDetailPage extends BasePage {
     this.next = page.getByTestId('admin-order-next');
     this.cancel = page.getByTestId('admin-order-cancel');
     this.readonly = page.getByTestId('admin-order-readonly');
+    // Lát thanh-toan-payos §6.5: dòng "Waiting for the customer to pay online." thay hàng nút; khối thanh toán
+    this.awaitingNote = page.getByTestId('admin-order-awaiting');
+    this.paymentBlock = page.getByText(/^Payment: /).locator('xpath=..');
     this.items = page.getByTestId('admin-order-item');
     this.timeline = page.getByTestId('admin-order-timeline');
     this.timelineSteps = this.timeline.getByRole('listitem');

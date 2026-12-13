@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SectionError } from "@/components/shop/home/section-error";
 import { ShopButton } from "@/components/shop/ui/shop-button";
 import { apiErrorOf } from "@/lib/axios/error";
-import { canCancel, formatOrderDate } from "@/lib/shop/order-status";
+import { canCancel, formatOrderDate, formatTime } from "@/lib/shop/order-status";
 import { createShopOrderQueryOptions } from "@/lib/tanstack/options/shop-order";
 import type { ShopOrderDTO } from "@/lib/types/shop-order";
 import { CancelOrderDialog } from "./cancel-order-dialog";
@@ -17,7 +17,8 @@ import { OrderStatusLabel } from "./order-status-label";
 
 /**
  * Chi tiết đơn `/orders/$code` (plan don-cua-toi §6.3): "‹ Back to Orders", H1 "Order <mã>", ngày đặt · trạng thái,
- * tiến trình (đơn huỷ: hộp "Cancelled on …"), nút "Cancel Order" (chỉ đơn "PLACED") hoặc dòng khoá huỷ, rồi giao tới /
+ * tiến trình (đơn huỷ: hộp "Cancelled on …"; đơn payOS chờ trả: hộp vàng "Complete your payment by …" + "Continue Payment",
+ * plan thanh-toan-payos §6.3), nút "Cancel Order" (đơn "PLACED" / chờ trả) hoặc dòng khoá huỷ, rồi giao tới /
  * dòng / tổng dùng chung với trang xác nhận. 404 (không có / của người khác) → "Order Not Found" + "Back to Orders".
  */
 export function OrderDetailPage({ code }: { code: string }) {
@@ -49,6 +50,7 @@ export function OrderDetailPage({ code }: { code: string }) {
 function OrderDetail({ order }: { order: ShopOrderDTO }) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const cancelled = order.status === "CANCELLED";
+  const awaiting = order.status === "PENDING_PAYMENT";
 
   return (
     <div data-testid="order-detail" className="flex flex-col gap-8">
@@ -70,20 +72,36 @@ function OrderDetail({ order }: { order: ShopOrderDTO }) {
         >
           {order.cancelledBy === "STORE" ? "Cancelled by Nike on " : "Cancelled on "}
           {formatOrderDate(order.cancelledTime ?? order.updatedTime)}
+          {order.cancelledBy === "SYSTEM" && (
+            <span className="mt-1 block font-normal">Payment wasn&apos;t completed in time.</span>
+          )}
+        </p>
+      ) : awaiting ? (
+        <p data-testid="order-awaiting-note" className="rounded-[12px] bg-[#FEF6E6] p-4 text-base font-medium">
+          Complete your payment by {formatTime(order.paymentExpiresAt ?? "")} to place this order.
         </p>
       ) : (
         <OrderProgress status={order.status} />
       )}
 
       {canCancel(order.status) ? (
-        <ShopButton
-          variant="outline"
-          data-testid="order-cancel"
-          className="self-start"
-          onClick={() => setCancelOpen(true)}
-        >
-          Cancel Order
-        </ShopButton>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {awaiting && order.paymentUrl && (
+            <ShopButton asChild variant="primary" className="w-full sm:w-auto">
+              <a href={order.paymentUrl} data-testid="order-continue-payment">
+                Continue Payment
+              </a>
+            </ShopButton>
+          )}
+          <ShopButton
+            variant="outline"
+            data-testid="order-cancel"
+            className={awaiting ? "w-full sm:w-auto" : "self-start"}
+            onClick={() => setCancelOpen(true)}
+          >
+            Cancel Order
+          </ShopButton>
+        </div>
       ) : (
         !cancelled && (
           <p data-testid="order-cancel-locked" className="text-base text-(--sh-muted)">

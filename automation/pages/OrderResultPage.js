@@ -57,6 +57,15 @@ export class OrderResultPage extends BasePage {
     // Lát don-cua-toi §6.1: link chữ "View Order" dưới "Continue Shopping" → `/orders/<code>`
     this.viewOrder = page.getByTestId('order-view-link');
 
+    // Lát thanh-toan-payos §6.2: trạng thái đơn payOS (`data-state` của `order-result`) và nút theo trạng thái
+    this.continuePayment = page.getByTestId('order-continue-payment');
+    this.returnToBag = this.main.getByRole('link', { name: 'Return to Bag', exact: true });
+    this.cancelOrder = this.main.getByRole('button', { name: 'Cancel Order', exact: true });
+    this.cancelDialog = page.getByRole('alertdialog', { name: 'Cancel this order?' });
+    this.confirmCancel = this.cancelDialog.getByRole('button', {
+      name: /^(Cancel Order|Cancelling…)$/,
+    });
+
     this.notFound = page.getByTestId('order-not-found');
     // Lát don-cua-toi §6.3: ở `/orders/$code` link của khối "Order Not Found" là "Back to Orders"
     this.notFoundBack = this.notFound.getByRole('link', { name: 'Back to Orders', exact: true });
@@ -66,6 +75,11 @@ export class OrderResultPage extends BasePage {
     this.error = this.main.getByText("Couldn't load your order.", { exact: true });
     this.tryAgain = this.main.getByRole('button', { name: 'Try Again', exact: true });
     this.skeleton = page.getByTestId('order-skeleton');
+  }
+
+  /** `data-state` của trang kết quả: `pending` / `paid` / `cancelled` / `expired` (§6.2). */
+  state() {
+    return this.result.getAttribute('data-state');
   }
 
   /** Mở trang xác nhận của đơn `code`. @param {string} code */

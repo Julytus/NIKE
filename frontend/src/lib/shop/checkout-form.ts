@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CartLineDTO } from "@/lib/types/cart";
-import type { CreateShopOrderRequest } from "@/lib/types/shop-order";
+import type { CreateShopOrderRequest, PaymentMethod } from "@/lib/types/shop-order";
 
 /** Giá trị thô của form giao hàng (plan dat-hang §6.3). */
 export interface DeliveryValues {
@@ -51,15 +51,20 @@ export type DeliveryData = z.output<typeof deliverySchema>;
 
 /**
  * Body `POST /shop-order/create` (§6.7 bước 2): giá trị đã chuẩn hoá, ghi chú rỗng → `null`,
- * `items` = các dòng `AVAILABLE` của lần `check` mới nhất (thứ tự như giỏ).
+ * `items` = các dòng `AVAILABLE` của lần `check` mới nhất (thứ tự như giỏ); `paymentMethod` là lựa chọn ở khối
+ * "Payment" (plan thanh-toan-payos §6.1, mặc định COD).
  */
-export function toCreateRequest(values: DeliveryData, lines: CartLineDTO[]): CreateShopOrderRequest {
+export function toCreateRequest(
+  values: DeliveryData,
+  lines: CartLineDTO[],
+  paymentMethod: PaymentMethod = "COD"
+): CreateShopOrderRequest {
   return {
     receiverName: values.receiverName,
     phone: values.phone,
     address: values.address,
     note: values.note || null,
-    paymentMethod: "COD",
+    paymentMethod,
     items: lines
       .filter((l) => l.status === "AVAILABLE")
       .map((l) => ({ sizeId: l.sizeId, quantity: l.quantity }))

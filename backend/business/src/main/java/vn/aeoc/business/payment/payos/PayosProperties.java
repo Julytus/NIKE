@@ -12,6 +12,10 @@ public class PayosProperties {
     private String clientId;
     private String apiKey;
     private String checksumKey;
+    /** Cổng khi khởi động: {@code PAYOS} (mặc định) hoặc {@code SANDBOX}; đổi lúc chạy qua test-support (plan thanh-toan-payos §3). */
+    private String gateway = "PAYOS";
+    /** Khoá ký / kiểm webhook của cổng sandbox. */
+    private String sandboxChecksumKey = "nike-sandbox-checksum-key";
 
     public boolean isConfigured() {
         return clientId != null && !clientId.isBlank()

@@ -3,7 +3,8 @@ import { API_URL } from '../utils/env.js';
 /**
  * API đơn hàng của khách đã đăng nhập (plan dat-hang §5): `POST /shop-order/create` (đặt COD),
  * `GET /shop-order/get?code=` (chỉ chủ đơn); plan don-cua-toi §5: `GET /shop-order/my-list` (đơn của tôi, phân trang),
- * `POST /shop-order/cancel/{id}` (khách huỷ đơn PLACED, hoàn kho). Trả response thô để test tự kiểm status.
+ * `POST /shop-order/cancel/{id}` (khách huỷ đơn PLACED / PENDING_PAYMENT, hoàn kho); plan thanh-toan-payos §5.2:
+ * `POST /shop-order/payment-check/{id}` (hỏi cổng trạng thái thanh toán). Trả response thô để test tự kiểm status.
  */
 export class OrderApi {
   /** @param {import('./ApiClient.js').ApiClient} client */
@@ -59,5 +60,13 @@ export class OrderApi {
   /** Gọi sai method (GET) vào `cancel`. @param {number | string} id */
   cancelWithGet(id) {
     return this.client.get(`/shop-order/cancel/${id}`);
+  }
+
+  /**
+   * Hỏi cổng trạng thái thanh toán của đơn PAYOS chờ trả (plan thanh-toan-payos §5.2). Không gửi body.
+   * @param {number | string} id
+   */
+  paymentCheck(id) {
+    return this.client.post(`/shop-order/payment-check/${id}`);
   }
 }

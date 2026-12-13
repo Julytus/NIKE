@@ -42,8 +42,8 @@
       "message": "Please enter a delivery address."
     },
     {
-      "name": "paymentMethod PAYOS",
-      "set": { "paymentMethod": "PAYOS" },
+      "name": "paymentMethod CARD (PAYOS nay hợp lệ — plan thanh-toan-payos §5.1)",
+      "set": { "paymentMethod": "CARD" },
       "message": "This payment method is not available."
     },
     {

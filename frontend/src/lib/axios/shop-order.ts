@@ -29,3 +29,12 @@ export async function cancelShopOrder(id: number): Promise<ShopOrderDTO> {
   const res = await axiosInstance.post<ApiResponse<ShopOrderDTO>>(`/shop-order/cancel/${id}`);
   return res.data.result;
 }
+
+/**
+ * `POST /shop-order/payment-check/{id}` — đơn payOS còn chờ trả thì backend hỏi cổng và cập nhật (đã trả / huỷ /
+ * hết hạn); đơn khác trả nguyên (plan thanh-toan-payos §5.2).
+ */
+export async function checkShopOrderPayment(id: number): Promise<ShopOrderDTO> {
+  const res = await axiosInstance.post<ApiResponse<ShopOrderDTO>>(`/shop-order/payment-check/${id}`);
+  return res.data.result;
+}

@@ -167,16 +167,74 @@ public class ShopOrderRepository extends AbsMysqlRepository<ShopOrderRecord, Sho
                         r.get(orders, Long.class)));
     }
 
-    /** Số đơn đặt trong khoảng {@code [from, to)} theo {@code created_time}, mọi trạng thái. */
+    /**
+     * Số đơn đặt trong khoảng {@code [from, to)} theo {@code created_time}, mọi trạng thái; bỏ đơn payOS chưa từng
+     * thanh toán (plan thanh-toan-payos §5.5).
+     */
     public long countPlacedBetween(LocalDateTime from, LocalDateTime to) {
-        return getCountWithCriteria(SHOP_ORDER.CREATED_TIME.ge(from).and(SHOP_ORDER.CREATED_TIME.lt(to)));
+        return getCountWithCriteria(SHOP_ORDER.CREATED_TIME.ge(from)
+                .and(SHOP_ORDER.CREATED_TIME.lt(to))
+                .and(notUnpaidPayos()));
     }
 
-    /** Số đơn đặt trong khoảng {@code [from, to)} theo {@code created_time} đang ở trạng thái {@code status}. */
+    /**
+     * Số đơn đặt trong khoảng {@code [from, to)} theo {@code created_time} đang ở trạng thái {@code status}; bỏ đơn payOS
+     * chưa từng thanh toán (vd huỷ vì quá hạn).
+     */
     public long countPlacedBetween(LocalDateTime from, LocalDateTime to, String status) {
         return getCountWithCriteria(SHOP_ORDER.CREATED_TIME.ge(from)
                 .and(SHOP_ORDER.CREATED_TIME.lt(to))
-                .and(SHOP_ORDER.STATUS.eq(status)));
+                .and(SHOP_ORDER.STATUS.eq(status))
+                .and(notUnpaidPayos()));
+    }
+
+    /** Không phải đơn payOS chưa từng trả ({@code payment_method = 'PAYOS' AND paid_time IS NULL}). */
+    private static Condition notUnpaidPayos() {
+        return DSL.not(SHOP_ORDER.PAYMENT_METHOD.eq(ShopOrder.PAYMENT_PAYOS).and(SHOP_ORDER.PAID_TIME.isNull()));
+    }
+
+    /* ---------- Thanh toán payOS (plan thanh-toan-payos §7.2) ---------- */
+
+    public ShopOrder getByPayosOrderCode(long payosOrderCode) {
+        return getOne(SHOP_ORDER.PAYOS_ORDER_CODE.eq(payosOrderCode));
+    }
+
+    /** Ghi thông tin link sau khi cổng tạo xong (trong transaction tạo đơn). */
+    public void updatePayment(Integer id, long payosOrderCode, String paymentUrl, LocalDateTime expiresAt) {
+        ShopOrder payment = new ShopOrder();
+        payment.setPayosOrderCode(payosOrderCode);
+        payment.setPaymentUrl(paymentUrl);
+        payment.setPaymentExpiresAt(expiresAt);
+        updateByCondition(SHOP_ORDER.ID.eq(id), payment,
+                SHOP_ORDER.PAYOS_ORDER_CODE, SHOP_ORDER.PAYMENT_URL, SHOP_ORDER.PAYMENT_EXPIRES_AT);
+    }
+
+    /**
+     * Ghi nhận đã trả: {@code PENDING_PAYMENT → PLACED} chỉ khi còn chờ (UPDATE có điều kiện — webhook lặp, nhiều webhook
+     * cùng lúc, webhook đua job: đúng một bên đổi được).
+     * @return số dòng đổi (0 hoặc 1)
+     */
+    public int markPaid(Integer id, LocalDateTime now, String paymentRef) {
+        ShopOrder paid = new ShopOrder();
+        paid.setStatus(ShopOrder.STATUS_PLACED);
+        paid.setPaidTime(now);
+        paid.setPaymentRef(paymentRef);
+        paid.setUpdatedTime(now);
+        return updateByCondition(
+                SHOP_ORDER.ID.eq(id).and(SHOP_ORDER.STATUS.eq(ShopOrder.STATUS_PENDING_PAYMENT)), paid,
+                SHOP_ORDER.STATUS, SHOP_ORDER.PAID_TIME, SHOP_ORDER.PAYMENT_REF, SHOP_ORDER.UPDATED_TIME);
+    }
+
+    /** Đơn còn chờ trả đã quá hạn, hạn sớm nhất trước (index {@code idx_shop_order_pay_expiry}). */
+    public List<ShopOrder> listOverdue(LocalDateTime now) {
+        return getListByCriteria(SHOP_ORDER.STATUS.eq(ShopOrder.STATUS_PENDING_PAYMENT)
+                        .and(SHOP_ORDER.PAYMENT_EXPIRES_AT.lt(now)),
+                SHOP_ORDER.PAYMENT_EXPIRES_AT.asc());
+    }
+
+    /** test-support/payment-expire: đặt thẳng hạn thanh toán. */
+    public void expirePayment(Integer id, LocalDateTime at) {
+        updateFieldByCondition(SHOP_ORDER.ID.eq(id), SHOP_ORDER.PAYMENT_EXPIRES_AT, at);
     }
 
     /**

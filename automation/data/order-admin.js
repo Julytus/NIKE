@@ -134,6 +134,7 @@ export const ADMIN_ORDER_TEXT = Object.freeze({
 /** Tên tab trạng thái (plan §6.2), theo thứ tự hiển thị. */
 export const STATUS_TABS = Object.freeze([
   'All',
+  'Awaiting Payment',
   'Order Placed',
   'Confirmed',
   'Shipped',
@@ -153,3 +154,54 @@ export function formatAdminDate(iso) {
 
 /** "1 order" / "<n> orders". @param {number} n */
 export const ordersText = (n) => `${n} ${n === 1 ? 'order' : 'orders'}`;
+
+/**
+ * Mock `GET /shop-order/status-count` cho ảnh chuẩn `admin-orders.png` (visual TC-44): nhãn tab cố định; đủ 7 khoá,
+ * `PENDING_PAYMENT` đứng ngay sau `ALL` (plan thanh-toan-payos §5.5).
+ */
+export const ADMIN_ORDER_COUNT = Object.freeze({
+  ALL: 13,
+  PENDING_PAYMENT: 1,
+  PLACED: 4,
+  CONFIRMED: 3,
+  SHIPPING: 2,
+  DELIVERED: 2,
+  CANCELLED: 1,
+});
+
+/**
+ * Mock 3 dòng `GET /shop-order/list` cho visual TC-44 (thân bảng bị che, chỉ cần số dòng và dạng dữ liệu đúng).
+ * @type {ReadonlyArray<Record<string, unknown>>}
+ */
+export const ADMIN_ORDER_ROWS = Object.freeze(
+  /** @type {const} */ (['PLACED', 'CONFIRMED', 'DELIVERED']).map((status, i) => ({
+    id: 900 + i,
+    code: `DH26121300${i + 1}`,
+    userId: 5,
+    receiverName: 'QA Visual',
+    phone: '0900000000',
+    address: '1 Test Street',
+    note: null,
+    itemCount: i + 1,
+    subtotal: 2_929_000 * (i + 1),
+    shippingFee: 0,
+    total: 2_929_000 * (i + 1),
+    paymentMethod: 'COD',
+    status,
+    createdTime: '2026-12-13T08:00:00Z',
+    updatedTime: '2026-12-13T08:00:00Z',
+    cancelledTime: null,
+    confirmedTime: null,
+    shippedTime: null,
+    deliveredTime: null,
+    cancelledBy: null,
+    payosOrderCode: null,
+    paymentUrl: null,
+    paymentExpiresAt: null,
+    paidTime: null,
+    paymentRef: null,
+    customerName: 'QA Visual',
+    customerEmail: 'qa.visual@nike.local',
+    items: null,
+  }))
+);

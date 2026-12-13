@@ -8,6 +8,7 @@ type TabKey = "ALL" | ShopOrderStatus;
 
 const ORDER_TABS: readonly { value: TabKey; label: string }[] = [
   { value: "ALL", label: "All" },
+  { value: "PENDING_PAYMENT", label: ORDER_STATUS_LABELS.PENDING_PAYMENT },
   { value: "PLACED", label: ORDER_STATUS_LABELS.PLACED },
   { value: "CONFIRMED", label: ORDER_STATUS_LABELS.CONFIRMED },
   { value: "SHIPPING", label: ORDER_STATUS_LABELS.SHIPPING },
@@ -16,7 +17,8 @@ const ORDER_TABS: readonly { value: TabKey; label: string }[] = [
 ];
 
 /**
- * Thanh tab trạng thái kèm đếm (plan quan-ly-don-hang §6.2): "All (<n>)", "Order Placed (<n>)"…
+ * Thanh tab trạng thái kèm đếm (plan quan-ly-don-hang §6.2): "All (<n>)", "Awaiting Payment (<n>)" (plan
+ * thanh-toan-payos §6.5), "Order Placed (<n>)"…
  * Đặt `toolbar` giữa `TabsList` và `TabsContent` để thanh tìm kiếm không bị unmount khi đổi tab,
  * đồng thời giữ đủ `TabsContent` cho mọi `TabsTrigger` (khớp `aria-controls` theo WCAG 2.1 AA).
  */

@@ -1,7 +1,13 @@
 import { infiniteQueryOptions, mutationOptions, queryOptions } from "@tanstack/react-query";
 
 import { apiErrorOf } from "@/lib/axios/error";
-import { cancelShopOrder, createShopOrder, getMyShopOrders, getShopOrder } from "@/lib/axios/shop-order";
+import {
+  cancelShopOrder,
+  checkShopOrderPayment,
+  createShopOrder,
+  getMyShopOrders,
+  getShopOrder
+} from "@/lib/axios/shop-order";
 import { queryClient } from "@/lib/tanstack/query-client";
 import type { ShopOrderDTO } from "@/lib/types/shop-order";
 
@@ -24,6 +30,33 @@ export const createShopOrderQueryOptions = (code: string) =>
     queryFn: () => getShopOrder(code),
     staleTime: 60_000,
     retry: (failureCount, error) => apiErrorOf(error).status !== 404 && failureCount < 1
+  });
+
+/** Chu kỳ hỏi lại trạng thái thanh toán khi đơn payOS còn chờ trả (plan thanh-toan-payos §6.2). */
+export const PAYMENT_CHECK_INTERVAL_MS = 5_000;
+
+/**
+ * Hỏi trạng thái thanh toán của đơn payOS đang chờ (plan thanh-toan-payos §6.2): chạy ngay khi mở trang kết quả và mỗi
+ * 5 giây. Kết quả ghi đè cache `get` của đơn, nên khi đơn rời `PENDING_PAYMENT` trang tự đổi trạng thái và component
+ * tắt query này (`enabled`). Đơn đổi trạng thái thì làm mới `/orders`. Lỗi (cổng / mạng) bỏ qua, lượt sau hỏi lại.
+ */
+export const createPaymentCheckQueryOptions = (order: Pick<ShopOrderDTO, "id" | "code">) =>
+  queryOptions({
+    queryKey: [...SHOP_ORDER_QUERY_KEY, "payment-check", order.id, order.code],
+    queryFn: async () => {
+      const checked = await checkShopOrderPayment(order.id);
+      queryClient.setQueryData(detailKey(checked.code), checked);
+      if (checked.status !== "PENDING_PAYMENT") {
+        void queryClient.invalidateQueries({ queryKey: MY_SHOP_ORDERS_QUERY_KEY });
+      }
+      return checked;
+    },
+    refetchInterval: PAYMENT_CHECK_INTERVAL_MS,
+    // Tab ẩn vẫn hỏi: khách thường trả bằng app ngân hàng trên điện thoại, quay lại tab thấy kết quả ngay
+    refetchIntervalInBackground: true,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false
   });
 
 /** Danh sách đơn của tôi, tải thêm bằng nút "Load More" (plan don-cua-toi §6.2). */

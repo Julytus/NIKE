@@ -3,7 +3,8 @@
  * `GET /test-support/summary` đếm dữ liệu mẫu, `POST /test-support/reset` nạp lại từ `products.json`,
  * `POST /test-support/stock` đặt tồn kho một size (plan dat-hang §5.4), `POST /test-support/order-status` đặt thẳng
  * trạng thái đơn (plan don-cua-toi §5.4), `POST /test-support/order-time` đặt thẳng ngày đặt / ngày giao của đơn
- * (plan dashboard-giay §5.2).
+ * (plan dashboard-giay §5.2); plan thanh-toan-payos §5.6: `POST /test-support/payment-gateway` (đổi cổng PAYOS / SANDBOX,
+ * giả lập cổng sập, tắt webhook sandbox), `payment-expire` (lùi hạn thanh toán), `run-payment-expiry` (chạy job ngay).
  */
 export class TestSupportApi {
   /** @param {import('./ApiClient.js').ApiClient} client */
@@ -70,5 +71,41 @@ export class TestSupportApi {
   /** Như `setOrderTime`, khẳng định thành công, trả đơn sau khi đổi. @param {Record<string, unknown>} body */
   async setOrderTimeOk(body) {
     return this.client.expectOk(await this.setOrderTime(body));
+  }
+
+  /**
+   * Đổi cổng thanh toán. Gửi nguyên `body` để thử body sai.
+   * @param {{ gateway?: string, sandboxDown?: boolean, sandboxWebhook?: boolean } | Record<string, unknown>} body
+   */
+  setPaymentGateway(body) {
+    return this.client.post('/test-support/payment-gateway', body);
+  }
+
+  /**
+   * Đổi cổng và khẳng định thành công, trả `{ gateway, previous, sandboxDown, sandboxWebhook }`.
+   * @param {{ gateway: 'PAYOS' | 'SANDBOX', sandboxDown?: boolean, sandboxWebhook?: boolean }} body
+   */
+  async setPaymentGatewayOk(body) {
+    return this.client.expectOk(await this.setPaymentGateway(body));
+  }
+
+  /** Lùi hạn thanh toán của đơn PAYOS về `now − 1 phút`. @param {string} code */
+  expirePayment(code) {
+    return this.client.post('/test-support/payment-expire', { code });
+  }
+
+  /** Như `expirePayment`, khẳng định thành công, trả đơn. @param {string} code */
+  async expirePaymentOk(code) {
+    return this.client.expectOk(await this.expirePayment(code));
+  }
+
+  /** Chạy job hết hạn thanh toán ngay. */
+  runPaymentExpiry() {
+    return this.client.post('/test-support/run-payment-expiry');
+  }
+
+  /** Như `runPaymentExpiry`, khẳng định thành công, trả `{ checked, paid, cancelled }`. */
+  async runPaymentExpiryOk() {
+    return this.client.expectOk(await this.runPaymentExpiry());
   }
 }
