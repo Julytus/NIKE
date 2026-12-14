@@ -1,5 +1,5 @@
 ---
-title: Ổn định 3 test chập chờn còn mở (#15, #25, #26) và dọn việc tồn trước khi đóng đồ án
+title: Ổn định 3 test chập chờn còn mở (issue 15, 25, 26) và dọn việc tồn trước khi đóng đồ án
 slug: on-dinh-test-chap-chon
 status: done    # draft → approved → in-progress → done | blocked
 dot: docs/kiem-thu/bao-cao-loi.md BUG-07, BUG-19, BUG-20, BUG-21; issue #15, #25, #26
@@ -21,7 +21,7 @@ approved: 2026-12-14
 | #26 (BUG-20): `scanA11y` chờ mọi hiệu ứng CSS hữu hạn chạy xong (tối đa 3 giây) trước khi axe quét | Loại `color-contrast` khỏi bộ luật, thêm toast vào `a11y-known.json` |
 | #15 (BUG-07): chạy lặp để tái hiện; TC-04 ghi kèm status + body của request lỗi vào thông báo | Đổi backend đăng nhập khi chưa tái hiện được |
 | Dữ liệu demo: 4 đơn đặt 2–9 phút trước lúc nạp, luôn ở `PLACED`, để ô "To confirm" của dashboard khác 0 (hạn chế ghi ở `du-lieu-demo` §12) | Đổi số khách / số đơn / hạt giống |
-| BUG-21 (phát hiện trong lát): chunk JS tải lỗi làm trang trắng → `main.tsx` nghe `vite:preloadError`, tải lại trang một lần | Error boundary riêng cho từng route |
+| BUG-21 (phát hiện trong lát): trang sandbox payOS trắng khi chạy bản build → bỏ `page.unroute` trong `continueToPayment` (sửa lại 15/12, xem §12) | Error boundary riêng cho từng route |
 | Ảnh chuẩn visual `cart.png`, `cart-empty.png` (bản trong HEAD lệch 151 pixel so với giao diện hiện tại), định dạng lại `AdminProductFormPage.imageIds` theo Prettier | Sinh lại toàn bộ ảnh chuẩn |
 
 ## 2. Tác nhân và phân quyền
@@ -54,7 +54,7 @@ Không đổi.
 
 ## 8. Việc frontend
 
-`src/main.tsx`: nghe `vite:preloadError` → `event.preventDefault()` + `window.location.reload()`, tối đa một lần mỗi 10 giây (mốc ở `sessionStorage` khoá `nike.preload-reload-at`). Không đổi giao diện, không component mới.
+Không có. Đoạn nghe `vite:preloadError` ở `src/main.tsx` thêm ngày 14/12 đã gỡ ngày 15/12 vì dựa trên chẩn đoán sai (§12).
 
 ## 9. Test case
 
@@ -66,7 +66,7 @@ Không đổi.
 | TC-04 | unit | Demo luôn có đơn chờ xác nhận | — | `DemoDataGeneratorTest.tc09_quyTacDonHang` | ≥ `RECENT_PLACED_COUNT` (4) đơn `PLACED` |
 | TC-05 | chạy | Spec `du-lieu-demo` không đổi kết quả | backend đã restart | `E2E_RESET=1 pnpm exec playwright test tests/api/du-lieu-demo.api.spec.js --workers=1`; `pnpm demo:data` | 7/7 xanh; MySQL `PLACED` = 4 |
 | TC-06 | chạy | Ảnh chuẩn giỏ hàng | Playwright server Docker `nike-pw-server` | `pnpm test:visual -g TC-07 --project=chromium` với ảnh mới, rồi với ảnh trong HEAD | ảnh mới xanh; ảnh HEAD đỏ (151 pixel) |
-| TC-08 | chạy | BUG-21: trang sandbox payOS với frontend bản build | `E2E_FRONTEND=preview` | `E2E_FRONTEND=preview E2E_STOCK=1 pnpm exec playwright test tests/checkout/thanh-toan-payos.spec.js -g "TC-25\|TC-26" --project=chromium --repeat-each=6` | 12/12 xanh (trước khi sửa: đỏ 2/6, trang trắng) |
+| TC-08 | chạy | BUG-21: trang sandbox payOS với frontend bản build | `E2E_FRONTEND=preview` | `E2E_FRONTEND=preview E2E_STOCK=1 pnpm exec playwright test tests/checkout/thanh-toan-payos.spec.js -g "TC-25\|TC-26" --project=chromium --project=mobile-chrome --repeat-each=10` | 40/40 xanh (trước khi sửa: đỏ 27/40, trang trắng) |
 | TC-07 | chạy | Hồi quy | TC-01 → TC-06 xong | `mvn test` module business; `pnpm test:smoke`; `pnpm test:api`; `pnpm lint` | 0 lỗi |
 
 ## 10. Tiêu chí hoàn thành
@@ -84,3 +84,4 @@ Không đổi.
 
 - 14/12/2026 — Claude làm trọn trong một phiên (lát chỉ đổi test + bộ sinh demo, không có giao diện mới). Kết quả ở §9 và `docs/chuc-nang/on-dinh-test-chap-chon.md`.
 - 14/12/2026 — Smoke trên Vite dev lúc máy tải nặng (có chương trình khác chạy): `quan-ly-nguoi-dung` TC-20 (test dài, 2 ngữ cảnh trình duyệt, 2 lần đăng nhập) quá 30 giây trên firefox + webkit; bỏ `gotoSettled` vẫn đỏ, chạy 1 worker xanh 10/10 → hiện tượng BUG-15, không sửa test. Chạy smoke với bản build (`E2E_FRONTEND=preview`, như CI) thì pha thường xanh 110/110, nhưng lộ BUG-21 ở `thanh-toan-payos` TC-25 / TC-26 → sửa ở `main.tsx`.
+- 15/12/2026 — Hồi quy toàn bộ bản build lần 1 đỏ lại TC-25 / TC-26 trên chromium + mobile-chrome: chẩn đoán BUG-21 ngày 14/12 sai. Trace cho thấy `page.unroute` chạy lúc trang đang tải làm Chromium treo chunk. Bỏ `unroute` (lỗi của test, không đổi bước hay khẳng định), gỡ đoạn `vite:preloadError` ở `main.tsx`. Lặp 40 lần: đỏ 27 → xanh 40.

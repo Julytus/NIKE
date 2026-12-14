@@ -27,7 +27,7 @@ MySQL :3326  +  MinIO :9020 (ảnh giày)            ← chạy trong Docker
 | Docker Desktop | mới nhất | chạy MySQL + MinIO | `docker --version` |
 | JDK | **21** | build và chạy backend, sinh báo cáo Allure | `java -version` |
 | Maven | 3.9+ | build backend | `mvn -v` |
-| Node.js | **20 trở lên** (máy làm đồ án dùng 24) | chạy frontend và Playwright | `node -v` |
+| Node.js | **22 trở lên** | chạy frontend và Playwright | `node -v` |
 | pnpm | 12.x | quản lý gói JS | `pnpm -v` |
 
 Cài pnpm sau khi có Node:
@@ -104,7 +104,7 @@ Kiểm tra nhanh, không cần chạy test: lệnh dưới liệt kê toàn bộ
 
 ```bash
 pnpm check:tags
-# dòng cuối: "check-tags: 1046 test, 0 lỗi, 0 cảnh báo"
+# dòng cuối: "check-tags: 1502 test, 0 lỗi, 0 cảnh báo"
 ```
 
 ## 7. Chạy test
@@ -115,19 +115,19 @@ Trước mỗi lần chạy, `global-setup.js` gọi `POST /test-support/reset` 
 
 ### 7.1 Các lệnh chính
 
-| Lệnh | Chạy gì | Thời gian đo ngày 20/11/2026 |
+| Lệnh | Chạy gì | Ghi chú |
 |---|---|---|
-| `pnpm test:api` | 146 test API, không mở trình duyệt | ~20 giây (130 + 16 pass) |
-| `pnpm test:smoke` | 118 test `@smoke` (luồng chính) trên 5 project | ~3 phút (83 + 12 pass, 31 skip có chủ đích) |
-| `pnpm test` | toàn bộ 1046 test (API + Chromium + Firefox + WebKit + Pixel 7) | lâu nhất, chạy trước buổi demo rồi mở báo cáo |
+| `pnpm test:api` | 300 test API, không mở trình duyệt | dưới 1 phút |
+| `pnpm test:smoke` | 197 test `@smoke` (luồng chính) trên 5 project | vài phút; nhiều test bỏ qua có chủ đích theo project |
+| `pnpm test` | toàn bộ 1502 test (API + Chromium + Firefox + WebKit + Pixel 7) | lâu nhất, chạy trước buổi demo rồi mở báo cáo |
 | `pnpm test:regression` | chỉ nhóm `@regression` | |
-| `pnpm test:flows` | 5 luồng mua hàng xuyên suốt `@flow` | |
+| `pnpm test:flows` | 7 luồng mua hàng xuyên suốt `@flow` | |
 | `pnpm test:mock` | các test network mocking `@mock` | |
 | `pnpm test:headed` | Chromium có cửa sổ, 1 worker | |
 | `pnpm test:ui` | giao diện UI Mode của Playwright: chọn test, xem từng bước, xem DOM | |
 | `pnpm lint` | ESLint cho code test | |
 
-`pnpm test*` chạy **hai pha** qua `scripts/run-phases.mjs`: pha thường (mọi test trừ `@stock`), rồi pha `@stock` (test tạo đơn, đổi tồn kho). Mỗi pha reset dữ liệu riêng để test so tồn kho chính xác không bị test đặt hàng làm sai.
+`pnpm test*` chạy **ba pha** qua `scripts/run-phases.mjs`: pha thường (mọi test trừ `@stock`, `@reset`), pha `@stock` (test tạo đơn, đổi tồn kho), rồi pha `@reset` (test API tự đưa dữ liệu về ban đầu, một worker). Mỗi pha reset dữ liệu riêng để test so tồn kho chính xác không bị test đặt hàng làm sai. Chạy test xoá các đơn demo; chạy `pnpm demo:data` để nạp lại.
 
 ### 7.2 Chạy một phần
 

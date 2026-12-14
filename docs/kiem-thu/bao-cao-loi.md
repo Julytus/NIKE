@@ -1,6 +1,6 @@
 # Báo cáo lỗi (bug report)
 
-Tập hợp mọi lỗi tìm được trong quá trình làm đồ án (18/11 → 13/12/2026): lỗi của hệ thống được kiểm thử (SUT, gồm backend BE và frontend FE), lỗi của chính bộ test, lỗi khả năng truy cập (A11y) và vấn đề môi trường chạy. Nguồn: mục "Lỗi tìm được" / "Lỗi đã biết" của tài liệu từng chức năng ở [docs/chuc-nang/](../chuc-nang/README.md), nhật ký §12 của các plan, issue GitHub và lần hồi quy toàn bộ ngày 13/12/2026 ([bao-cao-ket-qua.md](bao-cao-ket-qua.md)).
+Tập hợp mọi lỗi tìm được trong quá trình làm đồ án (18/11 → 15/12/2026): lỗi của hệ thống được kiểm thử (SUT, gồm backend BE và frontend FE), lỗi của chính bộ test, lỗi khả năng truy cập (A11y) và vấn đề môi trường chạy. Nguồn: mục "Lỗi tìm được" / "Lỗi đã biết" của tài liệu từng chức năng ở [docs/chuc-nang/](../chuc-nang/README.md), nhật ký §12 của các plan, issue GitHub và lần hồi quy toàn bộ ngày 13/12/2026 ([bao-cao-ket-qua.md](bao-cao-ket-qua.md)).
 
 Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` ghi TC theo khoảng nên dùng mã dòng của ma trận, ví dụ `kiem-thu-giao-dien/TC-20 → TC-30`), tra được trong [ma-tran-truy-vet.md](ma-tran-truy-vet.md) và sheet "Test case" của [test-cases.xlsx](test-cases.xlsx).
 
@@ -32,20 +32,20 @@ Mã TC hồi quy viết theo dạng `<slug>/TC-xx` (plan `kiem-thu-giao-dien` gh
 | [BUG-18](#bug-18-ảnh-chuẩn-visual-cũ-sau-khi-giao-diện-đổi-có-chủ-đích) | Ảnh chuẩn visual cũ sau khi giao diện đổi có chủ đích | Test | Thấp | `dashboard-giay`, `tai-lieu-kiem-thu` (`pnpm test:visual`) | Đã sửa |
 | [BUG-19](#bug-19-firefox--webkit-huỷ-goto-khi-router-của-ứng-dụng-còn-điều-hướng-dở) | Firefox / WebKit huỷ `goto` khi router của ứng dụng còn điều hướng dở | Test | Trung bình | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Đã sửa |
 | [BUG-20](#bug-20-quét-a11y-gặp-toast-đang-hiện-dần-báo-sai-color-contrast) | Quét a11y gặp toast đang hiện dần, báo sai `color-contrast` | Test | Thấp | `tai-lieu-kiem-thu` TC-10 (hồi quy toàn bộ) | Đã sửa |
-| [BUG-21](#bug-21-chunk-js-tải-lỗi-làm-trang-trắng) | Chunk JS tải lỗi làm trang trắng (trang thanh toán giả lập) | FE | Trung bình | `on-dinh-test-chap-chon` (smoke bản build) | Đã sửa |
+| [BUG-21](#bug-21-gỡ-chặn-mạng-lúc-trang-đang-tải-làm-chromium-treo-chunk-js) | Gỡ chặn mạng lúc trang đang tải làm Chromium treo chunk JS, trang thanh toán giả lập trắng | Test | Trung bình | `on-dinh-test-chap-chon` (smoke bản build), hồi quy 15/12 | Đã sửa |
 
 ### Thống kê
 
 | Thành phần | Nghiêm trọng | Cao | Trung bình | Thấp | Tổng | Đã sửa | Mở | Không sửa |
 |---|---|---|---|---|---|---|---|---|
 | BE | 0 | 1 | 1 | 3 | 5 | 5 | 0 | 0 |
-| FE | 0 | 1 | 3 | 0 | 4 | 4 | 0 | 0 |
+| FE | 0 | 1 | 2 | 0 | 3 | 3 | 0 | 0 |
 | A11y | 0 | 2 | 2 | 1 | 5 | 5 | 0 | 0 |
-| Test | 0 | 0 | 2 | 3 | 5 | 4 | 0 | 1 |
+| Test | 0 | 0 | 3 | 3 | 6 | 5 | 0 | 1 |
 | Môi trường | 0 | 1 | 0 | 1 | 2 | 1 | 0 | 1 |
 | **Tổng** | **0** | **5** | **8** | **8** | **21** | **19** | **0** | **2** |
 
-Không có lỗi mức "Nghiêm trọng": không lỗi nào làm sai tiền, âm kho hay lộ dữ liệu của khách khác (các yêu cầu R-03, R-05, R-07, R-08, R-09 của ma trận đều Pass). Lỗi do **bộ test** tìm ra trong SUT (BE / FE / A11y / Môi trường): 16 / 21; 5 lỗi còn lại là lỗi của chính bộ test (test chập chờn, ảnh chuẩn cũ).
+Không có lỗi mức "Nghiêm trọng": không lỗi nào làm sai tiền, âm kho hay lộ dữ liệu của khách khác (các yêu cầu R-03, R-05, R-07, R-08, R-09 của ma trận đều Pass). Lỗi do **bộ test** tìm ra trong SUT (BE / FE / A11y / Môi trường): 15 / 21; 6 lỗi còn lại là lỗi của chính bộ test (test chập chờn, ảnh chuẩn cũ, gỡ chặn mạng sai lúc).
 
 **Lần hồi quy toàn bộ ngày 13/12/2026** ([bao-cao-ket-qua.md](bao-cao-ket-qua.md)) không tìm thấy lỗi mới trong SUT. Nó tìm ra 2 lỗi mới của bộ test (BUG-19, BUG-20), làm lộ lại BUG-15 (timeout khi tải nặng) và BUG-18 (4 ảnh chuẩn quản trị cũ sau khi sidebar thêm mục "Users").
 
@@ -433,22 +433,23 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 | TC hồi quy | `don-cua-toi/TC-18` |
 | Trạng thái | Đã sửa — issue [#26](https://github.com/Julytus/NIKE/issues/26) |
 
-### BUG-21 Chunk JS tải lỗi làm trang trắng
+### BUG-21 Gỡ chặn mạng lúc trang đang tải làm Chromium treo chunk JS
 
 | Trường | Nội dung |
 |---|---|
-| Mức độ | Trung bình — khách thấy trang trắng, không có thông báo hay nút thử lại |
+| Mức độ | Trung bình — làm đỏ 2 test smoke của luồng thanh toán, trông giống lỗi của ứng dụng |
 | Ưu tiên | Trung bình |
-| Thành phần | FE (`frontend/src/main.tsx`) |
-| Phát hiện ở | `on-dinh-test-chap-chon`: smoke với frontend bản build (`E2E_FRONTEND=preview`), `thanh-toan-payos` TC-25 / TC-26 chromium |
-| Ngày phát hiện | 14/12/2026 |
-| Môi trường | local, chromium, `vite preview`, 4 worker, máy đang tải nặng |
-| Bước tái hiện | `E2E_FRONTEND=preview E2E_STOCK=1 pnpm exec playwright test tests/checkout/thanh-toan-payos.spec.js -g "TC-25\|TC-26" --project=chromium --repeat-each=3` (đỏ 2/6) |
+| Thành phần | Test (`automation/tests/checkout/thanh-toan-payos.spec.js`, hàm `continueToPayment`) |
+| Phát hiện ở | `on-dinh-test-chap-chon`: smoke với frontend bản build (14/12); gặp lại ở hồi quy toàn bộ 15/12 lần 1 (4 test đỏ) |
+| Ngày phát hiện | 14/12/2026, xác định đúng nguyên nhân 15/12/2026 |
+| Môi trường | local, chromium + mobile-chrome, `vite preview`, 4 worker |
+| Bước tái hiện | Trên commit `cfa792d`: `E2E_FRONTEND=preview E2E_STOCK=1 pnpm exec playwright test tests/checkout/thanh-toan-payos.spec.js -g "TC-25\|TC-26" --project=chromium --project=mobile-chrome --repeat-each=10` (đỏ 27/40) |
 | Kết quả mong đợi | Trang `/payment/sandbox/<mã>` hiện banner "Test payment — no real money is charged." |
-| Kết quả thực tế | Trang trắng; trace: `payment.sandbox._orderCode-….js` tải 200 nhưng chunk phụ thuộc `mutationOptions-….js` lỗi (status -1), route không import được |
-| Bằng chứng | Trace và ảnh của lần đỏ (`test-results-stock/…TC-25…-repeat2`) |
-| Nguyên nhân | Vite tải sẵn chunk phụ thuộc trước khi import route; một chunk lỗi thì phát `vite:preloadError` và import thất bại. Ứng dụng không bắt sự kiện này nên không vẽ gì. Người dùng thật cũng gặp khi mạng chập chờn hoặc sau khi triển khai bản mới (chunk cũ bị xoá) |
-| Cách sửa | `main.tsx` nghe `vite:preloadError`: tải lại trang một lần (ghi mốc vào `sessionStorage`, không tải lại quá 1 lần / 10 giây để tránh lặp vô hạn). TC-25 / TC-26 bản build: đỏ 2/6 → xanh 12/12 |
+| Kết quả thực tế | Trang trắng; 1–2 chunk JS / CSS không bao giờ có phản hồi (trace ghi status -1) |
+| Bằng chứng | Cả 4 trace của hồi quy 15/12 lần 1: lệnh gỡ chặn (`setNetworkInterceptionPatterns` rỗng) đứng ngay trước loạt request chunk 3–5 mili giây. Firefox và WebKit không bị |
+| Nguyên nhân | Hàm test chặn `POST /shop-order/create` để đọc body, rồi gọi `page.unroute` ngay khi URL đổi sang trang sandbox. Lúc đó trang mới đang tải chunk; tắt chặn mạng giữa chừng làm Chromium bỏ rơi các request đang dở |
+| Cách sửa | Bỏ `page.unroute` trong `continueToPayment`: bộ chặn chỉ khớp `create` nên giữ tới hết test là vô hại. TC-25 / TC-26: đỏ 27/40 → xanh 40/40 |
+| Chẩn đoán sai trước đó | Ngày 14/12 lỗi này được ghi là lỗi FE và "sửa" bằng cách nghe `vite:preloadError` ở `main.tsx`. Cách đó không có tác dụng (chunk treo chứ không lỗi nên sự kiện không phát), 12/12 xanh lúc ấy là do may. Đoạn mã đã được gỡ: thử cho một chunk hỏng một lần, TanStack Router tự tải lại trang và hiện đúng mà không cần nó |
 | TC hồi quy | `thanh-toan-payos/TC-25`, `thanh-toan-payos/TC-26` |
 | Trạng thái | Đã sửa |
 
@@ -458,3 +459,4 @@ Môi trường chung (gọi tắt "local" ở dưới): Windows 11, AMD Ryzen 7 
 - **Lỗi che lỗi**: BUG-04 làm BUG-01 và BUG-05 trông như lỗi dữ liệu đầu vào. Ghi log đầy đủ ở backend là điều kiện để kiểm thử tìm được nguyên nhân.
 - **Test chập chờn được coi là lỗi** và có issue riêng (BUG-06, BUG-07), sửa bằng cách tổ chức lại dữ liệu / pha chạy, không bằng `retries` hay tăng `timeout`.
 - **A11y tự động** (axe) tìm 5 lỗi mà kiểm tay bằng mắt không thấy (BUG-08 → BUG-11, BUG-14).
+- **Xác nhận nguyên nhân trước khi sửa** (BUG-21): chạy lặp vài lần thấy xanh chưa đủ để kết luận với test chập chờn; cần trace chỉ ra nguyên nhân và chạy lặp cả trước lẫn sau khi sửa.

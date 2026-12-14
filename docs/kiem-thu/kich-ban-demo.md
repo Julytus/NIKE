@@ -57,7 +57,7 @@ Chạy để hội đồng thấy quy mô:
 pnpm check:tags
 ```
 
-> "1046 test (tính theo project), mỗi test có ID truy ngược về test case và đúng một tag smoke hoặc regression; script này tự kiểm quy tắc đó."
+> "1502 test (tính theo project), mỗi test có ID truy ngược về test case và đúng một tag smoke hoặc regression; script này tự kiểm quy tắc đó."
 
 ## 3. Test API (1 phút)
 
