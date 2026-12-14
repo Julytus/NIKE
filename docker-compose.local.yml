@@ -5,7 +5,7 @@
 #   docker compose -f docker-compose.local.yml --env-file backend/.env up -d
 #   docker compose -f docker-compose.local.yml --env-file backend/.env --profile tools up -d   (+ phpMyAdmin)
 #
-# Tách hoàn toàn với stack deploy (docker-compose.yml) và với stack cũ "doan" (doAn-*):
+# Tách hoàn toàn với stack cũ "doan" (doAn-*):
 # project, container, volume, cổng đều khác nên chạy song song được.
 # =====================================================================
 name: nike
