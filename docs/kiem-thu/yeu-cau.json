@@ -78,7 +78,7 @@
     },
     {
       "id": "R-09",
-      "text": "Khách không xem được đơn của khách khác (403); tài khoản không quyền (noaccess) không vào được /admin/products",
+      "text": "Khách không xem được đơn của khách khác (404); tài khoản không quyền (noaccess) không vào được /admin/products",
       "tests": [
         "dat-hang TC-10",
         "dat-hang TC-22",

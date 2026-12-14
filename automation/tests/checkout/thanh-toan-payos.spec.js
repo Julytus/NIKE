@@ -100,7 +100,8 @@ async function continueToPayment(page, checkout) {
   await checkout.submitButton.click();
   await expect.poll(() => order?.payosOrderCode).toBeTruthy();
   await page.waitForURL(`**/payment/sandbox/${order?.payosOrderCode}`);
-  await page.unroute(apiPath('/shop-order/create'));
+  // Không `unroute` ở đây: trang sandbox đang tải, tắt chặn mạng lúc này làm Chromium treo luôn vài chunk JS
+  // (trang trắng, BUG-21). Bộ chặn chỉ khớp `create` nên để nguyên tới hết test là vô hại.
   return /** @type {Order} */ (order);
 }
 

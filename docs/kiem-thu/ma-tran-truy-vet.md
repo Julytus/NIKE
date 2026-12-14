@@ -1,6 +1,6 @@
 # Ma trận truy vết yêu cầu → test case → spec
 
-> Sinh bởi `pnpm docs:test-cases` từ plan/*.md, danh sách test và kết quả chạy 13/12/2026 20:42 (giờ VN). Không sửa tay.
+> Sinh bởi `pnpm docs:test-cases` từ plan/*.md, danh sách test và kết quả chạy 15/12/2026 00:48 (giờ VN). Không sửa tay.
 
 ## 1. Yêu cầu trọng điểm (plan/thiet-ke-giay.md §10)
 
@@ -14,9 +14,9 @@
 | R-06 | Phí giao hàng: tạm tính 4.999.999 ₫ → 30.000 ₫, 5.000.000 ₫ → 0 ₫ | gio-hang/TC-03<br>gio-hang/TC-15<br>gio-hang/TC-U3<br>dat-hang/TC-02<br>dat-hang/TC-15 | backend/business/src/test/java/vn/aeoc/business/cart/ShippingPolicyTest.java:8 (ShippingPolicyTest)<br>tests/api/dat-hang.api.spec.js:152<br>tests/api/gio-hang.api.spec.js:167<br>tests/cart/gio-hang.spec.js:385<br>tests/checkout/dat-hang.spec.js:447 | Pass |
 | R-07 | Giá trong đơn là giá lúc đặt, không đổi khi quản trị sửa giá sau đó | quan-ly-giay/TC-15<br>dat-hang/TC-01<br>dat-hang/TC-03 | tests/api/dat-hang.api.spec.js:106<br>tests/api/dat-hang.api.spec.js:169<br>tests/api/quan-ly-giay.api.spec.js:672 | Pass |
 | R-08 | Webhook payOS sai chữ ký bị từ chối; gọi lặp không xử lý hai lần; đơn payOS quá 15 phút tự huỷ và hoàn kho | thanh-toan-payos/TC-04<br>thanh-toan-payos/TC-05<br>thanh-toan-payos/TC-10<br>thanh-toan-payos/TC-18<br>thanh-toan-payos/TC-20<br>thanh-toan-payos/TC-23<br>thanh-toan-payos/TC-24 | backend/business/src/test/java/vn/aeoc/business/payment/payos/PayosSignatureTest.java:64 (PayosSignatureTest)<br>backend/business/src/test/java/vn/aeoc/business/shoporder/service/ShopOrderPaymentTest.java:52 (ShopOrderPaymentTest)<br>tests/api/thanh-toan-payos.api.spec.js:205<br>tests/api/thanh-toan-payos.api.spec.js:228<br>tests/api/thanh-toan-payos.api.spec.js:371<br>tests/api/thanh-toan-payos.api.spec.js:525 | Pass |
-| R-09 | Khách không xem được đơn của khách khác (403); tài khoản không quyền (noaccess) không vào được /admin/products | dat-hang/TC-10<br>dat-hang/TC-22<br>don-cua-toi/TC-04<br>quan-ly-giay/TC-04<br>quan-ly-giay/TC-17 | tests/admin/quan-ly-giay.spec.js:128<br>tests/api/dat-hang.api.spec.js:348<br>tests/api/don-cua-toi.api.spec.js:172<br>tests/api/quan-ly-giay.api.spec.js:161<br>tests/checkout/dat-hang.spec.js:403 | Pass |
+| R-09 | Khách không xem được đơn của khách khác (404); tài khoản không quyền (noaccess) không vào được /admin/products | dat-hang/TC-10<br>dat-hang/TC-22<br>don-cua-toi/TC-04<br>quan-ly-giay/TC-04<br>quan-ly-giay/TC-17 | tests/admin/quan-ly-giay.spec.js:128<br>tests/api/dat-hang.api.spec.js:348<br>tests/api/don-cua-toi.api.spec.js:172<br>tests/api/quan-ly-giay.api.spec.js:161<br>tests/checkout/dat-hang.spec.js:403 | Pass |
 | R-10 | Sản phẩm HIDDEN không hiện ở danh sách, mở link chi tiết → trang Product Not Found | danh-sach-giay/TC-01<br>chi-tiet-giay/TC-03<br>chi-tiet-giay/TC-22<br>quan-ly-giay/TC-09<br>quan-ly-giay/TC-19 | tests/admin/quan-ly-giay.spec.js:166<br>tests/api/chi-tiet-giay.api.spec.js:198<br>tests/api/danh-sach-giay.api.spec.js:104<br>tests/api/quan-ly-giay.api.spec.js:387<br>tests/product-detail/chi-tiet-giay.spec.js:569 | Pass |
-| R-11 | Phân quyền quản trị: chức vụ, quyền truy cập và quản lý người dùng (tạo nhân viên, đổi chức vụ, khoá tài khoản có hiệu lực ngay) | khung-automation/TC-11<br>khung-automation/TC-18<br>quan-ly-nguoi-dung/TC-06<br>quan-ly-nguoi-dung/TC-08<br>quan-ly-nguoi-dung/TC-09<br>quan-ly-nguoi-dung/TC-10<br>quan-ly-nguoi-dung/TC-16<br>quan-ly-nguoi-dung/TC-20<br>quan-ly-nguoi-dung/TC-22 | backend/authenticate/src/test/java/vn/aeoc/authenticate/config/security/filter/JwtAuthenticationFilterTest.java:26 (JwtAuthenticationFilterTest)<br>tests/admin/quan-ly-nguoi-dung.spec.js:188<br>tests/admin/quan-ly-nguoi-dung.spec.js:263<br>tests/admin/quan-ly-nguoi-dung.spec.js:277<br>tests/admin/role.spec.js:142<br>tests/api/quan-ly-nguoi-dung.api.spec.js:241<br>tests/api/quan-ly-nguoi-dung.api.spec.js:316<br>tests/api/quan-ly-nguoi-dung.api.spec.js:372<br>tests/api/quan-ly-nguoi-dung.api.spec.js:406<br>tests/api/role.api.spec.js:21<br>tests/api/role.api.spec.js:5 | Fail |
+| R-11 | Phân quyền quản trị: chức vụ, quyền truy cập và quản lý người dùng (tạo nhân viên, đổi chức vụ, khoá tài khoản có hiệu lực ngay) | khung-automation/TC-11<br>khung-automation/TC-18<br>quan-ly-nguoi-dung/TC-06<br>quan-ly-nguoi-dung/TC-08<br>quan-ly-nguoi-dung/TC-09<br>quan-ly-nguoi-dung/TC-10<br>quan-ly-nguoi-dung/TC-16<br>quan-ly-nguoi-dung/TC-20<br>quan-ly-nguoi-dung/TC-22 | backend/authenticate/src/test/java/vn/aeoc/authenticate/config/security/filter/JwtAuthenticationFilterTest.java:26 (JwtAuthenticationFilterTest)<br>tests/admin/quan-ly-nguoi-dung.spec.js:188<br>tests/admin/quan-ly-nguoi-dung.spec.js:263<br>tests/admin/quan-ly-nguoi-dung.spec.js:277<br>tests/admin/role.spec.js:142<br>tests/api/quan-ly-nguoi-dung.api.spec.js:241<br>tests/api/quan-ly-nguoi-dung.api.spec.js:316<br>tests/api/quan-ly-nguoi-dung.api.spec.js:372<br>tests/api/quan-ly-nguoi-dung.api.spec.js:406<br>tests/api/role.api.spec.js:21<br>tests/api/role.api.spec.js:5 | Pass |
 
 ## 2. Theo chức năng
 
@@ -33,22 +33,22 @@
 | 2.1 | Yêu thích — nút "Favourite" ở trang chi tiết và giỏ, trang /favorites, khối "Favourites" ở giỏ | 16 | 16 | 16 | 0 | 0 |
 | 2.2 | Giỏ hàng — "Add to Bag" thật, popup "Added to Bag", số trên icon túi, trang /cart (số lượng, đổi size, xoá, tạm tính, phí ship) | 30 | 29 | 29 | 0 | 1 |
 | 2.3 | Đặt hàng COD — trang /checkout thật (thông tin giao hàng, tóm tắt, "Place Order"), tạo đơn + trừ kho trong một transaction, trang xác nhận /checkout/result/$code | 32 | 31 | 31 | 0 | 1 |
-| 2.3a | Thanh toán payOS — chuyển khoản VietQR, trang thanh toán giả lập (sandbox) cho test, webhook kiểm chữ ký + chống xử lý lặp, tự huỷ đơn quá 15 phút (hoàn kho) | 35 | 35 | 35 | 0 | 0 |
-| 2.4 | Đơn của tôi — danh sách /orders, chi tiết /orders/$code, khách tự huỷ đơn chưa xử lý (hoàn kho) | 20 | 20 | 19 | 1 | 0 |
+| 2.3a | Thanh toán payOS — chuyển khoản VietQR, trang thanh toán giả lập (sandbox) cho test, webhook kiểm chữ ký + chống xử lý lặp, tự huỷ đơn quá 15 phút (hoàn kho) | 35 | 35 | 34 | 1 | 0 |
+| 2.4 | Đơn của tôi — danh sách /orders, chi tiết /orders/$code, khách tự huỷ đơn chưa xử lý (hoàn kho) | 20 | 20 | 20 | 0 | 0 |
 | 3.1 | Quản lý giày (quản trị) — danh sách /admin/products, thêm / sửa thông tin + size + tồn kho, ảnh (tải lên, sắp xếp, xoá), xuất bản / ẩn | 28 | 28 | 28 | 0 | 0 |
 | 3.2 | Quản lý đơn hàng (quản trị) — /admin/orders (lọc theo trạng thái, tìm), chi tiết đơn, xác nhận → giao → đã giao, cửa hàng huỷ đơn (hoàn kho) | 22 | 22 | 22 | 0 | 0 |
 | 3.3 | Dashboard giày — /admin hiện doanh thu, số đơn, sản phẩm bán chạy, tồn kho thấp (7 / 30 ngày) | 24 | 24 | 24 | 0 | 0 |
-| 3.4 | Quản lý người dùng — danh sách tài khoản, tạo tài khoản nhân viên, gán chức vụ (phân quyền), khoá / mở khoá có hiệu lực ngay | 24 | 24 | 23 | 1 | 0 |
+| 3.4 | Quản lý người dùng — danh sách tài khoản, tạo tài khoản nhân viên, gán chức vụ (phân quyền), khoá / mở khoá có hiệu lực ngay | 24 | 24 | 24 | 0 | 0 |
 | 4.1 | Kiểm thử hồi quy — luồng xuyên suốt e2e-flows, data-driven bộ lọc trên giao diện, network mocking nâng cao, rà tag smoke / regression, chạy đủ 4 trình duyệt | 20 | 16 | 16 | 0 | 0 |
 | 4.2 | Kiểm thử giao diện — visual regression (toHaveScreenshot) và khả năng truy cập (axe, WCAG 2.1 AA), sửa lỗi a11y, gắn vào CI | 18 | 4 | 4 | 0 | 0 |
 | 4.3 | CI và báo cáo kiểm thử — GitHub Actions smoke mỗi push + regression đêm theo ma trận trình duyệt, báo cáo gộp, Allure có lịch sử, bảng số liệu tự động | 15 | 0 | 0 | 0 | 0 |
-| 4.4 | Tài liệu kiểm thử — test plan (IEEE 829), bộ test case test-cases.xlsx sinh tự động, ma trận truy vết, báo cáo lỗi, báo cáo kết quả | 14 | 8 | 4 | 0 | 0 |
-| — | Dữ liệu demo giống thật (khách hàng, đơn hàng, yêu thích) tự nạp trên mọi máy chạy local | 14 | 11 | 4 | 0 | 0 |
-| — | Ổn định 3 test chập chờn còn mở (#15, | 8 | 1 | 1 | 0 | 0 |
+| 4.4 | Tài liệu kiểm thử — test plan (IEEE 829), bộ test case test-cases.xlsx sinh tự động, ma trận truy vết, báo cáo lỗi, báo cáo kết quả | 14 | 8 | 8 | 0 | 0 |
+| — | Dữ liệu demo giống thật (khách hàng, đơn hàng, yêu thích) tự nạp trên mọi máy chạy local | 14 | 11 | 11 | 0 | 0 |
+| — | Ổn định 3 test chập chờn còn mở (issue 15, 25, 26) và dọn việc tồn trước khi đóng đồ án | 8 | 1 | 1 | 0 | 0 |
 | — | Sửa deadlock khi đăng ký đồng thời — bỏ bước dọn token hết hạn khỏi transaction đăng ký | 8 | 7 | 7 | 0 | 1 |
-| — | Sửa lỗi CSDL bị che thành 400 không log (#23, BUG-04) và tìm kiếm không escape % _ (#24, BUG-17) | 15 | 14 | 3 | 0 | 0 |
-| — | Sửa deadlock khi đăng ký trùng email đồng thời (#13, BUG-05) — thử lại khi InnoDB chọn làm nạn nhân | 9 | 8 | 4 | 0 | 0 |
-| **Tổng** | | **558** | **499** | **471** | **2** | **6** |
+| — | Sửa lỗi CSDL bị che thành 400 không log (#23, BUG-04) và tìm kiếm không escape % _ (#24, BUG-17) | 15 | 14 | 14 | 0 | 0 |
+| — | Sửa deadlock khi đăng ký trùng email đồng thời (#13, BUG-05) — thử lại khi InnoDB chọn làm nạn nhân | 9 | 8 | 8 | 0 | 0 |
+| **Tổng** | | **558** | **499** | **498** | **1** | **6** |
 
 ## 3. Chi tiết từng chức năng
 
@@ -419,16 +419,16 @@
 | TC-22 | unit | `create` PAYOS | backend/business/src/test/java/vn/aeoc/business/shoporder/service/ShopOrderPaymentTest.java:52 (ShopOrderPaymentTest) | Pass |
 | TC-23 | unit | `handleWebhook` | backend/business/src/test/java/vn/aeoc/business/shoporder/service/ShopOrderPaymentTest.java:52 (ShopOrderPaymentTest) | Pass |
 | TC-24 | unit | `expireOverdue` | backend/business/src/test/java/vn/aeoc/business/shoporder/service/ShopOrderPaymentTest.java:52 (ShopOrderPaymentTest) | Pass |
-| TC-25 | e2e | Trả thành công trên giao diện `@smoke` | tests/checkout/thanh-toan-payos.spec.js:108 | Pass |
-| TC-26 | e2e | Huỷ ở sandbox, giỏ còn | tests/checkout/thanh-toan-payos.spec.js:158 | Pass |
-| TC-27 | e2e | Chờ trả → trang tự cập nhật | tests/checkout/thanh-toan-payos.spec.js:194 | Pass |
-| TC-28 | e2e | Hết hạn → trang tự cập nhật | tests/checkout/thanh-toan-payos.spec.js:220 | Pass |
-| TC-29 | e2e | Cổng sập ở `/checkout` | tests/checkout/thanh-toan-payos.spec.js:242 | Pass |
-| TC-30 | e2e | `/orders/$code` của đơn chờ trả | tests/checkout/thanh-toan-payos.spec.js:283 | Pass |
-| TC-31 | e2e | Chi tiết đơn đã trả | tests/checkout/thanh-toan-payos.spec.js:312 | Pass |
-| TC-32 | e2e | Quản trị thấy đơn chờ trả | tests/checkout/thanh-toan-payos.spec.js:333 | Pass |
-| TC-33 | e2e | Trang sandbox: link không dùng được | tests/checkout/thanh-toan-payos.spec.js:373 | Pass |
-| TC-34 | e2e | A11y `@a11y` | tests/a11y/kiem-thu-giao-dien.spec.js:300 | Pass |
+| TC-25 | e2e | Trả thành công trên giao diện `@smoke` | tests/checkout/thanh-toan-payos.spec.js:109 | Pass |
+| TC-26 | e2e | Huỷ ở sandbox, giỏ còn | tests/checkout/thanh-toan-payos.spec.js:159 | Pass |
+| TC-27 | e2e | Chờ trả → trang tự cập nhật | tests/checkout/thanh-toan-payos.spec.js:195 | Pass |
+| TC-28 | e2e | Hết hạn → trang tự cập nhật | tests/checkout/thanh-toan-payos.spec.js:221 | Pass |
+| TC-29 | e2e | Cổng sập ở `/checkout` | tests/checkout/thanh-toan-payos.spec.js:243 | Pass |
+| TC-30 | e2e | `/orders/$code` của đơn chờ trả | tests/checkout/thanh-toan-payos.spec.js:284 | Pass |
+| TC-31 | e2e | Chi tiết đơn đã trả | tests/checkout/thanh-toan-payos.spec.js:313 | Pass |
+| TC-32 | e2e | Quản trị thấy đơn chờ trả | tests/checkout/thanh-toan-payos.spec.js:334 | Pass |
+| TC-33 | e2e | Trang sandbox: link không dùng được | tests/checkout/thanh-toan-payos.spec.js:374 | Pass |
+| TC-34 | e2e | A11y `@a11y` | tests/a11y/kiem-thu-giao-dien.spec.js:300 | Fail |
 | TC-35 | e2e | Visual `@visual` | tests/visual/kiem-thu-giao-dien.spec.js:254 | Pass |
 
 ### 2.4 don-cua-toi — Đơn của tôi — danh sách /orders, chi tiết /orders/$code, khách tự huỷ đơn chưa xử lý (hoàn kho)
@@ -449,7 +449,7 @@
 | TC-12 | e2e | Rỗng + bắt đăng nhập | tests/account/don-cua-toi.spec.js:287 | Pass |
 | TC-13 | e2e | Không thấy đơn | tests/account/don-cua-toi.spec.js:307 | Pass |
 | TC-14 | e2e | Load More | tests/account/don-cua-toi.spec.js:339 | Pass |
-| TC-15 | e2e | Từ trang xác nhận sang chi tiết | tests/account/don-cua-toi.spec.js:366 | Fail |
+| TC-15 | e2e | Từ trang xác nhận sang chi tiết | tests/account/don-cua-toi.spec.js:366 | Pass |
 | TC-16 | e2e | Mobile | tests/account/don-cua-toi.spec.js:412 | Pass |
 | TC-17 | e2e | Luồng xuyên suốt: đặt → xem → huỷ → kho trả lại (`e2e-flows`, `@flow`) | tests/e2e-flows/kiem-thu-hoi-quy.spec.js:509 | Pass |
 | TC-18 | e2e | a11y `/orders` + `/orders/$code` (bổ sung `kiem-thu-giao-dien`) | tests/a11y/kiem-thu-giao-dien.spec.js:353 | Pass |
@@ -568,7 +568,7 @@
 | TC-17 | e2e | Trang danh sách + bộ lọc trên URL `@smoke` | tests/admin/quan-ly-nguoi-dung.spec.js:57 | Pass |
 | TC-18 | e2e | Tạo tài khoản bằng dialog | tests/admin/quan-ly-nguoi-dung.spec.js:110 | Pass |
 | TC-19 | e2e | Sửa tài khoản | tests/admin/quan-ly-nguoi-dung.spec.js:159 | Pass |
-| TC-20 | e2e | Khoá → người dùng bị đăng xuất → mở khoá | tests/admin/quan-ly-nguoi-dung.spec.js:188 | Fail |
+| TC-20 | e2e | Khoá → người dùng bị đăng xuất → mở khoá | tests/admin/quan-ly-nguoi-dung.spec.js:188 | Pass |
 | TC-21 | e2e | Hàng của chính mình | tests/admin/quan-ly-nguoi-dung.spec.js:241 | Pass |
 | TC-22 | e2e | Quyền trên giao diện | tests/admin/quan-ly-nguoi-dung.spec.js:263<br>tests/admin/quan-ly-nguoi-dung.spec.js:277 | Pass |
 | TC-23 | e2e | Người quản lý không phải operator | tests/admin/quan-ly-nguoi-dung.spec.js:307 | Pass |
@@ -650,10 +650,10 @@
 | TC-02 | khung | Ghép Playwright cùng tên + data-driven | tests/api/tai-lieu-kiem-thu.api.spec.js:216 | Pass |
 | TC-03 | khung | Annotation khác file + test mồ côi | tests/api/tai-lieu-kiem-thu.api.spec.js:243 | Pass |
 | TC-04 | khung | JUnit + `--check` | tests/api/tai-lieu-kiem-thu.api.spec.js:269 | Pass |
-| TC-05 | khung | Tính kết quả hồi quy | tests/api/tai-lieu-kiem-thu.api.spec.js:311 | Chưa chạy |
-| TC-06 | khung | Cấu trúc xlsx | tests/api/tai-lieu-kiem-thu.api.spec.js:330 | Chưa chạy |
-| TC-07 | khung | Chạy lại cho cùng kết quả | tests/api/tai-lieu-kiem-thu.api.spec.js:355 | Chưa chạy |
-| TC-08 | khung | Ca thủ công + yêu cầu | tests/api/tai-lieu-kiem-thu.api.spec.js:371 | Chưa chạy |
+| TC-05 | khung | Tính kết quả hồi quy | tests/api/tai-lieu-kiem-thu.api.spec.js:311 | Pass |
+| TC-06 | khung | Cấu trúc xlsx | tests/api/tai-lieu-kiem-thu.api.spec.js:330 | Pass |
+| TC-07 | khung | Chạy lại cho cùng kết quả | tests/api/tai-lieu-kiem-thu.api.spec.js:355 | Pass |
+| TC-08 | khung | Ca thủ công + yêu cầu | tests/api/tai-lieu-kiem-thu.api.spec.js:371 | Pass |
 | TC-09 | khung | Trên repo thật sau khi gắn nhãn |  | Chưa chạy |
 | TC-10 | chạy | Hồi quy toàn bộ |  | Chưa chạy |
 | TC-11 | tai-lieu | Test plan đủ và khớp số |  | Chưa chạy |
@@ -665,13 +665,13 @@
 
 | TC | Loại | Mô tả | Spec / lớp test | Kết quả |
 |---|---|---|---|---|
-| TC-01 | api | Nạp demo trả tóm tắt đúng và tất định | tests/api/du-lieu-demo.api.spec.js:107 | Chưa chạy |
-| TC-02 | api | Khách demo giống thật, không tạo trùng khi nạp lại | tests/api/du-lieu-demo.api.spec.js:128 | Chưa chạy |
-| TC-03 | api | Đơn demo nhất quán tiền và mốc thời gian | tests/api/du-lieu-demo.api.spec.js:153 | Chưa chạy |
-| TC-04 | api | Dashboard có số sau khi nạp | tests/api/du-lieu-demo.api.spec.js:204 | Chưa chạy |
-| TC-05 | api | Khách demo đăng nhập và thấy đơn / yêu thích của mình | tests/api/du-lieu-demo.api.spec.js:222 | Chưa chạy |
-| TC-06 | api | Tồn kho và tài khoản seed không bị đụng | tests/api/du-lieu-demo.api.spec.js:261 | Chưa chạy |
-| TC-07 | api | `reset` vẫn xoá đơn demo, giữ khách; quyền | tests/api/du-lieu-demo.api.spec.js:279 | Chưa chạy |
+| TC-01 | api | Nạp demo trả tóm tắt đúng và tất định | tests/api/du-lieu-demo.api.spec.js:107 | Pass |
+| TC-02 | api | Khách demo giống thật, không tạo trùng khi nạp lại | tests/api/du-lieu-demo.api.spec.js:128 | Pass |
+| TC-03 | api | Đơn demo nhất quán tiền và mốc thời gian | tests/api/du-lieu-demo.api.spec.js:153 | Pass |
+| TC-04 | api | Dashboard có số sau khi nạp | tests/api/du-lieu-demo.api.spec.js:204 | Pass |
+| TC-05 | api | Khách demo đăng nhập và thấy đơn / yêu thích của mình | tests/api/du-lieu-demo.api.spec.js:222 | Pass |
+| TC-06 | api | Tồn kho và tài khoản seed không bị đụng | tests/api/du-lieu-demo.api.spec.js:261 | Pass |
+| TC-07 | api | `reset` vẫn xoá đơn demo, giữ khách; quyền | tests/api/du-lieu-demo.api.spec.js:279 | Pass |
 | TC-08 | unit | Generator tất định | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
 | TC-09 | unit | Quy tắc đơn | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
 | TC-10 | unit | Quy tắc khách và yêu thích | backend/business/src/test/java/vn/aeoc/business/demo/DemoDataGeneratorTest.java:24 (DemoDataGeneratorTest) | Pass |
@@ -680,7 +680,7 @@
 | TC-13 | chạy | `pnpm demo:data` + xem giao diện, chụp ảnh tài liệu |  | Chưa chạy |
 | TC-14 | chạy | Hồi quy |  | Chưa chạy |
 
-### — on-dinh-test-chap-chon — Ổn định 3 test chập chờn còn mở (#15,
+### — on-dinh-test-chap-chon — Ổn định 3 test chập chờn còn mở (issue 15, 25, 26) và dọn việc tồn trước khi đóng đồ án
 
 | TC | Loại | Mô tả | Spec / lớp test | Kết quả |
 |---|---|---|---|---|
@@ -710,17 +710,17 @@
 
 | TC | Loại | Mô tả | Spec / lớp test | Kết quả |
 |---|---|---|---|---|
-| TC-01 | api | Deadlock trả 503, không còn 400 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:55 | Chưa chạy |
-| TC-02 | api | Lock wait timeout trả 503 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:66 | Chưa chạy |
-| TC-03 | api | Vi phạm ràng buộc giữ nguyên 400 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:81 | Chưa chạy |
-| TC-04 | api | Lỗi CSDL khác trả 500, không lộ SQL | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:95 | Chưa chạy |
-| TC-05 | api | Đầu vào sai và phân quyền của `db-error` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:106 | Chưa chạy |
-| TC-06 | api | Tìm người dùng: `%` `_` theo nghĩa đen | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:174 | Chưa chạy |
-| TC-07 | api | Tìm chức vụ: `%` `_` theo nghĩa đen | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:207 | Chưa chạy |
-| TC-08 | api | Tìm module / resource với `_` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:224 | Chưa chạy |
-| TC-09 | api | Tìm đơn quản trị với `_` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:264 | Chưa chạy |
-| TC-10 | api | Hồi quy: từ khoá thường vẫn tìm đúng | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:248 | Chưa chạy |
-| TC-11 | api | Đăng ký trùng email đồng thời không còn 400 "Invalid data" (#13) | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:131 | Chưa chạy |
+| TC-01 | api | Deadlock trả 503, không còn 400 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:55 | Pass |
+| TC-02 | api | Lock wait timeout trả 503 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:66 | Pass |
+| TC-03 | api | Vi phạm ràng buộc giữ nguyên 400 | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:81 | Pass |
+| TC-04 | api | Lỗi CSDL khác trả 500, không lộ SQL | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:95 | Pass |
+| TC-05 | api | Đầu vào sai và phân quyền của `db-error` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:106 | Pass |
+| TC-06 | api | Tìm người dùng: `%` `_` theo nghĩa đen | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:174 | Pass |
+| TC-07 | api | Tìm chức vụ: `%` `_` theo nghĩa đen | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:207 | Pass |
+| TC-08 | api | Tìm module / resource với `_` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:224 | Pass |
+| TC-09 | api | Tìm đơn quản trị với `_` | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:264 | Pass |
+| TC-10 | api | Hồi quy: từ khoá thường vẫn tìm đúng | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:248 | Pass |
+| TC-11 | api | Đăng ký trùng email đồng thời không còn 400 "Invalid data" (#13) | tests/api/sua-loi-csdl-tim-kiem.api.spec.js:131 | Pass |
 | TC-12 | unit | Phân loại `DataAccessException` | backend/base/src/test/java/vn/aeoc/base/exception/GlobalExceptionHandlerTest.java:22 (GlobalExceptionHandlerTest) | Pass |
 | TC-13 | unit | Ghi log đúng mức | backend/base/src/test/java/vn/aeoc/base/exception/GlobalExceptionHandlerTest.java:22 (GlobalExceptionHandlerTest) | Pass |
 | TC-14 | unit | `SearchConditions.containsAny` escape ký tự đại diện | backend/base/src/test/java/vn/aeoc/base/util/SearchConditionsTest.java:13 (SearchConditionsTest) | Pass |
@@ -730,10 +730,10 @@
 
 | TC | Loại | Mô tả | Spec / lớp test | Kết quả |
 |---|---|---|---|---|
-| TC-01 | api | Bên giữ khoá rollback, 8 request cùng email: không còn deadlock lộ ra (#13) | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:52 | Chưa chạy |
-| TC-02 | api | Một request chờ bên giữ khoá rồi đăng ký được | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:91 | Chưa chạy |
-| TC-03 | api | `hold-email` không để lại dữ liệu | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:116 | Chưa chạy |
-| TC-04 | api | Đầu vào sai và phân quyền của `hold-email` | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:133 | Chưa chạy |
+| TC-01 | api | Bên giữ khoá rollback, 8 request cùng email: không còn deadlock lộ ra (#13) | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:52 | Pass |
+| TC-02 | api | Một request chờ bên giữ khoá rồi đăng ký được | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:91 | Pass |
+| TC-03 | api | `hold-email` không để lại dữ liệu | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:116 | Pass |
+| TC-04 | api | Đầu vào sai và phân quyền của `hold-email` | tests/api/sua-loi-dang-ky-trung-email.api.spec.js:133 | Pass |
 | TC-05 | unit | Deadlock một lần → chạy lại và thành công | backend/business/src/test/java/vn/aeoc/business/account/service/AccountServiceRegisterRetryTest.java:26 (AccountServiceRegisterRetryTest) | Pass |
 | TC-06 | unit | Deadlock 3 lần liên tiếp → ném lỗi cuối | backend/business/src/test/java/vn/aeoc/business/account/service/AccountServiceRegisterRetryTest.java:26 (AccountServiceRegisterRetryTest) | Pass |
 | TC-07 | unit | Không thử lại với lỗi khác | backend/business/src/test/java/vn/aeoc/business/account/service/AccountServiceRegisterRetryTest.java:26 (AccountServiceRegisterRetryTest) | Pass |

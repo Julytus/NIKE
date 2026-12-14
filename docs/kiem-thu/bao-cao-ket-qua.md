@@ -1,5 +1,7 @@
 # Báo cáo kết quả kiểm thử — hồi quy toàn bộ ngày 13/12/2026
 
+> Lần đo cuối cùng: [bao-cao-ket-qua-2026-12-15.md](bao-cao-ket-qua-2026-12-15.md).
+
 Báo cáo một lần hồi quy **toàn bộ** sau khi xong mọi lát chức năng: JUnit mọi module backend và toàn bộ bộ Playwright (5 project, 3 pha, có cả visual). Số liệu mục 2 → 7 **lấy nguyên** từ các file sinh tự động, không gõ tay:
 
 - [so-lieu/2026-12-13-local.md](so-lieu/2026-12-13-local.md) (`pnpm report:summary`): theo project / khu vực / tag;
