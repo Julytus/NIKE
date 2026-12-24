@@ -1,0 +1,9 @@
+{
+  "page": "admin-product-form",
+  "project": "chromium",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "color-contrast": 2
+  }
+}

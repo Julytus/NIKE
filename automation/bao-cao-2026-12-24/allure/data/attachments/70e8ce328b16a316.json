@@ -1,0 +1,9 @@
+{
+  "page": "admin-dashboard-data",
+  "project": "chromium",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "color-contrast": 4
+  }
+}

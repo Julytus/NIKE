@@ -1,0 +1,9 @@
+{
+  "page": "pdp-size-guide",
+  "project": "mobile-chrome",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "aria-hidden-focus": 3
+  }
+}

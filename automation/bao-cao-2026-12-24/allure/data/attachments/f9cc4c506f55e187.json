@@ -1,0 +1,9 @@
+{
+  "page": "catalog",
+  "project": "mobile-chrome",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "color-contrast": 5
+  }
+}

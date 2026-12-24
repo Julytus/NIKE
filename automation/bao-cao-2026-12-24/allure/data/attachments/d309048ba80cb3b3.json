@@ -1,0 +1,9 @@
+{
+  "page": "order-result-pending",
+  "project": "mobile-chrome",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "color-contrast": 1
+  }
+}
