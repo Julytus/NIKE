@@ -1,0 +1,23 @@
+{
+  "page": "home-injected",
+  "project": "mobile-chrome",
+  "demo": true,
+  "violations": [
+    {
+      "page": "home-injected",
+      "project": "mobile-chrome",
+      "rule": "button-name",
+      "impact": "critical",
+      "nodes": 1,
+      "targets": [
+        "#zz-a11y"
+      ],
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=playwright",
+      "known": null
+    }
+  ],
+  "incomplete": {
+    "color-contrast": 28
+  }
+}

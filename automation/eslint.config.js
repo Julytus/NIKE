@@ -16,6 +16,7 @@ export default [
       'allure-report/',
       'allure-report-single/',
       'playwright-report-all/',
+      'bao-cao-*/',
       'blob-report/',
       '.auth/',
     ],

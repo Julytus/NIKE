@@ -1,0 +1,9 @@
+{
+  "page": "catalog-filter",
+  "project": "mobile-chrome",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "aria-hidden-focus": 3
+  }
+}

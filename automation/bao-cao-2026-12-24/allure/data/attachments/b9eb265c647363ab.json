@@ -1,0 +1,9 @@
+{
+  "page": "pdp-added",
+  "project": "chromium",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "aria-hidden-focus": 3
+  }
+}

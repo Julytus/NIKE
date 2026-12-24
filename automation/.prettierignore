@@ -9,6 +9,7 @@ data/har
 playwright-report-stock
 test-results-stock
 playwright-report-all
+bao-cao-*
 allure-report-single
 blob-report
 

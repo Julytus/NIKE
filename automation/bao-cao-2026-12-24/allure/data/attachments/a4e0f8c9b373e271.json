@@ -1,0 +1,9 @@
+{
+  "page": "order-result-cancelled",
+  "project": "chromium",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "color-contrast": 1
+  }
+}

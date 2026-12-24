@@ -1,0 +1,10 @@
+{
+  "page": "pdp",
+  "project": "mobile-chrome",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "aria-valid-attr-value": 1,
+    "color-contrast": 27
+  }
+}

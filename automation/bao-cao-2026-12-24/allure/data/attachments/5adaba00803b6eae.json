@@ -1,0 +1,11 @@
+{
+  "page": "admin-user-dialog",
+  "project": "chromium",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "aria-hidden-focus": 3,
+    "aria-valid-attr-value": 1,
+    "color-contrast": 14
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "page": "checkout-errors",
+  "project": "mobile-chrome",
+  "demo": false,
+  "violations": [],
+  "incomplete": {
+    "color-contrast": 1
+  }
+}
