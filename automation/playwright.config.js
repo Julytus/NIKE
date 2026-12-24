@@ -56,6 +56,10 @@ const uiProject = {
 // Visual + a11y chỉ chạy ở `chromium` và `mobile-chrome` (plan kiem-thu-giao-dien §11 câu 4).
 const noVisualProject = { ...uiProject, testIgnore: /tests[\\/](api|visual|a11y)[\\/]/ };
 
+// Khai báo kiểu để `@ts-check` không suy thành `string[][]` (VS Code báo đỏ cả khối `reporter`).
+/** @type {import('@playwright/test').ReporterDescription[]} */
+const consoleReporters = isCI ? [['dot'], ['github']] : [['list']];
+
 export default defineConfig({
   testDir: './tests',
   outputDir: phaseName === 'main' ? './test-results' : `./test-results-${phaseName}`,
@@ -85,7 +89,7 @@ export default defineConfig({
   updateSnapshots: isCI ? 'none' : 'missing',
   globalSetup: './global-setup.js',
   reporter: [
-    ...(isCI ? [['dot'], ['github']] : [['list']]),
+    ...consoleReporters,
     [
       'html',
       {
